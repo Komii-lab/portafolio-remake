@@ -33,3 +33,20 @@ REVOKE ALL ON FUNCTION increment_site_event(TEXT, TEXT) FROM anon, authenticated
 GRANT EXECUTE ON FUNCTION increment_site_event(TEXT, TEXT) TO service_role;
 
 -- Retención: el API borra registros con más de 365 días.
+
+-- Feed de notificaciones del panel/APK. Solo eventos clave (no cada visita),
+-- para que no crezca sin control.
+CREATE TABLE IF NOT EXISTS site_notifications (
+  id BIGSERIAL PRIMARY KEY,
+  event TEXT NOT NULL,
+  path TEXT NOT NULL DEFAULT '/',
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_site_notifications_created_at
+  ON site_notifications (created_at DESC);
+
+ALTER TABLE site_notifications ENABLE ROW LEVEL SECURITY;
+
+-- Sin políticas públicas: solo el API (service_role) lee y escribe.
+-- Retención: el API borra notificaciones con más de 90 días.

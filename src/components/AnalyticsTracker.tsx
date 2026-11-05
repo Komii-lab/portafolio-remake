@@ -1,13 +1,21 @@
 'use client';
 
 import { useEffect } from 'react';
+import { usePathname } from 'next/navigation';
 import { trackEvent } from '@/lib/analytics';
 
 /**
- * Captura clics en enlaces clave (WhatsApp, CV, email) desde un único
- * listener, sin tener que anotar botón por botón.
+ * Captura visitas de página y clics en enlaces clave (WhatsApp, CV, email)
+ * desde un único lugar, sin tener que anotar botón por botón.
  */
 export default function AnalyticsTracker() {
+  const pathname = usePathname();
+
+  // Visitas: una por navegación (no se ejecuta dentro del panel).
+  useEffect(() => {
+    if (pathname) trackEvent('page_view', pathname);
+  }, [pathname]);
+
   useEffect(() => {
     const handleClick = (event: MouseEvent) => {
       const target = event.target as HTMLElement | null;

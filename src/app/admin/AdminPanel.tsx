@@ -1,10 +1,10 @@
 'use client';
 
-import { useState, useEffect, useMemo, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import React from 'react';
 import { supabase } from '@/lib/supabase';
 import { useRouter } from 'next/navigation';
-import { Trash2, Edit2, Save, X, Plus, FolderOpen, MessageSquare, ExternalLink, Calendar, Tag, Sun, Moon, Upload, Image as ImageIcon, Award, LogOut, TrendingUp, Eye, CheckCircle2, Home, Github, Users, ChevronDown, FileText, Briefcase, GraduationCap, Menu, ShieldAlert, Star, Building, Search, Clipboard, Filter, Check, Activity } from 'lucide-react';
+import { Trash2, Edit2, Save, X, Plus, FolderOpen, MessageSquare, ExternalLink, Calendar, Tag, Sun, Moon, Upload, Image as ImageIcon, Award, LogOut, TrendingUp, Eye, CheckCircle2, Home, Github, Users, ChevronDown, FileText, Briefcase, GraduationCap, Menu, ShieldAlert, Star, Building, Search, Clipboard, Filter, Check, Activity, Bell } from 'lucide-react';
 import { useTheme } from '@/contexts/ThemeContext';
 import { useSession, signOut } from 'next-auth/react';
 import Carousel from '@/components/Carousel';
@@ -105,13 +105,32 @@ interface SiteEvent {
   updated_at: string;
 }
 
+interface SiteNotification {
+  id: number;
+  event: string;
+  path: string;
+  created_at: string;
+}
+
 const EVENT_LABELS: Record<string, string> = {
+  page_view: 'Visita de página',
   whatsapp_click: 'Clic en WhatsApp',
   cv_download: 'Descarga de CV',
   contact_submit: 'Formulario de contacto',
   project_view: 'Vista de proyecto',
   email_click: 'Clic en email',
 };
+
+function timeAgo(iso: string): string {
+  const diff = Date.now() - new Date(iso).getTime();
+  const minutes = Math.floor(diff / 60000);
+  if (minutes < 1) return 'ahora';
+  if (minutes < 60) return `hace ${minutes} min`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `hace ${hours} h`;
+  const days = Math.floor(hours / 24);
+  return `hace ${days} d`;
+}
 
 interface TimelineEvent {
   id: number;
@@ -179,6 +198,9 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
   const [timelineEvents, setTimelineEvents] = useState<TimelineEvent[]>([]);
   const [intrusionLogs, setIntrusionLogs] = useState<IntrusionLog[]>([]);
   const [siteEvents, setSiteEvents] = useState<SiteEvent[]>([]);
+  const [siteNotifications, setSiteNotifications] = useState<SiteNotification[]>([]);
+  const [notificationsLatestId, setNotificationsLatestId] = useState(0);
+  const [notificationsUnread, setNotificationsUnread] = useState(0);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTabState] = useState<AdminTab>(section);
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -205,6 +227,36 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
   useEffect(() => {
     setActiveTabState(section);
   }, [section]);
+
+  const loadNotifications = async () => {
+    try {
+      const res = await fetch('/api/notifications?limit=30');
+      if (!res.ok) return;
+      const data = await res.json();
+      const incoming: SiteNotification[] = data.notifications || [];
+      setSiteNotifications(incoming);
+      setNotificationsLatestId((prev) => Math.max(prev, Number(data.latestId) || 0));
+
+      const stored = Number(localStorage.getItem('admin:lastNotifId') || '0');
+      setNotificationsUnread(incoming.filter((item) => item.id > stored).length);
+    } catch {
+      // La campana nunca debe romper el panel.
+    }
+  };
+
+  useEffect(() => {
+    loadNotifications();
+    const interval = setInterval(loadNotifications, 60000);
+    return () => clearInterval(interval);
+  }, []);
+
+  // Al abrir Actividad, marcar todas como leídas.
+  useEffect(() => {
+    if (activeTab !== 'activity') return;
+    const latest = notificationsLatestId || siteNotifications[0]?.id || 0;
+    if (latest > 0) localStorage.setItem('admin:lastNotifId', String(latest));
+    setNotificationsUnread(0);
+  }, [activeTab, notificationsLatestId, siteNotifications]);
 
   const toggleCard = (id: number) => {
     setExpandedCards(prev => {
@@ -950,46 +1002,43 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
     }
   };
 
-  // Filtered projects with useMemo
-  const filteredProjects = useMemo(() => {
-    return projects.filter(project => {
-      if (projectSearchQuery.trim()) {
-        const q = projectSearchQuery.toLowerCase();
-        const matchTitle = project.title?.toLowerCase().includes(q);
-        const matchDesc = project.description?.toLowerCase().includes(q);
-        const matchCompany = project.company?.toLowerCase().includes(q);
-        const matchTech = Array.isArray(project.technologies) && project.technologies.some(t => t.toLowerCase().includes(q));
-        if (!matchTitle && !matchDesc && !matchCompany && !matchTech) return false;
-      }
-      if (projectFilterStatus !== 'all' && project.status !== projectFilterStatus) {
-        return false;
-      }
-      if (projectFilterType !== 'all' && project.project_type !== projectFilterType) {
-        return false;
-      }
-      if (projectFilterFeatured === 'featured' && !project.featured) return false;
-      if (projectFilterFeatured === 'unfeatured' && project.featured) return false;
-      return true;
-    });
-  }, [projects, projectSearchQuery, projectFilterStatus, projectFilterType, projectFilterFeatured]);
+  // Filtros del listado de proyectos (cálculo simple: no usar hooks aquí,
+  // porque este punto se ejecuta después de returns condicionales).
+  const filteredProjects = projects.filter(project => {
+    if (projectSearchQuery.trim()) {
+      const q = projectSearchQuery.toLowerCase();
+      const matchTitle = project.title?.toLowerCase().includes(q);
+      const matchDesc = project.description?.toLowerCase().includes(q);
+      const matchCompany = project.company?.toLowerCase().includes(q);
+      const matchTech = Array.isArray(project.technologies) && project.technologies.some(t => t.toLowerCase().includes(q));
+      if (!matchTitle && !matchDesc && !matchCompany && !matchTech) return false;
+    }
+    if (projectFilterStatus !== 'all' && project.status !== projectFilterStatus) {
+      return false;
+    }
+    if (projectFilterType !== 'all' && project.project_type !== projectFilterType) {
+      return false;
+    }
+    if (projectFilterFeatured === 'featured' && !project.featured) return false;
+    if (projectFilterFeatured === 'unfeatured' && project.featured) return false;
+    return true;
+  });
 
-  // Filtered timeline events with useMemo
-  const filteredTimelineEvents = useMemo(() => {
-    return timelineEvents.filter(event => {
-      if (timelineSearchQuery.trim()) {
-        const q = timelineSearchQuery.toLowerCase();
-        const matchTitle = event.title?.toLowerCase().includes(q);
-        const matchSubtitle = event.subtitle?.toLowerCase().includes(q);
-        const matchDesc = event.description?.toLowerCase().includes(q);
-        const matchDate = event.date?.toLowerCase().includes(q);
-        if (!matchTitle && !matchSubtitle && !matchDesc && !matchDate) return false;
-      }
-      if (timelineFilterType !== 'all' && event.type !== timelineFilterType) {
-        return false;
-      }
-      return true;
-    });
-  }, [timelineEvents, timelineSearchQuery, timelineFilterType]);
+  // Filtros de la línea de tiempo (sin hooks por la misma razón).
+  const filteredTimelineEvents = timelineEvents.filter(event => {
+    if (timelineSearchQuery.trim()) {
+      const q = timelineSearchQuery.toLowerCase();
+      const matchTitle = event.title?.toLowerCase().includes(q);
+      const matchSubtitle = event.subtitle?.toLowerCase().includes(q);
+      const matchDesc = event.description?.toLowerCase().includes(q);
+      const matchDate = event.date?.toLowerCase().includes(q);
+      if (!matchTitle && !matchSubtitle && !matchDesc && !matchDate) return false;
+    }
+    if (timelineFilterType !== 'all' && event.type !== timelineFilterType) {
+      return false;
+    }
+    return true;
+  });
 
   const handleSkillSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -1201,6 +1250,11 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
     }, {})
   ).sort((a, b) => b[1] - a[1]);
 
+  const visitsToday = siteEvents
+    .filter((item) => item.event === 'page_view' && item.day === todayIso)
+    .reduce((sum, item) => sum + item.count, 0);
+  const keyEventsToday = Math.max(activityToday - visitsToday, 0);
+
   // Sidebar nav items
   const navItems = [
     { id: 'dashboard', icon: TrendingUp, label: 'Dashboard', count: 0 },
@@ -1255,12 +1309,30 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
               <p className={`text-xs ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>{session?.user?.name || 'Admin'}</p>
             </div>
           </div>
-          <button
-            onClick={() => setSidebarOpen(false)}
-            className="lg:hidden p-2 rounded-lg hover:bg-white/10 transition-colors"
-          >
-            <X size={20} className="text-gray-400" />
-          </button>
+          <div className="flex items-center gap-1">
+            <button
+              onClick={() => {
+                setActiveTab('activity');
+                setSidebarOpen(false);
+              }}
+              className={`relative p-2 rounded-lg transition-colors ${theme === 'dark' ? 'hover:bg-white/10' : 'hover:bg-blue-50'}`}
+              aria-label="Notificaciones"
+              title="Notificaciones"
+            >
+              <Bell size={19} className={theme === 'dark' ? 'text-gray-400' : 'text-gray-600'} />
+              {notificationsUnread > 0 && (
+                <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center">
+                  {notificationsUnread > 99 ? '99+' : notificationsUnread}
+                </span>
+              )}
+            </button>
+            <button
+              onClick={() => setSidebarOpen(false)}
+              className="lg:hidden p-2 rounded-lg hover:bg-white/10 transition-colors"
+            >
+              <X size={20} className="text-gray-400" />
+            </button>
+          </div>
         </div>
 
         {/* Navigation */}
@@ -1342,6 +1414,18 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
             </div>
 
             <div className="flex items-center gap-1.5">
+              <button
+                onClick={() => setActiveTab('activity')}
+                className="relative p-2 rounded-xl bg-primary/10 text-primary hover:bg-primary/20 transition-colors"
+                aria-label="Notificaciones"
+              >
+                <Bell size={17} />
+                {notificationsUnread > 0 && (
+                  <span className="absolute -top-0.5 -right-0.5 min-w-[15px] h-4 px-1 rounded-full bg-red-500 text-white text-[9px] font-bold flex items-center justify-center">
+                    {notificationsUnread > 99 ? '99+' : notificationsUnread}
+                  </span>
+                )}
+              </button>
               <button
                 onClick={toggleTheme}
                 className="p-2 rounded-xl bg-primary/10 text-primary hover:bg-primary/20 transition-colors"
@@ -1538,15 +1622,16 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
             <div>
               <h2 className={`text-2xl font-bold mb-1 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>Actividad</h2>
               <p className={`text-sm ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
-                Eventos clave de los últimos 30 días. No se guardan IPs ni datos personales, y tus propios clics (con sesión de admin) no se cuentan.
+                Visitas y eventos clave de los últimos 30 días. No se guardan IPs ni datos personales, y tus propias visitas/clics (con sesión de admin) no se cuentan.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
               {[
-                { label: 'Hoy', value: activityToday },
-                { label: 'Últimos 7 días', value: activityWeek },
-                { label: 'Últimos 30 días', value: activityTotal },
+                { label: 'Visitas hoy', value: visitsToday, suffix: 'páginas' },
+                { label: 'Clics clave hoy', value: keyEventsToday, suffix: 'acciones' },
+                { label: 'Últimos 7 días', value: activityWeek, suffix: 'eventos' },
+                { label: 'Últimos 30 días', value: activityTotal, suffix: 'eventos' },
               ].map((item) => (
                 <div
                   key={item.label}
@@ -1556,16 +1641,45 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
                 >
                   <p className={`text-xs sm:text-sm font-medium mb-1 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>{item.label}</p>
                   <p className={`text-3xl font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{item.value}</p>
-                  <p className={`text-[11px] ${theme === 'dark' ? 'text-gray-500' : 'text-gray-500'}`}>eventos</p>
+                  <p className={`text-[11px] ${theme === 'dark' ? 'text-gray-500' : 'text-gray-500'}`}>{item.suffix}</p>
                 </div>
               ))}
+            </div>
+
+            <div className={`rounded-2xl p-5 border ${theme === 'dark' ? 'bg-[#151c2c] border-primary/20' : 'bg-white border-blue-100'}`}>
+              <div className="flex items-center justify-between mb-4 gap-3">
+                <h3 className={`font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>Notificaciones recientes</h3>
+                <span className={`text-[11px] ${theme === 'dark' ? 'text-gray-500' : 'text-gray-500'}`}>se actualiza cada minuto</span>
+              </div>
+              {siteNotifications.length === 0 ? (
+                <p className={`text-sm ${theme === 'dark' ? 'text-gray-500' : 'text-gray-500'}`}>
+                  Sin notificaciones todavía. Aparecerán aquí cuando alguien clique WhatsApp, descargue el CV, envíe el formulario o abra un proyecto.
+                </p>
+              ) : (
+                <div className="space-y-1 max-h-80 overflow-y-auto no-scrollbar">
+                  {siteNotifications.map((item) => (
+                    <div
+                      key={item.id}
+                      className={`flex items-center justify-between gap-3 py-2.5 border-b last:border-0 ${theme === 'dark' ? 'border-white/5' : 'border-blue-100'}`}
+                    >
+                      <div className="min-w-0">
+                        <p className={`text-sm font-medium ${theme === 'dark' ? 'text-gray-200' : 'text-gray-800'}`}>
+                          {EVENT_LABELS[item.event] || item.event}
+                        </p>
+                        <p className="text-[11px] font-mono truncate text-gray-500" title={item.path}>{item.path}</p>
+                      </div>
+                      <time className="text-[11px] whitespace-nowrap text-gray-500">{timeAgo(item.created_at)}</time>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
 
             {siteEvents.length === 0 ? (
               <div className={`text-center py-14 rounded-2xl border ${theme === 'dark' ? 'border-primary/20 text-gray-500' : 'border-blue-100 text-gray-400'}`}>
                 <Activity size={44} className="mx-auto mb-3 opacity-30" />
                 <p className="text-lg font-light">Todavía no hay actividad registrada.</p>
-                <p className="text-xs mt-2">Se registrarán clics en WhatsApp, descargas de CV, envíos de contacto y vistas de proyectos.</p>
+                <p className="text-xs mt-2">Se registrarán visitas, clics en WhatsApp, descargas de CV, envíos de contacto y vistas de proyectos.</p>
               </div>
             ) : (
               <>

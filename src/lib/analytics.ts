@@ -7,6 +7,7 @@
  */
 
 export const TRACKED_EVENTS = [
+  'page_view',
   'whatsapp_click',
   'cv_download',
   'contact_submit',

@@ -77,12 +77,21 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ success: false }, { status: 500 });
     }
 
+    // Feed de notificaciones: solo eventos clave (las visitas se agregan,
+    // no generan una notificación cada una).
+    if (event !== 'page_view') {
+      await supabase.from('site_notifications').insert({ event, path });
+    }
+
     // Limpieza oportunista de datos viejos (~1 % de los eventos).
     if (Math.random() < 0.01) {
       const cutoff = new Date(Date.now() - RETENTION_DAYS * 24 * 60 * 60 * 1000)
         .toISOString()
         .slice(0, 10);
       await supabase.from('site_events').delete().lt('day', cutoff);
+
+      const notifCutoff = new Date(Date.now() - 90 * 24 * 60 * 60 * 1000).toISOString();
+      await supabase.from('site_notifications').delete().lt('created_at', notifCutoff);
     }
 
     return NextResponse.json({ success: true });
