@@ -68,8 +68,8 @@ export default function Navbar() {
         {/* Barra flotante estilo cápsula con backdrop-blur y borde sutil */}
         <div className={`flex items-center justify-between px-4 sm:px-6 h-14 sm:h-16 rounded-full transition-all duration-300 ${
           scrolled 
-            ? 'bg-[#101522]/90 backdrop-blur-xl border border-white/10 shadow-2xl shadow-black/50' 
-            : 'bg-[#101522]/50 backdrop-blur-md border border-white/5'
+            ? 'bg-neutral-950/80 backdrop-blur-xl border border-white/10 shadow-2xl shadow-black/60' 
+            : 'bg-neutral-950/40 backdrop-blur-md border border-white/5'
         }`}>
           
           {/* Logo / Brand */}
@@ -141,7 +141,7 @@ export default function Navbar() {
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: 8, scale: 0.95 }}
                     transition={{ duration: 0.15 }}
-                    className="absolute right-0 mt-2 w-36 rounded-2xl bg-[#101522] border border-white/10 shadow-2xl p-1.5 z-50"
+                    className="absolute right-0 mt-2 w-36 rounded-2xl bg-neutral-950/95 backdrop-blur-xl border border-white/10 shadow-2xl p-1.5 z-50"
                   >
                     <button
                       onClick={() => {
@@ -218,7 +218,7 @@ export default function Navbar() {
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.25 }}
-            className="md:hidden mt-2 mx-4 p-4 rounded-3xl bg-[#101522]/95 backdrop-blur-2xl border border-white/10 shadow-2xl space-y-3"
+            className="md:hidden mt-2 mx-4 p-4 rounded-3xl bg-neutral-950/95 backdrop-blur-2xl border border-white/10 shadow-2xl space-y-3"
           >
             <div className="flex flex-col space-y-1">
               {navLinks.map((link) => {

@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { Search, ExternalLink, Github, Code2, Rocket, ArrowRight, User, Briefcase, Layers } from 'lucide-react';
+import { Search, ExternalLink, Github, Code2, Rocket } from 'lucide-react';
 import { motion, Variants } from 'framer-motion';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
@@ -110,12 +110,12 @@ export default function ProyectosPage() {
   };
 
   return (
-    <div className="min-h-screen bg-background text-foreground relative selection:bg-cyan-500/30 overflow-x-hidden">
+    <div className="min-h-screen bg-[#0E1015] text-foreground relative selection:bg-cyan-500/30 overflow-x-hidden">
       
-      {/* Mallas radiales sutiles */}
+      {/* Mesh glows sutiles en cyan y azul */}
       <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
-        <div className="absolute top-1/4 left-1/3 -translate-x-1/2 -translate-y-1/2 w-[650px] h-[650px] radial-mesh-cyan" />
-        <div className="absolute bottom-1/4 right-1/4 w-[500px] h-[500px] radial-mesh-blue" />
+        <div className="absolute top-1/4 left-1/3 -translate-x-1/2 -translate-y-1/2 w-[650px] h-[650px] bg-cyan-500/10 blur-[150px] rounded-full" />
+        <div className="absolute bottom-1/4 right-1/4 w-[500px] h-[500px] bg-blue-600/10 blur-[140px] rounded-full" />
       </div>
 
       <Navbar />
@@ -138,8 +138,8 @@ export default function ProyectosPage() {
           </p>
         </div>
 
-        {/* BARRA DE HERRAMIENTAS UNIFICADA EN UNA SOLA FILA HORIZONTAL */}
-        <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 p-2 rounded-2xl bg-[#101522] border border-white/10 shadow-lg mb-10">
+        {/* BARRA DE HERRAMIENTAS UNIFICADA EN UNA SOLA FILA HORIZONTAL LIMPIA */}
+        <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 p-2 rounded-2xl bg-neutral-900/40 border border-white/10 backdrop-blur-md shadow-lg mb-10">
           
           {/* Selector de categorías tipo pastilla a la izquierda */}
           <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar p-1">
@@ -186,12 +186,12 @@ export default function ProyectosPage() {
         {isLoading && (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
             {[1, 2, 3, 4, 5, 6].map((i) => (
-              <div key={i} className="h-96 rounded-2xl bg-[#101522] border border-white/10 animate-pulse" />
+              <div key={i} className="h-96 rounded-3xl bg-neutral-900/40 border border-white/10 animate-pulse" />
             ))}
           </div>
         )}
 
-        {/* Projects Grid: Tarjetas Estandarizadas 16:9 con Estructura Fija de 4 Niveles */}
+        {/* Projects Grid: Tarjetas Estandarizadas 16:9 con Estructura Fija y Gradiente Inferior from-black/80 via-black/30 */}
         {!isLoading && filteredProjects.length > 0 && (
           <motion.div
             variants={containerVariants}
@@ -203,10 +203,10 @@ export default function ProyectosPage() {
               <motion.article
                 key={project.id}
                 variants={itemVariants}
-                className="group relative rounded-2xl overflow-hidden bg-[#101522] border border-white/10 hover:border-cyan-400/40 transition-all duration-300 hover:shadow-2xl hover:shadow-cyan-500/10 hover:-translate-y-1 flex flex-col justify-between"
+                className="group relative rounded-3xl overflow-hidden bg-neutral-900/40 backdrop-blur-md border border-white/10 hover:border-cyan-500/30 transition-all duration-300 hover:shadow-2xl hover:shadow-cyan-500/10 hover:-translate-y-1 flex flex-col justify-between"
               >
                 <div>
-                  {/* Nivel 1: Portada 16:9 con capa degradada oscura inferior y botón flotante discreto */}
+                  {/* Nivel 1: Portada 16:9 fija con gradiente oscuro from-black/80 via-black/30 to-transparent */}
                   <div className="relative aspect-video w-full overflow-hidden bg-[#0A0D14]">
                     {project.images?.[0]?.image ? (
                       <img
@@ -220,8 +220,8 @@ export default function ProyectosPage() {
                       </div>
                     )}
                     
-                    {/* Capa degradada oscura inferior protectora para evitar fondos claros deslumbrantes */}
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#101522] via-[#101522]/55 to-transparent" />
+                    {/* Gradiente oscuro inferior: from-black/80 via-black/30 to-transparent para contraste impecable */}
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent pointer-events-none" />
 
                     {/* Botón flotante discreto de enlace externo / GitHub (arriba a la derecha) */}
                     <div className="absolute top-3 right-3 flex items-center gap-1.5 z-10">
@@ -257,7 +257,7 @@ export default function ProyectosPage() {
                     </div>
                   </div>
 
-                  {/* Nivel 2: Título en tipografía sólida y breve resumen descriptivo (máximo 2 líneas con puntos suspensivos) */}
+                  {/* Nivel 2: Título en tipografía sólida y breve resumen descriptivo (máximo 2 líneas) */}
                   <div className="p-6">
                     <h3 className="font-heading text-lg sm:text-xl font-bold text-white group-hover:text-cyan-400 transition-colors mb-2">
                       {project.title}
@@ -288,11 +288,11 @@ export default function ProyectosPage() {
                     )}
                   </div>
 
-                  {/* Nivel 4: Botón de acción secundario sutil ("Ver detalles" / "Caso de estudio") */}
+                  {/* Nivel 4: Botón de acción secundario sutil ("Ver detalles") */}
                   <div className="pt-3 border-t border-white/10">
                     <Link
                       href={`/proyectos/${project.id}`}
-                      className="block w-full text-center py-2.5 px-4 rounded-xl bg-white/[0.04] hover:bg-white/[0.09] border border-white/10 hover:border-cyan-400/50 text-xs font-semibold text-slate-200 hover:text-cyan-400 transition-all duration-200"
+                      className="block w-full text-center py-2.5 px-4 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 hover:border-cyan-500/30 text-xs font-semibold text-slate-200 hover:text-cyan-300 transition-all duration-200"
                     >
                       {language === 'es' ? 'Ver detalles' : 'View case study'}
                     </Link>
@@ -305,7 +305,7 @@ export default function ProyectosPage() {
 
         {/* Empty state */}
         {!isLoading && filteredProjects.length === 0 && (
-          <div className="text-center py-20 bg-[#101522] rounded-3xl border border-white/10 max-w-xl mx-auto">
+          <div className="text-center py-20 bg-neutral-900/40 rounded-3xl border border-white/10 max-w-xl mx-auto">
             <Code2 size={48} className="mx-auto text-slate-500 mb-4 opacity-40" />
             <h3 className="font-heading text-lg font-bold text-white mb-1">
               {language === 'es' ? 'No se encontraron proyectos' : 'No projects found'}
@@ -315,7 +315,7 @@ export default function ProyectosPage() {
             </p>
             <button
               onClick={() => { setSearchQuery(''); setActiveCategory('all'); }}
-              className="px-4 py-2 rounded-xl bg-cyan-500/10 text-cyan-400 border border-cyan-500/30 text-xs font-semibold hover:bg-cyan-500/20"
+              className="px-4 py-2 rounded-xl bg-cyan-500/10 text-cyan-400 border border-cyan-500/30 text-xs font-semibold hover:bg-cyan-500/20 cursor-pointer"
             >
               {language === 'es' ? 'Restablecer filtros' : 'Reset filters'}
             </button>

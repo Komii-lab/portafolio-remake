@@ -131,7 +131,7 @@ export default function Contacto() {
                   return (
                     <div
                       key={channel.key}
-                      className="group relative flex items-center justify-between p-4 sm:p-5 bg-[#101522] border border-white/10 rounded-2xl hover:border-cyan-400/40 hover:bg-white/[0.04] transition-all duration-300 shadow-lg cursor-pointer"
+                      className="group relative flex items-center justify-between p-4 sm:p-5 bg-neutral-900/40 backdrop-blur-md border border-white/10 rounded-2xl hover:border-cyan-500/30 hover:bg-neutral-900/60 transition-all duration-300 shadow-lg cursor-pointer"
                       onClick={() => handleCopy(channel.copyValue, channel.key)}
                     >
                       <div className="flex items-center gap-4 min-w-0 flex-1">
@@ -194,7 +194,7 @@ export default function Contacto() {
                 })}
 
                 {/* Ubicación y Disponibilidad */}
-                <div className="flex items-center gap-3 p-4 bg-[#101522]/80 border border-white/10 rounded-2xl text-xs font-mono text-slate-300">
+                <div className="flex items-center gap-3 p-4 bg-neutral-900/40 backdrop-blur-md border border-white/10 rounded-2xl text-xs font-mono text-slate-300 shadow-md">
                   <MapPin size={16} className="text-cyan-400 shrink-0" />
                   <span>Lima, Perú • UTC-5 (Disponible para contratación remota / híbrida)</span>
                 </div>

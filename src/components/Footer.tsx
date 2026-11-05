@@ -13,10 +13,10 @@ export default function Footer() {
 
   return (
     <footer className="relative border-t border-white/10 bg-[#0A0D14]/90 backdrop-blur-xl text-slate-300 transition-colors z-20">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
         
         {/* Composición Equilibrada de Tres Columnas */}
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-12 mb-8">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-12 mb-6">
           
           {/* Columna 1: Marca & Disponibilidad (5 cols) */}
           <div className="md:col-span-5 space-y-3.5">

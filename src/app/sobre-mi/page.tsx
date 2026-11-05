@@ -69,7 +69,8 @@ export default function SobreMi() {
 
   const skillGroups = [
     {
-      category: 'Frontend & UI',
+      category: 'Frontend',
+      badge: 'Client & UI Architecture',
       icon: Code2,
       skills: [
         { name: 'React 19', level: '3 años', badge: 'Avanzado', icon: Code2 },
@@ -81,7 +82,8 @@ export default function SobreMi() {
       ]
     },
     {
-      category: 'Backend & APIs',
+      category: 'Backend',
+      badge: 'APIs & Hexagonal Systems',
       icon: Server,
       skills: [
         { name: 'Java & Spring Boot', level: '2 años', badge: 'Avanzado', icon: Server },
@@ -93,19 +95,8 @@ export default function SobreMi() {
       ]
     },
     {
-      category: 'Bases de Datos & Cloud',
-      icon: Database,
-      skills: [
-        { name: 'PostgreSQL', level: '3 años', badge: 'Avanzado', icon: Database },
-        { name: 'Supabase', level: '2 años', badge: 'Avanzado', icon: Database },
-        { name: 'Microsoft SQL Server', level: '2 años', badge: 'Intermedio', icon: Database },
-        { name: 'Firebase Firestore', level: '2 años', badge: 'Intermedio', icon: Zap },
-        { name: 'Modelado Relacional', level: '3 años', badge: 'Avanzado', icon: Layers },
-        { name: 'Optimización Queries', level: '2 años', badge: 'Avanzado', icon: Sparkles }
-      ]
-    },
-    {
-      category: 'DevOps & Herramientas',
+      category: 'Cloud',
+      badge: 'DevOps & Infrastructure',
       icon: Cloud,
       skills: [
         { name: 'Docker & Containers', level: '2 años', badge: 'Intermedio', icon: Cloud },
@@ -114,6 +105,19 @@ export default function SobreMi() {
         { name: 'Linux / Bash Scripting', level: '2 años', badge: 'Intermedio', icon: Terminal },
         { name: 'CI/CD Pipelines', level: '1+ años', badge: 'Intermedio', icon: Cloud },
         { name: 'Testing Automatizado', level: '2 años', badge: 'Avanzado', icon: CheckCircle2 }
+      ]
+    },
+    {
+      category: 'DB',
+      badge: 'Databases & Storage',
+      icon: Database,
+      skills: [
+        { name: 'PostgreSQL', level: '3 años', badge: 'Avanzado', icon: Database },
+        { name: 'Supabase', level: '2 años', badge: 'Avanzado', icon: Database },
+        { name: 'Microsoft SQL Server', level: '2 años', badge: 'Intermedio', icon: Database },
+        { name: 'Firebase Firestore', level: '2 años', badge: 'Intermedio', icon: Zap },
+        { name: 'Modelado Relacional', level: '3 años', badge: 'Avanzado', icon: Layers },
+        { name: 'Optimización Queries', level: '2 años', badge: 'Avanzado', icon: Sparkles }
       ]
     }
   ];
@@ -191,7 +195,7 @@ export default function SobreMi() {
               return (
                 <div
                   key={index}
-                  className="p-6 rounded-2xl bg-gradient-to-b from-[#131826] to-[#0E121C] border border-white/10 hover:border-cyan-400/30 transition-all duration-300 flex flex-col items-center text-center"
+                  className="p-6 rounded-2xl bg-neutral-900/40 backdrop-blur-md border border-white/10 hover:border-cyan-500/30 transition-all duration-300 flex flex-col items-center text-center shadow-lg"
                 >
                   <div className="w-12 h-12 rounded-xl bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center text-cyan-400 mb-3">
                     <Icon size={22} />
@@ -252,7 +256,7 @@ export default function SobreMi() {
                   {workEvents.map((event) => (
                     <article
                       key={event.id}
-                      className="p-5 rounded-2xl bg-[#101522] border border-white/10 hover:border-cyan-400/40 transition-all duration-300 relative group"
+                      className="p-5 rounded-2xl bg-neutral-900/40 backdrop-blur-md border border-white/10 hover:border-cyan-500/30 transition-all duration-300 relative group shadow-lg"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                         <span className="text-xs font-mono font-semibold text-cyan-300">
@@ -299,7 +303,7 @@ export default function SobreMi() {
                   {educationEvents.map((event) => (
                     <article
                       key={event.id}
-                      className="p-5 rounded-2xl bg-[#101522] border border-white/10 hover:border-blue-400/40 transition-all duration-300 relative group"
+                      className="p-5 rounded-2xl bg-neutral-900/40 backdrop-blur-md border border-white/10 hover:border-blue-500/30 transition-all duration-300 relative group shadow-lg"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                         <span className="text-xs font-mono font-semibold text-blue-300">
@@ -355,15 +359,22 @@ export default function SobreMi() {
               return (
                 <div
                   key={gIdx}
-                  className="p-6 rounded-2xl bg-[#101522] border border-white/10 hover:border-cyan-400/30 transition-all duration-300"
+                  className="p-6 rounded-2xl bg-neutral-900/40 backdrop-blur-md border border-white/10 hover:border-cyan-500/30 transition-all duration-300 shadow-xl"
                 >
-                  <div className="flex items-center gap-3 mb-5 pb-3 border-b border-white/10">
-                    <div className="w-9 h-9 rounded-xl bg-cyan-500/10 border border-cyan-500/25 text-cyan-400 flex items-center justify-center">
-                      <CategoryIcon size={18} />
+                  <div className="flex items-center justify-between gap-3 mb-5 pb-3 border-b border-white/10">
+                    <div className="flex items-center gap-3">
+                      <div className="w-9 h-9 rounded-xl bg-cyan-500/10 border border-cyan-500/25 text-cyan-400 flex items-center justify-center">
+                        <CategoryIcon size={18} />
+                      </div>
+                      <h3 className="font-heading text-lg font-bold text-white">
+                        {group.category}
+                      </h3>
                     </div>
-                    <h3 className="font-heading text-lg font-bold text-white">
-                      {group.category}
-                    </h3>
+                    {group.badge && (
+                      <span className="text-[11px] font-mono text-slate-400 px-2.5 py-0.5 rounded-full bg-white/[0.04] border border-white/5">
+                        {group.badge}
+                      </span>
+                    )}
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">

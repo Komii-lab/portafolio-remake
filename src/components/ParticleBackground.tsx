@@ -12,9 +12,14 @@ export default function ParticleBackground() {
   }, []);
 
   return (
-    <div className={`fixed inset-0 -z-10 pointer-events-none ${theme === 'dark' ? 'bg-[#020617]' : 'bg-surface'}`}>
+    <div className={`fixed inset-0 -z-10 pointer-events-none ${theme === 'dark' ? 'bg-[#0E1015]' : 'bg-surface'}`}>
       {theme === 'dark' && (
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-slate-900/40 via-[#020617] to-[#020617] -z-10"></div>
+        <>
+          {/* Mallas de gradiente radial difuso (mesh glows) en cyan y azul tenue */}
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,_rgba(34,211,238,0.08)_0%,_transparent_45%)] -z-10" />
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_80%_30%,_rgba(37,99,235,0.08)_0%,_transparent_50%)] -z-10" />
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_75%,_rgba(14,165,233,0.06)_0%,_transparent_55%)] -z-10" />
+        </>
       )}
       
       <Particles

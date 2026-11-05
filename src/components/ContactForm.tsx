@@ -63,7 +63,7 @@ const ContactForm = () => {
   };
 
   return (
-    <div className="p-6 sm:p-8 rounded-3xl bg-[#101522] border border-white/10 shadow-2xl relative overflow-hidden">
+    <div className="p-6 sm:p-8 rounded-3xl bg-neutral-900/40 backdrop-blur-md border border-white/10 shadow-2xl relative overflow-hidden">
       
       {/* Halo de luz sutil en la esquina */}
       <div className="absolute top-0 right-0 w-48 h-48 bg-cyan-500/5 blur-3xl pointer-events-none rounded-full" />
