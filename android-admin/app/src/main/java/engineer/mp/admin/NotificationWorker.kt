@@ -39,6 +39,10 @@ class NotificationWorker(
             }
 
             val response = client.newCall(requestBuilder.build()).execute()
+            // Un token inválido no se arregla reintentando: evita bucles de batería.
+            if (response.code == 401 || response.code == 403) {
+                return Result.success()
+            }
             if (!response.isSuccessful) {
                 return Result.retry()
             }

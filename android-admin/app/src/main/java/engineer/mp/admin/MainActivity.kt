@@ -191,6 +191,17 @@ class MainActivity : AppCompatActivity() {
         cookieManager.setAcceptCookie(true)
         cookieManager.setAcceptThirdPartyCookies(binding.webView, true)
 
+        // Los enlaces de descarga del APK se abren en el navegador del sistema.
+        binding.webView.setDownloadListener { url, _, _, mimeType, _ ->
+            if (url.endsWith(".apk", ignoreCase = true) || mimeType == "application/vnd.android.package-archive") {
+                try {
+                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+                } catch (e: Exception) {
+                    Toast.makeText(this, "No se pudo abrir la descarga", Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+
         binding.webView.webChromeClient = object : WebChromeClient() {
             override fun onProgressChanged(view: WebView?, newProgress: Int) {
                 if (newProgress < 100) {
@@ -280,15 +291,16 @@ class MainActivity : AppCompatActivity() {
             .setPositiveButton("Guardar") { _, _ ->
                 val newUrl = inputUrl.text.toString().trim()
                 val newToken = inputToken.text.toString().trim()
+                val savedUrl = newUrl.ifEmpty { AdminApp.DEFAULT_SERVER_URL }.trimEnd('/')
 
                 prefs.edit()
-                    .putString(AdminApp.KEY_SERVER_URL, if (newUrl.isNotEmpty()) newUrl else AdminApp.DEFAULT_SERVER_URL)
+                    .putString(AdminApp.KEY_SERVER_URL, savedUrl)
                     .putString(AdminApp.KEY_API_TOKEN, newToken)
                     .apply()
 
                 Toast.makeText(this, "Ajustes guardados", Toast.LENGTH_SHORT).show()
                 AdminApp.triggerImmediateSync(this)
-                binding.webView.loadUrl("${newUrl.trimEnd('/')}/admin")
+                binding.webView.loadUrl("$savedUrl/admin")
             }
             .setNegativeButton("Cancelar", null)
             .show()

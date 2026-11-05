@@ -38,9 +38,6 @@ export interface MobileNotificationItem {
   priority: 'high' | 'default' | 'low';
 }
 
-// Cola en memoria para notificaciones generadas en tiempo real o pruebas
-const memoryNotificationsQueue: MobileNotificationItem[] = [];
-
 export async function GET(request: NextRequest) {
   if (!(await checkAuth(request))) {
     return NextResponse.json({ error: 'No autorizado' }, { status: 401 });
@@ -106,7 +103,7 @@ export async function GET(request: NextRequest) {
       let message = '';
       let channel: MobileNotificationItem['channel'] = 'channel_business';
       let deepLink = '/admin/dashboard';
-      const priority: MobileNotificationItem['priority'] = 'default';
+      let priority: MobileNotificationItem['priority'] = 'default';
 
       switch (sn.event) {
         case 'whatsapp_click':
@@ -126,6 +123,12 @@ export async function GET(request: NextRequest) {
           title = '🚀 Visita a Proyecto';
           message = `Tu proyecto en ${sn.path} está siendo consultado activamente.`;
           deepLink = '/admin/projects';
+          break;
+        case 'test_notification':
+          title = '🔔 Notificación de Prueba (MP Admin)';
+          message = '¡El sistema de notificaciones de tu app móvil funciona correctamente!';
+          deepLink = '/admin';
+          priority = 'high';
           break;
         default:
           return;
@@ -171,12 +174,6 @@ export async function GET(request: NextRequest) {
       priority: 'low'
     };
 
-    // 5. Notificaciones en memoria recientes (p. ej. pruebas disparadas desde el panel web)
-    const validMemoryItems = memoryNotificationsQueue.filter(
-      (m) => new Date(m.timestamp).getTime() >= new Date(since).getTime()
-    );
-    items.push(...validMemoryItems);
-
     // Ordenar cronológicamente (más recientes primero)
     items.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
 
@@ -202,26 +199,11 @@ export async function POST(request: NextRequest) {
     const { action = 'test' } = body;
 
     if (action === 'test') {
-      const testNotification: MobileNotificationItem = {
-        id: `test-${Date.now()}`,
-        channel: 'channel_messages',
-        title: '🔔 Notificación de Prueba (MP Admin)',
-        message: '¡El sistema de notificaciones de tu app móvil funciona correctamente!',
-        deepLink: '/admin',
-        timestamp: new Date().toISOString(),
-        priority: 'high'
-      };
-
-      // Guardar en la cola en memoria para entrega inmediata al celular
-      memoryNotificationsQueue.unshift(testNotification);
-      if (memoryNotificationsQueue.length > 50) {
-        memoryNotificationsQueue.splice(50);
-      }
-
-      // Registrar también en site_notifications
+      // Se persiste en la base para que la app la reciba en su próxima sincronización,
+      // incluso si el POST y el GET caen en instancias distintas de Vercel.
       try {
         await supabase.from('site_notifications').insert({
-          event: 'whatsapp_click',
+          event: 'test_notification',
           path: '/admin/test-notif'
         });
       } catch {
@@ -230,8 +212,7 @@ export async function POST(request: NextRequest) {
 
       return NextResponse.json({
         success: true,
-        message: 'Notificación de prueba generada exitosamente.',
-        notification: testNotification
+        message: 'Notificación de prueba generada. Tu app la mostrará al sincronizar.'
       });
     }
 

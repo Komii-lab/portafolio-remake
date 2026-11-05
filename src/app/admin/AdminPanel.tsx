@@ -5291,7 +5291,7 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
                       </span>
                     </div>
                     <p className={`text-xs sm:text-sm ${theme === 'dark' ? 'text-zinc-400' : 'text-zinc-500'}`}>
-                      Tu aplicación Android exclusiva para gestionar el panel con lector de huella dactilar y notificaciones instantáneas de eventos.
+                      Tu aplicación Android exclusiva para gestionar el panel con lector de huella dactilar y notificaciones en segundo plano.
                     </p>
                   </div>
                 </div>
@@ -5329,7 +5329,7 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
 
                   <div className="flex flex-col items-center justify-center p-6 rounded-xl bg-white text-zinc-900 border border-zinc-200 shadow-inner">
                     <img
-                      src={`https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=8&data=${encodeURIComponent(typeof window !== 'undefined' ? `${window.location.origin}/downloads/mp-admin.apk` : 'https://mp.engineer/downloads/mp-admin.apk')}`}
+                      src={`https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=8&data=${encodeURIComponent(typeof window !== 'undefined' ? `${window.location.origin}/downloads/mp-admin.apk` : 'https://marlon-pecho.vercel.app/downloads/mp-admin.apk')}`}
                       alt="Código QR de Descarga MP Admin APK"
                       className="w-48 h-48 rounded-lg shadow-sm"
                     />
@@ -5365,7 +5365,7 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
                   </p>
 
                   <div className="flex items-center gap-2 p-2.5 rounded-xl bg-zinc-900/50 border border-white/10 font-mono text-xs">
-                    <span className="flex-1 truncate text-zinc-300">{mobileToken || 'Cargando token...'}</span>
+                    <span className="flex-1 break-all select-all text-zinc-300">{mobileToken || 'Cargando token...'}</span>
                     <button
                       type="button"
                       onClick={() => {
@@ -5440,11 +5440,15 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
                         <BellRing size={20} />
                       </div>
                       <div>
-                        <h3 className="font-heading font-bold text-base">Notificaciones en Tiempo Real</h3>
-                        <p className="text-[11px] text-zinc-400 font-mono">4 Canales Android con Sonido y Prioridad</p>
+                        <h3 className="font-heading font-bold text-base">Notificaciones en Segundo Plano</h3>
+                        <p className="text-[11px] text-zinc-400 font-mono">4 canales Android · revisión cada 15 minutos</p>
                       </div>
                     </div>
                   </div>
+
+                  <p className={`text-xs leading-relaxed ${theme === 'dark' ? 'text-zinc-400' : 'text-zinc-500'}`}>
+                    La app revisa novedades en segundo plano cada 15 minutos. Al abrirla o guardar el token, sincroniza de inmediato.
+                  </p>
 
                   <div className="space-y-2.5 text-xs">
                     <div className="p-2.5 rounded-xl bg-white/[0.02] border border-white/5 flex items-start gap-2.5">
@@ -5539,8 +5543,12 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
                     <li>Abre el archivo descargado (<code className="px-1.5 py-0.5 rounded bg-white/5 text-zinc-200 font-mono">mp-admin.apk</code>).</li>
                     <li>Si Android te lo solicita, activa la casilla <strong>«Permitir desde esta fuente»</strong> (Instalar aplicaciones desconocidas).</li>
                     <li>Pulsa <strong>Instalar</strong>.</li>
-                    <li>Abre la aplicación <strong>MP Admin</strong>, coloca tu huella dactilar ¡y listo!</li>
+                    <li>Abre la aplicación <strong>MP Admin</strong> y valida tu huella dactilar.</li>
+                    <li>Copia el token de esta pantalla y pégalo en <strong>Ajustes</strong> de la app. Sin ese paso el panel abre, pero no llegarán notificaciones.</li>
                   </ol>
+                  <p className={`text-[11px] ${theme === 'dark' ? 'text-zinc-500' : 'text-zinc-500'}`}>
+                    Las notificaciones se revisan cada 15 minutos como mínimo, según las reglas de Android.
+                  </p>
                 </div>
               </div>
 
