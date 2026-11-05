@@ -1055,7 +1055,7 @@ export default function AdminPage() {
                 <p className={`text-2xl sm:text-3xl font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-800'}`}>{projects.length}</p>
               </div>
 
-              {/* Proyectos Destacados (⭐ X/3) */}
+              {/* Proyectos Destacados (X/3) */}
               <div 
                 onClick={() => setActiveTab('projects')}
                 className={`group relative overflow-hidden rounded-2xl cursor-pointer p-4 sm:p-5 transition-all duration-300 hover:scale-[1.02] shadow-lg ${
@@ -1616,7 +1616,7 @@ export default function AdminPage() {
 
                     {/* Right: Management Buttons */}
                     <div className="flex items-center gap-2 ml-auto">
-                      {/* ⭐ Toggle Featured Button */}
+                      {/* Toggle Featured Button */}
                       <button
                         onClick={() => handleToggleFeatured(project)}
                         className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl font-semibold text-xs transition-all min-h-[44px] ${

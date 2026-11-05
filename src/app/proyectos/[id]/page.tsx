@@ -23,8 +23,7 @@ import {
   ShieldCheck,
   Calendar,
   Briefcase,
-  User,
-  Sparkles
+  User
 } from 'lucide-react';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { EffectCoverflow, Pagination, Autoplay } from 'swiper/modules';
@@ -248,7 +247,6 @@ export default function ProjectDetailPage() {
           <div className="mb-16">
             <div className="flex items-center justify-between mb-6">
               <h2 className="text-xl sm:text-2xl font-bold flex items-center gap-2">
-                <Sparkles size={20} className="text-cyan-400" />
                 <span>{language === 'es' ? 'Vista de la Aplicación' : 'Application Preview'}</span>
               </h2>
 

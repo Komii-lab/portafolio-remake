@@ -4,7 +4,7 @@ import { useState } from 'react';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import ContactForm from '@/components/ContactForm';
-import { Mail, Github, ExternalLink, Linkedin, Sparkles, MapPin, Copy, Check } from 'lucide-react';
+import { Mail, Github, ExternalLink, Linkedin, MapPin, Copy, Check } from 'lucide-react';
 import { FaWhatsapp } from 'react-icons/fa6';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -90,7 +90,6 @@ export default function Contacto() {
             transition={{ duration: 0.5 }}
           >
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 text-xs font-mono font-semibold uppercase tracking-wider mb-4">
-              <Sparkles size={14} />
               <span>{language === 'es' ? 'Canal de Comunicación' : 'Direct Channel'}</span>
             </div>
 

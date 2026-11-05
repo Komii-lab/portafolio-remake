@@ -8,8 +8,8 @@ import { supabase } from '@/lib/supabase';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { motion } from 'framer-motion';
 import { 
-  Code2, Database, Globe, Zap, Users, Github, ExternalLink, 
-  Briefcase, GraduationCap, Server, Cloud, Terminal, Sparkles,
+  Code2, Database, Globe, Zap, Users, Github, ExternalLink, Download,
+  Briefcase, GraduationCap, Server, Cloud, Terminal,
   Layers, ShieldCheck, Calendar, MapPin, CheckCircle2
 } from 'lucide-react';
 import { FaWhatsapp, FaJava } from 'react-icons/fa6';
@@ -190,29 +190,29 @@ export default function SobreMi() {
               href="https://wa.me/51907326121?text=Hola%20Marlon,%20vi%20tu%20perfil%20en%20Sobre%20M%C3%AD%20y%20me%20gustar%C3%ADa%20contactarte."
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-gradient-to-r from-emerald-500 via-green-500 to-emerald-600 text-white font-bold rounded-full hover:shadow-lg hover:shadow-emerald-500/25 transition-all duration-200 text-sm active:scale-95 cursor-pointer shadow-md"
+              className="inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-gradient-to-r from-cyan-400 via-sky-500 to-blue-600 text-slate-950 font-bold rounded-full hover:shadow-lg hover:shadow-cyan-400/25 transition-all duration-300 text-sm sm:text-base active:scale-95 cursor-pointer shadow-md shadow-cyan-500/20"
             >
-              <FaWhatsapp size={17} />
-              <span>WhatsApp (907 326 121)</span>
+              <FaWhatsapp size={18} className="text-slate-950" />
+              <span>{language === 'es' ? 'Hablemos por WhatsApp' : 'Chat on WhatsApp'}</span>
+            </a>
+
+            <a
+              href={cvUrl}
+              download
+              className="inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-white/[0.04] border border-white/10 rounded-full text-slate-200 hover:text-white hover:border-cyan-400/50 hover:bg-white/[0.08] transition-all duration-300 text-sm sm:text-base font-semibold active:scale-95"
+            >
+              <Download size={16} />
+              <span>{t.aboutPage?.downloadCV || 'Descargar CV'}</span>
             </a>
 
             <a
               href="https://github.com/MP-make"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-white/[0.04] border border-white/10 rounded-full text-slate-200 hover:text-white hover:border-cyan-400/50 hover:bg-white/[0.08] transition-all duration-200 text-sm font-semibold active:scale-95"
+              className="inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-white/[0.04] border border-white/10 rounded-full text-slate-200 hover:text-white hover:border-cyan-400/50 hover:bg-white/[0.08] transition-all duration-300 text-sm sm:text-base font-semibold active:scale-95"
             >
               <Github size={16} className="text-cyan-400" />
               <span>GitHub</span>
-            </a>
-            
-            <a
-              href={cvUrl}
-              download
-              className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-gradient-to-r from-cyan-400 via-sky-500 to-blue-600 text-slate-950 font-bold rounded-full hover:shadow-lg hover:shadow-cyan-400/20 transition-all duration-200 text-sm active:scale-95"
-            >
-              <ExternalLink size={16} />
-              <span>{t.aboutPage?.downloadCV || 'Descargar CV'}</span>
             </a>
           </div>
         </motion.div>
@@ -292,7 +292,7 @@ export default function SobreMi() {
                   {workEvents.map((event) => (
                     <article
                       key={event.id}
-                      className="p-5 rounded-2xl bg-neutral-900/40 backdrop-blur-md border border-white/10 hover:border-cyan-500/30 transition-all duration-300 relative group shadow-lg"
+                      className="p-5 rounded-2xl bg-gradient-to-b from-neutral-900/80 via-neutral-900/60 to-neutral-950/90 backdrop-blur-md border border-white/10 hover:border-cyan-500/30 transition-all duration-300 relative group shadow-xl shadow-black/40"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                         <span className="text-xs font-mono font-semibold text-cyan-300">
@@ -300,10 +300,10 @@ export default function SobreMi() {
                         </span>
                         
                         <div className="flex items-center gap-2">
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-medium bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">
+                          <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-medium bg-white/[0.05] text-neutral-300 border border-white/10">
                             {event.description.toLowerCase().includes('remoto') ? 'Remoto' : 'Híbrido / Presencial'}
                           </span>
-                          <span className="px-2 py-0.5 rounded-full text-[11px] font-mono text-slate-400 bg-white/[0.04]">
+                          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-mono text-slate-400 bg-white/[0.04]">
                             {event.date}
                           </span>
                         </div>
@@ -324,7 +324,7 @@ export default function SobreMi() {
               {/* Columna Derecha: Educación & Certificaciones */}
               <div className="space-y-4">
                 <div className="flex items-center gap-2.5 pb-3 border-b border-white/10 mb-6">
-                  <div className="w-8 h-8 rounded-lg bg-blue-500/10 border border-blue-500/30 text-blue-400 flex items-center justify-center">
+                  <div className="w-8 h-8 rounded-lg bg-white/[0.04] border border-white/10 text-cyan-400 flex items-center justify-center">
                     <GraduationCap size={16} />
                   </div>
                   <h3 className="font-heading text-xl font-bold text-white">
@@ -339,18 +339,18 @@ export default function SobreMi() {
                   {educationEvents.map((event) => (
                     <article
                       key={event.id}
-                      className="p-5 rounded-2xl bg-neutral-900/40 backdrop-blur-md border border-white/10 hover:border-blue-500/30 transition-all duration-300 relative group shadow-lg"
+                      className="p-5 rounded-2xl bg-gradient-to-b from-neutral-900/80 via-neutral-900/60 to-neutral-950/90 backdrop-blur-md border border-white/10 hover:border-cyan-500/30 transition-all duration-300 relative group shadow-xl shadow-black/40"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-                        <span className="text-xs font-mono font-semibold text-blue-300">
+                        <span className="text-xs font-mono font-semibold text-neutral-300">
                           {event.subtitle}
                         </span>
 
                         <div className="flex items-center gap-2">
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-medium bg-blue-500/10 text-blue-400 border border-blue-500/20">
+                          <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-medium bg-white/[0.05] text-neutral-300 border border-white/10">
                             {event.date.includes('Presente') ? 'En curso' : 'Completado'}
                           </span>
-                          <span className="px-2 py-0.5 rounded-full text-[11px] font-mono text-slate-400 bg-white/[0.04]">
+                          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-mono text-slate-400 bg-white/[0.04]">
                             {event.date}
                           </span>
                         </div>
@@ -395,19 +395,19 @@ export default function SobreMi() {
               return (
                 <div
                   key={gIdx}
-                  className="p-6 rounded-2xl bg-neutral-900/40 backdrop-blur-md border border-white/10 hover:border-cyan-500/30 transition-all duration-300 shadow-xl"
+                  className="p-6 rounded-2xl bg-gradient-to-b from-neutral-900/80 via-neutral-900/60 to-neutral-950/90 backdrop-blur-md border border-white/10 hover:border-cyan-500/30 transition-all duration-300 shadow-xl shadow-black/40"
                 >
                   <div className="flex items-center justify-between gap-3 mb-5 pb-3 border-b border-white/10">
                     <div className="flex items-center gap-3">
-                      <div className="w-9 h-9 rounded-xl bg-white/[0.04] border border-white/10 flex items-center justify-center shadow-inner">
-                        <CategoryIcon size={18} style={{ color: group.color }} />
+                      <div className="w-9 h-9 rounded-xl bg-white/[0.04] border border-white/10 text-cyan-400 flex items-center justify-center shadow-inner">
+                        <CategoryIcon size={18} />
                       </div>
                       <h3 className="font-heading text-lg font-bold text-white">
                         {group.category}
                       </h3>
                     </div>
                     {group.badge && (
-                      <span className="text-[11px] font-mono text-slate-400 px-2.5 py-0.5 rounded-full bg-white/[0.04] border border-white/5">
+                      <span className="text-[11px] font-mono text-neutral-300 px-2.5 py-0.5 rounded-full bg-white/[0.05] border border-white/10">
                         {group.badge}
                       </span>
                     )}
@@ -419,16 +419,16 @@ export default function SobreMi() {
                       return (
                         <div
                           key={sIdx}
-                          className="flex items-center justify-between p-3 rounded-xl bg-white/[0.03] hover:bg-white/[0.06] border border-white/5 hover:border-cyan-400/30 transition-all duration-200 group"
+                          className="flex items-center justify-between p-3 rounded-xl bg-neutral-800/40 hover:bg-neutral-800/70 border border-white/5 hover:border-white/15 transition-all duration-200 group"
                         >
                           <div className="flex items-center gap-2.5 min-w-0">
                             <SkillIcon size={18} style={{ color: skill.color }} className="group-hover:scale-110 transition-transform shrink-0" />
-                            <span className="text-xs sm:text-sm font-semibold text-slate-200 group-hover:text-white truncate">
+                            <span className="text-xs sm:text-sm font-semibold text-neutral-200 group-hover:text-white truncate">
                               {skill.name}
                             </span>
                           </div>
 
-                          <span className="px-2 py-0.5 rounded-md text-[10px] font-mono font-medium bg-cyan-500/10 text-cyan-300 border border-cyan-500/20 shrink-0 ml-2">
+                          <span className="px-2 py-0.5 rounded-md text-[10px] font-mono font-medium bg-neutral-800/80 text-neutral-300 border border-white/10 shrink-0 ml-2">
                             {skill.badge}
                           </span>
                         </div>

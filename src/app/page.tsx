@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { ExternalLink, Download, ArrowRight, Github, Code2, Server, Database, Sparkles, CheckCircle2, Cpu, Rocket, Layers, ShieldCheck, Terminal, Cloud } from 'lucide-react';
+import { ExternalLink, Download, ArrowRight, Github, Code2, Server, Database, CheckCircle2, Cpu, Rocket, Layers, ShieldCheck, Terminal, Cloud } from 'lucide-react';
 import { FaWhatsapp, FaJava } from 'react-icons/fa6';
 import { 
   SiReact, SiNextdotjs, SiTypescript, SiTailwindcss, SiFramer,
@@ -181,15 +181,15 @@ export default function HomePage() {
                 href="https://wa.me/51907326121?text=Hola%20Marlon,%20vi%20tu%20portafolio%20y%20me%20gustar%C3%ADa%20conversar%20sobre%20un%20proyecto."
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2.5 bg-gradient-to-r from-emerald-500 via-green-500 to-emerald-600 text-white font-bold px-6 py-3.5 rounded-full hover:shadow-lg hover:shadow-emerald-500/30 transition-all duration-300 hover:-translate-y-0.5 text-sm sm:text-base shrink-0 active:scale-95 shadow-md shadow-emerald-500/20 cursor-pointer"
+                className="inline-flex items-center justify-center gap-2.5 bg-gradient-to-r from-cyan-400 via-sky-500 to-blue-600 text-slate-950 font-bold px-6 py-3.5 rounded-full hover:shadow-lg hover:shadow-cyan-400/25 transition-all duration-300 hover:-translate-y-0.5 text-sm sm:text-base shrink-0 active:scale-95 cursor-pointer shadow-md shadow-cyan-500/20"
               >
-                <FaWhatsapp className="w-5 h-5 text-white" />
-                <span>WhatsApp (907 326 121)</span>
+                <FaWhatsapp className="w-5 h-5 text-slate-950" />
+                <span>{language === 'es' ? 'Hablemos por WhatsApp' : 'Chat on WhatsApp'}</span>
               </a>
 
               <Link
                 href="/contacto"
-                className="inline-flex items-center justify-center gap-2 bg-gradient-to-r from-cyan-400 via-sky-500 to-blue-600 text-slate-950 font-bold px-6 py-3.5 rounded-full hover:shadow-lg hover:shadow-cyan-400/25 transition-all duration-300 hover:-translate-y-0.5 text-sm sm:text-base shrink-0 active:scale-95"
+                className="inline-flex items-center justify-center gap-2 bg-white/[0.04] border border-white/10 text-slate-200 px-6 py-3.5 rounded-full hover:border-cyan-400/50 hover:bg-white/[0.08] hover:text-white transition-all duration-300 hover:-translate-y-0.5 text-sm sm:text-base shrink-0 active:scale-95 font-semibold"
               >
                 <span>{t?.hero?.connect || 'Conectemos'}</span>
                 <ArrowRight size={16} />
@@ -198,7 +198,7 @@ export default function HomePage() {
               <a
                 href={cvUrl}
                 download
-                className="inline-flex items-center justify-center gap-2 bg-white/[0.04] border border-white/10 text-slate-200 px-6 py-3.5 rounded-full hover:border-cyan-400/50 hover:bg-white/[0.08] hover:text-white transition-all duration-300 hover:-translate-y-0.5 text-sm sm:text-base shrink-0 active:scale-95"
+                className="inline-flex items-center justify-center gap-2 bg-white/[0.04] border border-white/10 text-slate-200 px-6 py-3.5 rounded-full hover:border-cyan-400/50 hover:bg-white/[0.08] hover:text-white transition-all duration-300 hover:-translate-y-0.5 text-sm sm:text-base shrink-0 active:scale-95 font-semibold"
               >
                 <span>{language === 'es' ? 'Descargar CV' : 'Download CV'}</span>
                 <Download size={16} />
@@ -237,18 +237,18 @@ export default function HomePage() {
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.7, ease: "easeOut", delay: 0.2 }}
           >
-            {/* Halo difuso tenue detrás de la foto */}
-            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[460px] h-[460px] bg-cyan-500/10 blur-[140px] rounded-full pointer-events-none -z-10" />
+            {/* Halo difuso tenue de luz cian detrás de la foto */}
+            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[420px] h-[420px] bg-cyan-500/10 blur-[140px] rounded-full pointer-events-none -z-10" />
 
-            <div className="relative w-64 h-64 sm:w-80 sm:h-80 md:w-92 md:h-92 rounded-3xl p-1 bg-neutral-900/60 backdrop-blur-md border border-white/10 shadow-2xl shadow-black/80 transition-all duration-500 hover:border-white/20">
-              <div className="w-full h-full rounded-[22px] overflow-hidden relative bg-neutral-900">
+            <div className="relative w-64 h-64 sm:w-80 sm:h-80 md:w-88 md:h-88 rounded-2xl p-1 bg-gradient-to-b from-white/[0.08] to-white/[0.02] border border-white/10 shadow-2xl shadow-black/80 transition-all duration-500 hover:border-white/20">
+              <div className="w-full h-full rounded-[14px] overflow-hidden relative bg-neutral-900">
                 <img 
                   src="/principalmarlonpecho.webp" 
                   alt="Marlon Pecho" 
-                  className="w-full h-full object-cover object-top filter brightness-[0.96] contrast-[1.02]"
+                  className="w-full h-full object-cover object-top filter brightness-[0.95] contrast-[1.03] saturate-[0.88]"
                 />
                 {/* Sutil máscara inferior para fundirse con la base carbón */}
-                <div className="absolute inset-0 bg-gradient-to-t from-[#0E1015]/80 via-transparent to-transparent pointer-events-none" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#0A0A0A]/85 via-transparent to-transparent pointer-events-none" />
               </div>
             </div>
           </motion.div>
@@ -292,7 +292,7 @@ export default function HomePage() {
             {featuredProjects.map((project) => (
               <article
                 key={project.id}
-                className="group relative rounded-3xl overflow-hidden bg-neutral-900/40 backdrop-blur-md border border-white/10 hover:border-cyan-500/30 transition-all duration-300 hover:shadow-2xl hover:shadow-cyan-500/10 hover:-translate-y-1 flex flex-col justify-between"
+                className="group relative rounded-3xl overflow-hidden bg-gradient-to-b from-neutral-900/80 via-neutral-900/60 to-neutral-950/90 backdrop-blur-md border border-white/10 hover:border-cyan-500/30 transition-all duration-300 hover:shadow-2xl hover:shadow-cyan-500/10 hover:-translate-y-1 flex flex-col justify-between shadow-xl shadow-black/40 before:absolute before:inset-0 before:rounded-3xl before:bg-gradient-to-b before:from-white/[0.04] before:to-transparent before:pointer-events-none"
               >
                 <div>
                   {/* Captura de 16:9 estandarizada con gradiente oscuro inferior */}
@@ -339,7 +339,7 @@ export default function HomePage() {
                     </div>
 
                     <div className="absolute top-3 left-3 z-10">
-                      <span className="px-2.5 py-1 rounded-full text-[10px] font-mono font-bold tracking-wider uppercase bg-black/60 backdrop-blur-md border border-white/15 text-slate-200">
+                      <span className="px-2.5 py-1 rounded-full text-[10px] font-mono font-bold tracking-wider uppercase bg-black/70 backdrop-blur-md border border-white/15 text-neutral-200">
                         {project.project_type === 'company' ? (project.company || 'Empresa') : 'Personal'}
                       </span>
                     </div>
@@ -363,13 +363,13 @@ export default function HomePage() {
                       project.technologies.slice(0, 4).map((tech, i) => (
                         <span
                           key={i}
-                          className="px-2 py-0.5 rounded text-[11px] font-mono bg-white/[0.04] border border-white/10 text-slate-300"
+                          className="px-2.5 py-1 rounded-lg text-[11px] font-mono bg-neutral-800/60 border border-white/10 text-neutral-300"
                         >
                           {tech}
                         </span>
                       ))}
                     {Array.isArray(project.technologies) && project.technologies.length > 4 && (
-                      <span className="px-1.5 py-0.5 text-[11px] font-mono text-slate-500">
+                      <span className="px-1.5 py-1 text-[11px] font-mono text-slate-500">
                         +{project.technologies.length - 4}
                       </span>
                     )}
@@ -395,7 +395,6 @@ export default function HomePage() {
 
         <div className="text-center max-w-3xl mx-auto mb-14">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 text-xs font-mono font-semibold uppercase tracking-wider mb-3">
-            <Sparkles size={14} />
             <span>{language === 'es' ? 'Stack de Ingeniería' : 'Engineering Stack'}</span>
           </div>
           <h2 className="font-heading text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-white mb-4">
@@ -412,10 +411,10 @@ export default function HomePage() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
           
           {/* Card 1: Frontend Architecture (Spans 2 cols) */}
-          <div className="lg:col-span-2 group relative p-7 sm:p-8 rounded-3xl bg-neutral-900/40 backdrop-blur-md border border-white/10 hover:border-cyan-500/30 hover:shadow-[0_0_35px_rgba(34,211,238,0.12)] transition-all duration-300 flex flex-col justify-between">
+          <div className="lg:col-span-2 group relative p-7 sm:p-8 rounded-3xl bg-gradient-to-b from-neutral-900/80 via-neutral-900/60 to-neutral-950/90 backdrop-blur-md border border-white/10 hover:border-cyan-500/30 transition-all duration-300 shadow-xl shadow-black/40 hover:shadow-2xl hover:shadow-cyan-500/10 hover:-translate-y-0.5 before:absolute before:inset-0 before:rounded-3xl before:bg-gradient-to-b before:from-white/[0.05] before:to-transparent before:pointer-events-none flex flex-col justify-between">
             <div>
               <div className="flex items-center justify-between mb-5">
-                <div className="w-12 h-12 rounded-2xl bg-cyan-500/10 border border-cyan-500/25 text-cyan-400 flex items-center justify-center group-hover:scale-105 group-hover:bg-cyan-500/15 transition-all">
+                <div className="w-12 h-12 rounded-2xl bg-white/[0.04] border border-white/10 text-cyan-400 flex items-center justify-center shadow-inner group-hover:scale-105 group-hover:bg-cyan-500/10 group-hover:border-cyan-500/30 transition-all">
                   <Code2 size={24} />
                 </div>
                 <span className="px-3 py-1 rounded-full text-[11px] font-mono font-semibold text-cyan-300 bg-cyan-500/10 border border-cyan-500/20">
@@ -444,7 +443,7 @@ export default function HomePage() {
                   return (
                     <span
                       key={sIdx}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-mono bg-white/[0.04] border border-white/10 text-slate-200 group-hover:border-cyan-500/20 transition-colors"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-mono bg-neutral-800/60 border border-white/10 text-neutral-300 hover:text-white transition-colors"
                     >
                       <SkillIcon size={14} style={{ color: skill.color }} />
                       <span>{skill.name}</span>
@@ -459,13 +458,13 @@ export default function HomePage() {
           </div>
 
           {/* Card 2: Backend & Distributed Microservices (Spans 1 col) */}
-          <div className="lg:col-span-1 group relative p-7 sm:p-8 rounded-3xl bg-neutral-900/40 backdrop-blur-md border border-white/10 hover:border-cyan-500/30 hover:shadow-[0_0_35px_rgba(34,211,238,0.12)] transition-all duration-300 flex flex-col justify-between">
+          <div className="lg:col-span-1 group relative p-7 sm:p-8 rounded-3xl bg-gradient-to-b from-neutral-900/80 via-neutral-900/60 to-neutral-950/90 backdrop-blur-md border border-white/10 hover:border-cyan-500/30 transition-all duration-300 shadow-xl shadow-black/40 hover:shadow-2xl hover:shadow-cyan-500/10 hover:-translate-y-0.5 before:absolute before:inset-0 before:rounded-3xl before:bg-gradient-to-b before:from-white/[0.05] before:to-transparent before:pointer-events-none flex flex-col justify-between">
             <div>
-              <div className="w-12 h-12 rounded-2xl bg-blue-500/10 border border-blue-500/25 text-blue-400 flex items-center justify-center mb-5 group-hover:scale-105 group-hover:bg-blue-500/15 transition-all">
+              <div className="w-12 h-12 rounded-2xl bg-white/[0.04] border border-white/10 text-cyan-400 flex items-center justify-center mb-5 shadow-inner group-hover:scale-105 group-hover:bg-cyan-500/10 group-hover:border-cyan-500/30 transition-all">
                 <Server size={24} />
               </div>
 
-              <h3 className="font-heading text-xl font-bold text-white group-hover:text-blue-300 transition-colors mb-3">
+              <h3 className="font-heading text-xl font-bold text-white group-hover:text-cyan-300 transition-colors mb-3">
                 Backend &amp; Microservicios
               </h3>
               <p className="text-sm text-slate-300 font-normal leading-relaxed mb-6">
@@ -486,7 +485,7 @@ export default function HomePage() {
                   return (
                     <span
                       key={sIdx}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-mono bg-white/[0.04] border border-white/10 text-slate-200"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-mono bg-neutral-800/60 border border-white/10 text-neutral-300 hover:text-white transition-colors"
                     >
                       <SkillIcon size={14} style={{ color: skill.color }} />
                       <span>{skill.name}</span>
@@ -501,13 +500,13 @@ export default function HomePage() {
           </div>
 
           {/* Card 3: Bases de Datos & Persistencia (Spans 1 col) */}
-          <div className="lg:col-span-1 group relative p-7 sm:p-8 rounded-3xl bg-neutral-900/40 backdrop-blur-md border border-white/10 hover:border-cyan-500/30 hover:shadow-[0_0_35px_rgba(34,211,238,0.12)] transition-all duration-300 flex flex-col justify-between">
+          <div className="lg:col-span-1 group relative p-7 sm:p-8 rounded-3xl bg-gradient-to-b from-neutral-900/80 via-neutral-900/60 to-neutral-950/90 backdrop-blur-md border border-white/10 hover:border-cyan-500/30 transition-all duration-300 shadow-xl shadow-black/40 hover:shadow-2xl hover:shadow-cyan-500/10 hover:-translate-y-0.5 before:absolute before:inset-0 before:rounded-3xl before:bg-gradient-to-b before:from-white/[0.05] before:to-transparent before:pointer-events-none flex flex-col justify-between">
             <div>
-              <div className="w-12 h-12 rounded-2xl bg-sky-500/10 border border-sky-500/25 text-sky-400 flex items-center justify-center mb-5 group-hover:scale-105 group-hover:bg-sky-500/15 transition-all">
+              <div className="w-12 h-12 rounded-2xl bg-white/[0.04] border border-white/10 text-cyan-400 flex items-center justify-center mb-5 shadow-inner group-hover:scale-105 group-hover:bg-cyan-500/10 group-hover:border-cyan-500/30 transition-all">
                 <Database size={24} />
               </div>
 
-              <h3 className="font-heading text-xl font-bold text-white group-hover:text-sky-300 transition-colors mb-3">
+              <h3 className="font-heading text-xl font-bold text-white group-hover:text-cyan-300 transition-colors mb-3">
                 Bases de Datos &amp; Persistencia
               </h3>
               <p className="text-sm text-slate-300 font-normal leading-relaxed mb-6">
@@ -527,7 +526,7 @@ export default function HomePage() {
                   return (
                     <span
                       key={sIdx}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-mono bg-white/[0.04] border border-white/10 text-slate-200"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-mono bg-neutral-800/60 border border-white/10 text-neutral-300 hover:text-white transition-colors"
                     >
                       <SkillIcon size={14} style={{ color: skill.color }} />
                       <span>{skill.name}</span>
@@ -542,18 +541,18 @@ export default function HomePage() {
           </div>
 
           {/* Card 4: DevOps, Cloud & Patrones de Ingeniería (Spans 2 cols) */}
-          <div className="lg:col-span-2 group relative p-7 sm:p-8 rounded-3xl bg-neutral-900/40 backdrop-blur-md border border-white/10 hover:border-cyan-500/30 hover:shadow-[0_0_35px_rgba(34,211,238,0.12)] transition-all duration-300 flex flex-col justify-between">
+          <div className="lg:col-span-2 group relative p-7 sm:p-8 rounded-3xl bg-gradient-to-b from-neutral-900/80 via-neutral-900/60 to-neutral-950/90 backdrop-blur-md border border-white/10 hover:border-cyan-500/30 transition-all duration-300 shadow-xl shadow-black/40 hover:shadow-2xl hover:shadow-cyan-500/10 hover:-translate-y-0.5 before:absolute before:inset-0 before:rounded-3xl before:bg-gradient-to-b before:from-white/[0.05] before:to-transparent before:pointer-events-none flex flex-col justify-between">
             <div>
               <div className="flex items-center justify-between mb-5">
-                <div className="w-12 h-12 rounded-2xl bg-purple-500/10 border border-purple-500/25 text-purple-400 flex items-center justify-center group-hover:scale-105 group-hover:bg-purple-500/15 transition-all">
+                <div className="w-12 h-12 rounded-2xl bg-white/[0.04] border border-white/10 text-cyan-400 flex items-center justify-center shadow-inner group-hover:scale-105 group-hover:bg-cyan-500/10 group-hover:border-cyan-500/30 transition-all">
                   <Cpu size={24} />
                 </div>
-                <span className="px-3 py-1 rounded-full text-[11px] font-mono font-semibold text-purple-300 bg-purple-500/10 border border-purple-500/20">
+                <span className="px-3 py-1 rounded-full text-[11px] font-mono font-semibold text-neutral-300 bg-white/[0.05] border border-white/10">
                   Ingeniería &amp; DevOps
                 </span>
               </div>
 
-              <h3 className="font-heading text-xl sm:text-2xl font-bold text-white group-hover:text-purple-300 transition-colors mb-3">
+              <h3 className="font-heading text-xl sm:text-2xl font-bold text-white group-hover:text-cyan-300 transition-colors mb-3">
                 DevOps, CI/CD &amp; Patrones de Software
               </h3>
               <p className="text-sm text-slate-300 font-normal leading-relaxed mb-6 max-w-xl">
@@ -568,13 +567,13 @@ export default function HomePage() {
                   { name: 'GitHub Actions', icon: SiGithubactions, color: '#2088FF' },
                   { name: 'Vercel', icon: SiVercel, color: '#FFFFFF' },
                   { name: 'Testing Automatizado', icon: SiJest, color: '#C21325' },
-                  { name: 'Arquitectura Hexagonal', icon: ShieldCheck, color: '#A855F7' },
+                  { name: 'Arquitectura Hexagonal', icon: ShieldCheck, color: '#06B6D4' },
                 ].map((skill, sIdx) => {
                   const SkillIcon = skill.icon;
                   return (
                     <span
                       key={sIdx}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-mono bg-white/[0.04] border border-white/10 text-slate-200 group-hover:border-purple-500/20 transition-colors"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-mono bg-neutral-800/60 border border-white/10 text-neutral-300 hover:text-white transition-colors"
                     >
                       <SkillIcon size={14} style={{ color: skill.color }} />
                       <span>{skill.name}</span>
@@ -616,9 +615,9 @@ export default function HomePage() {
                 href="https://wa.me/51907326121?text=Hola%20Marlon,%20me%20gustar%C3%ADa%20iniciar%20una%20conversaci%C3%B3n%20sobre%20un%20proyecto%20de%20software."
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 bg-gradient-to-r from-emerald-500 via-green-500 to-emerald-600 text-white font-bold px-8 py-4 rounded-full text-base hover:shadow-xl hover:shadow-emerald-500/30 transition-all duration-300 hover:-translate-y-0.5 active:scale-95 cursor-pointer shadow-lg"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 bg-gradient-to-r from-cyan-400 via-sky-500 to-blue-600 text-slate-950 font-bold px-8 py-4 rounded-full text-base hover:shadow-xl hover:shadow-cyan-400/25 transition-all duration-300 hover:-translate-y-0.5 active:scale-95 cursor-pointer shadow-lg shadow-cyan-500/20"
               >
-                <FaWhatsapp className="w-5 h-5 text-white" />
+                <FaWhatsapp className="w-5 h-5 text-slate-950" />
                 <span>{language === 'es' ? 'Iniciar Conversación (WhatsApp)' : 'Start a Conversation (WhatsApp)'}</span>
                 <ArrowRight size={18} />
               </a>

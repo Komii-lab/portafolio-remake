@@ -203,7 +203,7 @@ export default function ProyectosPage() {
               <motion.article
                 key={project.id}
                 variants={itemVariants}
-                className="group relative rounded-3xl overflow-hidden bg-neutral-900/40 backdrop-blur-md border border-white/10 hover:border-cyan-500/30 transition-all duration-300 hover:shadow-2xl hover:shadow-cyan-500/10 hover:-translate-y-1 flex flex-col justify-between"
+                className="group relative rounded-3xl overflow-hidden bg-gradient-to-b from-neutral-900/80 via-neutral-900/60 to-neutral-950/90 backdrop-blur-md border border-white/10 hover:border-cyan-500/30 transition-all duration-300 hover:shadow-2xl hover:shadow-cyan-500/10 hover:-translate-y-1 flex flex-col justify-between shadow-xl shadow-black/40 before:absolute before:inset-0 before:rounded-3xl before:bg-gradient-to-b before:from-white/[0.04] before:to-transparent before:pointer-events-none"
               >
                 <div>
                   {/* Nivel 1: Portada 16:9 fija con gradiente oscuro from-black/80 via-black/30 to-transparent */}
@@ -251,7 +251,7 @@ export default function ProyectosPage() {
 
                     {/* Badge de tipo de proyecto (arriba a la izquierda) */}
                     <div className="absolute top-3 left-3 z-10">
-                      <span className="px-2.5 py-1 rounded-full text-[10px] font-mono font-bold tracking-wider uppercase bg-black/60 backdrop-blur-md border border-white/15 text-slate-200">
+                      <span className="px-2.5 py-1 rounded-full text-[10px] font-mono font-bold tracking-wider uppercase bg-black/70 backdrop-blur-md border border-white/15 text-neutral-200">
                         {project.project_type === 'company' ? (project.company || 'Empresa') : 'Personal'}
                       </span>
                     </div>
@@ -276,13 +276,13 @@ export default function ProyectosPage() {
                       project.technologies.slice(0, 4).map((tech, idx) => (
                         <span
                           key={idx}
-                          className="px-2 py-0.5 rounded text-[11px] font-mono bg-white/[0.04] border border-white/10 text-slate-300"
+                          className="px-2.5 py-1 rounded-lg text-[11px] font-mono bg-neutral-800/60 border border-white/10 text-neutral-300"
                         >
                           {tech}
                         </span>
                       ))}
                     {Array.isArray(project.technologies) && project.technologies.length > 4 && (
-                      <span className="px-1.5 py-0.5 text-[11px] font-mono text-slate-500">
+                      <span className="px-1.5 py-1 text-[11px] font-mono text-slate-500">
                         +{project.technologies.length - 4}
                       </span>
                     )}

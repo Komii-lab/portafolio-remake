@@ -35,7 +35,7 @@
 │  │ Card     │ │ Card     │ │ Card     │         │
 │  │ (img+bg) │ │ (img+bg) │ │ (img+bg) │         │
 │  │ Featured │ │          │ │          │         │
-│  │ ⭐ col-2  │ │          │ │          │         │
+│  │ col-2  │ │          │ │          │         │
 │  └──────────┘ └──────────┘ └──────────┘         │
 │                                                   │
 │  CTA: GitHub link (con glow)                      │
