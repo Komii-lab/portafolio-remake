@@ -4,6 +4,29 @@ import { auth } from '@/lib/auth';
 
 const supabase = createClient();
 
+export async function GET(request: NextRequest) {
+  try {
+    const { searchParams } = new URL(request.url);
+    const projectId = searchParams.get('project_id');
+
+    let query = supabase
+      .from('portfolio_projectimage')
+      .select('*');
+
+    if (projectId) {
+      query = query.eq('project_id', parseInt(projectId));
+    }
+
+    const { data, error } = await query;
+    if (error) throw error;
+
+    return NextResponse.json({ data: data || [] });
+  } catch (error) {
+    console.error('Error fetching project images:', error);
+    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
+  }
+}
+
 export async function POST(request: NextRequest) {
   try {
     const session = await auth();

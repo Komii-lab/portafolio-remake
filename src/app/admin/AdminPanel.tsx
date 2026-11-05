@@ -617,6 +617,220 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
     }
   }, [status, router]);
 
+  // Agrega archivos de imagen al destino seleccionado con previsualización inmediata
+  const addImagesToTarget = (imageFiles: File[], targetSection: PagePasteTarget) => {
+    if (!imageFiles || imageFiles.length === 0) return;
+
+    if (targetSection === 'landingDesktop') {
+      const file = imageFiles[0];
+      setLandingDesktopFile(file);
+      setLandingDesktopImage(getSafeFilePreview(file));
+      setPasteSuccessNotice('✓ Captura Desktop asignada desde el portapapeles.');
+    } else if (targetSection === 'landingMobile') {
+      const file = imageFiles[0];
+      setLandingMobileFile(file);
+      setLandingMobileImage(getSafeFilePreview(file));
+      setPasteSuccessNotice('✓ Captura Mobile asignada desde el portapapeles.');
+    } else if (targetSection === 'auth') {
+      setAuthSelectedFiles(prev => [...prev, ...imageFiles]);
+      setPasteSuccessNotice(`✓ ${imageFiles.length} imagen(es) agregada(s) a Autenticación.`);
+    } else if (targetSection.startsWith('role-')) {
+      const roleIndex = Number(targetSection.replace('role-', ''));
+      setRolesSelectedFiles(prev => {
+        const next = [...prev];
+        next[roleIndex] = [...(next[roleIndex] || []), ...imageFiles];
+        return next;
+      });
+      setPasteSuccessNotice(`✓ ${imageFiles.length} imagen(es) agregada(s) al rol seleccionado.`);
+    } else {
+      setPanelesSelectedFiles(prev => [...prev, ...imageFiles]);
+      setPasteSuccessNotice(`✓ ${imageFiles.length} imagen(es) agregada(s) a la Galería.`);
+    }
+
+    setTimeout(() => setPasteSuccessNotice(null), 3500);
+  };
+
+  // Agrega una URL de imagen al destino seleccionado
+  const addUrlToTarget = (url: string, targetSection: PagePasteTarget) => {
+    if (!url) return;
+    if (targetSection === 'landingDesktop') {
+      setLandingDesktopImage(url);
+    } else if (targetSection === 'landingMobile') {
+      setLandingMobileImage(url);
+    } else if (targetSection === 'auth') {
+      setAuthImages(prev => [...prev, url]);
+    } else if (targetSection.startsWith('role-')) {
+      const roleIndex = Number(targetSection.replace('role-', ''));
+      setRoles(prev => {
+        const next = [...prev];
+        if (next[roleIndex]) {
+          next[roleIndex] = {
+            ...next[roleIndex],
+            images: [...(next[roleIndex].images || []), url]
+          };
+        }
+        return next;
+      });
+    } else {
+      setPanelesImages(prev => [...prev, url]);
+    }
+    setPasteSuccessNotice('✓ Imagen agregada con éxito.');
+    setTimeout(() => setPasteSuccessNotice(null), 3500);
+  };
+
+  // Procesa un DataTransfer del portapapeles o de drag & drop
+  const handleClipboardData = (clipboardData: DataTransfer, targetOverride?: PagePasteTarget): boolean => {
+    try {
+      const target = targetOverride || pagePasteTarget;
+      const imageFiles: File[] = [];
+
+      if (clipboardData.items) {
+        for (let i = 0; i < clipboardData.items.length; i++) {
+          const item = clipboardData.items[i];
+          if (item.type?.startsWith('image/')) {
+            const blob = item.getAsFile();
+            if (blob) {
+              const ext = blob.type.split('/')[1] || 'png';
+              let fileObj: File;
+              try {
+                fileObj = new File([blob], `pegado_${Date.now()}_${i + 1}.${ext}`, { type: blob.type });
+              } catch {
+                fileObj = Object.assign(blob, {
+                  name: `pegado_${Date.now()}_${i + 1}.${ext}`,
+                  lastModified: Date.now()
+                }) as unknown as File;
+              }
+              imageFiles.push(fileObj);
+            }
+          }
+        }
+      } else if (clipboardData.files && clipboardData.files.length > 0) {
+        for (let i = 0; i < clipboardData.files.length; i++) {
+          const file = clipboardData.files[i];
+          if (file.type?.startsWith('image/')) {
+            imageFiles.push(file);
+          }
+        }
+      }
+
+      if (imageFiles.length > 0) {
+        addImagesToTarget(imageFiles, target);
+        return true;
+      }
+
+      const text = clipboardData.getData('text')?.trim();
+      if (text) {
+        const looksLikeImage = text.startsWith('data:image/') ||
+          ((text.startsWith('http://') || text.startsWith('https://')) &&
+          (Boolean(text.match(/\.(jpeg|jpg|gif|png|webp|svg|bmp)($|\?)/i)) || text.includes('/storage/') || text.includes('supabase')));
+        if (looksLikeImage) {
+          addUrlToTarget(text, target);
+          return true;
+        }
+      }
+
+      return false;
+    } catch (err) {
+      console.warn('Error en handleClipboardData:', err);
+      return false;
+    }
+  };
+
+  const handlePasteIntoPages = (e: React.ClipboardEvent<HTMLDivElement>) => {
+    try {
+      const handled = handleClipboardData(e.clipboardData);
+      if (handled) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    } catch {}
+  };
+
+  // Botón manual de portapapeles para móvil, APK y escritorio
+  const handlePasteButtonClick = async (targetOverride?: PagePasteTarget) => {
+    const target = targetOverride || pagePasteTarget;
+    setPagePasteTarget(target);
+
+    try {
+      if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.read) {
+        const items = await navigator.clipboard.read();
+        const imageFiles: File[] = [];
+        for (const item of items) {
+          const imageType = item.types.find(t => t.startsWith('image/'));
+          if (imageType) {
+            const blob = await item.getType(imageType);
+            const ext = imageType.split('/')[1] || 'png';
+            let fileObj: File;
+            try {
+              fileObj = new File([blob], `portapapeles_${Date.now()}.${ext}`, { type: imageType });
+            } catch {
+              fileObj = Object.assign(blob, {
+                name: `portapapeles_${Date.now()}.${ext}`,
+                lastModified: Date.now()
+              }) as unknown as File;
+            }
+            imageFiles.push(fileObj);
+          }
+        }
+        if (imageFiles.length > 0) {
+          addImagesToTarget(imageFiles, target);
+          return;
+        }
+      }
+
+      if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.readText) {
+        const text = (await navigator.clipboard.readText())?.trim();
+        if (text && (text.startsWith('http') || text.startsWith('data:image/'))) {
+          addUrlToTarget(text, target);
+          return;
+        }
+      }
+
+      setPasteSuccessNotice('Listo para pegar. Presiona Ctrl+V o copia una imagen primero.');
+      setTimeout(() => setPasteSuccessNotice(null), 3000);
+    } catch {
+      setPasteSuccessNotice('Presiona Ctrl+V en tu teclado para pegar la imagen copiada.');
+      setTimeout(() => setPasteSuccessNotice(null), 3000);
+    }
+  };
+
+  // Escucha global de Ctrl+V en toda la ventana cuando se está en la pestaña Páginas
+  // (Declarado arriba para respetar las reglas de hooks de React y evitar error #310)
+  useEffect(() => {
+    if (activeTab !== 'pages' || !editingId) return;
+
+    const onWindowPaste = (e: ClipboardEvent) => {
+      const clipboardData = e.clipboardData;
+      if (!clipboardData) return;
+
+      const hasImages = Array.from(clipboardData.items || []).some(
+        it => it.type && it.type.startsWith('image/')
+      ) || Array.from(clipboardData.files || []).some(
+        f => f.type && f.type.startsWith('image/')
+      );
+
+      if (hasImages) {
+        e.preventDefault();
+        e.stopPropagation();
+        handleClipboardData(clipboardData);
+        return;
+      }
+
+      const target = e.target as HTMLElement;
+      const isInput = target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA');
+      if (!isInput) {
+        const handled = handleClipboardData(clipboardData);
+        if (handled) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      }
+    };
+
+    window.addEventListener('paste', onWindowPaste, true);
+    return () => window.removeEventListener('paste', onWindowPaste, true);
+  }, [activeTab, editingId, pagePasteTarget]);
+
   // Load data function
   const loadData = async () => {
     setLoading(true);
@@ -998,13 +1212,27 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
     setEditingId(project.id);
     setShowModal(true);
 
-    const { data: images } = await supabase
-      .from('portfolio_projectimage')
-      .select('image')
-      .eq('project_id', project.id);
-    
-    if (images) {
-      setImageUrls(images.map(img => img.image));
+    try {
+      const res = await fetch(`/api/project-images?project_id=${project.id}`);
+      if (res.ok) {
+        const json = await res.json();
+        if (Array.isArray(json?.data) && json.data.length > 0) {
+          setImageUrls(json.data.map((img: any) => img.image));
+        } else {
+          setImageUrls([]);
+        }
+      } else {
+        throw new Error('api-failed');
+      }
+    } catch {
+      const { data: images } = await supabase
+        .from('portfolio_projectimage')
+        .select('image')
+        .eq('project_id', project.id);
+      
+      if (images) {
+        setImageUrls(images.map(img => img.image));
+      }
     }
 
     // Populate section states if the project has page content
@@ -1220,219 +1448,6 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
       alert('Presiona Ctrl+V (o Cmd+V) para pegar la imagen copiada en este modal.');
     }
   };
-
-  // Agrega archivos de imagen al destino seleccionado con previsualización inmediata
-  const addImagesToTarget = (imageFiles: File[], targetSection: PagePasteTarget) => {
-    if (!imageFiles || imageFiles.length === 0) return;
-
-    if (targetSection === 'landingDesktop') {
-      const file = imageFiles[0];
-      setLandingDesktopFile(file);
-      setLandingDesktopImage(getSafeFilePreview(file));
-      setPasteSuccessNotice('✓ Captura Desktop asignada desde el portapapeles.');
-    } else if (targetSection === 'landingMobile') {
-      const file = imageFiles[0];
-      setLandingMobileFile(file);
-      setLandingMobileImage(getSafeFilePreview(file));
-      setPasteSuccessNotice('✓ Captura Mobile asignada desde el portapapeles.');
-    } else if (targetSection === 'auth') {
-      setAuthSelectedFiles(prev => [...prev, ...imageFiles]);
-      setPasteSuccessNotice(`✓ ${imageFiles.length} imagen(es) agregada(s) a Autenticación.`);
-    } else if (targetSection.startsWith('role-')) {
-      const roleIndex = Number(targetSection.replace('role-', ''));
-      setRolesSelectedFiles(prev => {
-        const next = [...prev];
-        next[roleIndex] = [...(next[roleIndex] || []), ...imageFiles];
-        return next;
-      });
-      setPasteSuccessNotice(`✓ ${imageFiles.length} imagen(es) agregada(s) al rol seleccionado.`);
-    } else {
-      setPanelesSelectedFiles(prev => [...prev, ...imageFiles]);
-      setPasteSuccessNotice(`✓ ${imageFiles.length} imagen(es) agregada(s) a la Galería.`);
-    }
-
-    setTimeout(() => setPasteSuccessNotice(null), 3500);
-  };
-
-  // Agrega una URL de imagen al destino seleccionado
-  const addUrlToTarget = (url: string, targetSection: PagePasteTarget) => {
-    if (!url) return;
-    if (targetSection === 'landingDesktop') {
-      setLandingDesktopImage(url);
-    } else if (targetSection === 'landingMobile') {
-      setLandingMobileImage(url);
-    } else if (targetSection === 'auth') {
-      setAuthImages(prev => [...prev, url]);
-    } else if (targetSection.startsWith('role-')) {
-      const roleIndex = Number(targetSection.replace('role-', ''));
-      setRoles(prev => {
-        const next = [...prev];
-        if (next[roleIndex]) {
-          next[roleIndex] = {
-            ...next[roleIndex],
-            images: [...(next[roleIndex].images || []), url]
-          };
-        }
-        return next;
-      });
-    } else {
-      setPanelesImages(prev => [...prev, url]);
-    }
-    setPasteSuccessNotice('✓ Imagen agregada con éxito.');
-    setTimeout(() => setPasteSuccessNotice(null), 3500);
-  };
-
-  // Procesa un DataTransfer del portapapeles o de drag & drop
-  const handleClipboardData = (clipboardData: DataTransfer, targetOverride?: PagePasteTarget): boolean => {
-    try {
-      const target = targetOverride || pagePasteTarget;
-      const imageFiles: File[] = [];
-
-      if (clipboardData.items) {
-        for (let i = 0; i < clipboardData.items.length; i++) {
-          const item = clipboardData.items[i];
-          if (item.type?.startsWith('image/')) {
-            const blob = item.getAsFile();
-            if (blob) {
-              const ext = blob.type.split('/')[1] || 'png';
-              let fileObj: File;
-              try {
-                fileObj = new File([blob], `pegado_${Date.now()}_${i + 1}.${ext}`, { type: blob.type });
-              } catch {
-                fileObj = Object.assign(blob, {
-                  name: `pegado_${Date.now()}_${i + 1}.${ext}`,
-                  lastModified: Date.now()
-                }) as unknown as File;
-              }
-              imageFiles.push(fileObj);
-            }
-          }
-        }
-      } else if (clipboardData.files && clipboardData.files.length > 0) {
-        for (let i = 0; i < clipboardData.files.length; i++) {
-          const file = clipboardData.files[i];
-          if (file.type?.startsWith('image/')) {
-            imageFiles.push(file);
-          }
-        }
-      }
-
-      if (imageFiles.length > 0) {
-        addImagesToTarget(imageFiles, target);
-        return true;
-      }
-
-      const text = clipboardData.getData('text')?.trim();
-      if (text) {
-        const looksLikeImage = text.startsWith('data:image/') ||
-          ((text.startsWith('http://') || text.startsWith('https://')) &&
-          (Boolean(text.match(/\.(jpeg|jpg|gif|png|webp|svg|bmp)($|\?)/i)) || text.includes('/storage/') || text.includes('supabase')));
-        if (looksLikeImage) {
-          addUrlToTarget(text, target);
-          return true;
-        }
-      }
-
-      return false;
-    } catch (err) {
-      console.warn('Error en handleClipboardData:', err);
-      return false;
-    }
-  };
-
-  const handlePasteIntoPages = (e: React.ClipboardEvent<HTMLDivElement>) => {
-    try {
-      const handled = handleClipboardData(e.clipboardData);
-      if (handled) {
-        e.preventDefault();
-        e.stopPropagation();
-      }
-    } catch {}
-  };
-
-  // Botón manual de portapapeles para móvil, APK y escritorio
-  const handlePasteButtonClick = async (targetOverride?: PagePasteTarget) => {
-    const target = targetOverride || pagePasteTarget;
-    setPagePasteTarget(target);
-
-    try {
-      if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.read) {
-        const items = await navigator.clipboard.read();
-        const imageFiles: File[] = [];
-        for (const item of items) {
-          const imageType = item.types.find(t => t.startsWith('image/'));
-          if (imageType) {
-            const blob = await item.getType(imageType);
-            const ext = imageType.split('/')[1] || 'png';
-            let fileObj: File;
-            try {
-              fileObj = new File([blob], `portapapeles_${Date.now()}.${ext}`, { type: imageType });
-            } catch {
-              fileObj = Object.assign(blob, {
-                name: `portapapeles_${Date.now()}.${ext}`,
-                lastModified: Date.now()
-              }) as unknown as File;
-            }
-            imageFiles.push(fileObj);
-          }
-        }
-        if (imageFiles.length > 0) {
-          addImagesToTarget(imageFiles, target);
-          return;
-        }
-      }
-
-      if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.readText) {
-        const text = (await navigator.clipboard.readText())?.trim();
-        if (text && (text.startsWith('http') || text.startsWith('data:image/'))) {
-          addUrlToTarget(text, target);
-          return;
-        }
-      }
-
-      setPasteSuccessNotice('Listo para pegar. Presiona Ctrl+V o copia una imagen primero.');
-      setTimeout(() => setPasteSuccessNotice(null), 3000);
-    } catch {
-      setPasteSuccessNotice('Presiona Ctrl+V en tu teclado para pegar la imagen copiada.');
-      setTimeout(() => setPasteSuccessNotice(null), 3000);
-    }
-  };
-
-  // Escucha global de Ctrl+V en toda la ventana cuando se está en la pestaña Páginas
-  useEffect(() => {
-    if (activeTab !== 'pages' || !editingId) return;
-
-    const onWindowPaste = (e: ClipboardEvent) => {
-      const clipboardData = e.clipboardData;
-      if (!clipboardData) return;
-
-      const hasImages = Array.from(clipboardData.items || []).some(
-        it => it.type && it.type.startsWith('image/')
-      ) || Array.from(clipboardData.files || []).some(
-        f => f.type && f.type.startsWith('image/')
-      );
-
-      if (hasImages) {
-        e.preventDefault();
-        e.stopPropagation();
-        handleClipboardData(clipboardData);
-        return;
-      }
-
-      const target = e.target as HTMLElement;
-      const isInput = target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA');
-      if (!isInput) {
-        const handled = handleClipboardData(clipboardData);
-        if (handled) {
-          e.preventDefault();
-          e.stopPropagation();
-        }
-      }
-    };
-
-    window.addEventListener('paste', onWindowPaste, true);
-    return () => window.removeEventListener('paste', onWindowPaste, true);
-  }, [activeTab, editingId, pagePasteTarget]);
 
   // Filtros del listado de proyectos (cálculo simple: no usar hooks aquí,
   // porque este punto se ejecuta después de returns condicionales).
