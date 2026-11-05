@@ -134,7 +134,7 @@ export default function ProyectosPage() {
                 onClick={() => setActiveCategory(cat.id)}
                 className={`min-h-[38px] px-4 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap shrink-0 transition-all duration-200 cursor-pointer ${
                   active
-                    ? 'bg-white text-zinc-950 font-semibold shadow-sm'
+                    ? 'btn-theme-primary font-semibold shadow-sm'
                     : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-200/50 dark:hover:bg-white/[0.05]'
                 }`}
               >
@@ -575,7 +575,7 @@ export default function ProyectosPage() {
             </p>
             <button
               onClick={() => setActiveCategory('all')}
-              className="px-4 py-2 rounded-lg bg-zinc-900 dark:bg-white text-zinc-50 dark:text-zinc-950 text-xs font-semibold hover:opacity-90 cursor-pointer"
+              className="btn-theme-primary px-4 py-2 rounded-lg text-xs font-semibold cursor-pointer shadow-sm"
             >
               {language === 'es' ? 'Ver todos los proyectos' : 'View all projects'}
             </button>

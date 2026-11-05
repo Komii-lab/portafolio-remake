@@ -75,7 +75,7 @@ export default function Navbar() {
           
           {/* Logo / Brand */}
           <Link href="/" className="flex items-center gap-2.5 group shrink-0">
-            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-zinc-900 dark:bg-white text-zinc-50 dark:text-zinc-950 flex items-center justify-center font-mono font-bold text-xs shadow-sm group-hover:opacity-85 transition-opacity">
+            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg btn-theme-primary flex items-center justify-center font-mono font-bold text-xs shadow-sm group-hover:opacity-90 transition-opacity">
               &lt;/&gt;
             </div>
             <div className="flex flex-col">
@@ -236,14 +236,14 @@ export default function Navbar() {
               })}
             </div>
 
-            {/* Botón directo a WhatsApp en móvil */}
+            {/* Botón directo a WhatsApp en móvil con estilo dinámico */}
             <div className="pt-2">
               <a
                 href="https://wa.me/51907326121?text=Hola%20Marlon,%20vi%20tu%20sitio%20web%20y%20me%20gustar%C3%ADa%20conversar."
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => setIsMenuOpen(false)}
-                className="flex items-center justify-center gap-2 w-full min-h-[44px] px-4 py-3 rounded-xl bg-white text-zinc-950 font-semibold text-sm border border-zinc-200 dark:border-transparent hover:bg-zinc-100 active:scale-98 transition-all shadow-sm"
+                className="btn-theme-primary flex items-center justify-center gap-2 w-full min-h-[44px] px-4 py-3 rounded-xl font-semibold text-sm active:scale-98 transition-all shadow-sm"
               >
                 <FaWhatsapp size={18} />
                 <span>WhatsApp (+51 907 326 121)</span>

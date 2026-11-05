@@ -115,10 +115,11 @@ export default function HomePage() {
     <div className="min-h-screen bg-zinc-950 text-foreground relative overflow-x-hidden">
       <Navbar />
 
-      {/* ================= HERO SECTION (Monocromo Editorial) ================= */}
+      {/* ================= HERO SECTION ================= */}
       <section id="home" className="relative flex items-center justify-center mx-auto px-4 sm:px-6 lg:px-8 pt-28 sm:pt-36 pb-16 sm:pb-20 w-full max-w-7xl min-h-[85svh]">
         
-        {/* Un único resplandor frío sutil (5-7%) centrado detrás del hero, sin manchas cálidas */}
+        {/* Resplandor atmosférico dinámico según configuración de Super Admin */}
+        <div className="hero-atmosphere-glow absolute top-12 left-1/2 -translate-x-1/2 w-full max-w-4xl h-[420px] pointer-events-none -z-10 blur-2xl" />
         <div className="hero-glow-cold absolute top-12 left-1/2 -translate-x-1/2 w-full max-w-4xl h-[420px] pointer-events-none -z-10" />
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center w-full relative z-10">
@@ -158,12 +159,12 @@ export default function HomePage() {
                 : 'I engineer software that automates business operations. Creator of Ventify (point-of-sale and inventory in production) and custom platforms for companies.'}
             </p>
 
-            {/* Tres Botones de Acción con Jerarquía Rigurosa: 1 primario blanco, 1 fantasma, 1 texto CV */}
+            {/* Tres Botones de Acción: Primario con color dinámico de Super Admin */}
             <div className="flex flex-wrap items-center justify-center lg:justify-start gap-4">
-              {/* 1. Primario: Blanco con texto negro estilo Linear / Vercel */}
+              {/* 1. Primario dinámico */}
               <Link
                 href="/proyectos"
-                className="inline-flex items-center justify-center gap-2 bg-white text-zinc-950 font-semibold px-6 py-3 rounded-full hover:bg-zinc-200 transition-colors text-sm shrink-0 active:scale-95 shadow-sm"
+                className="btn-theme-primary inline-flex items-center justify-center gap-2 font-semibold px-6 py-3 rounded-full text-sm shrink-0 shadow-sm"
               >
                 <span>{language === 'es' ? 'Ver Proyectos' : 'View Projects'}</span>
                 <ArrowRight size={15} />
@@ -452,9 +453,9 @@ export default function HomePage() {
               href="https://wa.me/51907326121?text=Hola%20Marlon,%20me%20gustar%C3%ADa%20conversar%20sobre%20un%20proyecto."
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 bg-white text-zinc-950 font-semibold px-5 py-2.5 rounded-full hover:bg-zinc-200 transition-colors text-xs sm:text-sm active:scale-95 shadow-sm"
+              className="btn-theme-primary inline-flex items-center gap-2 font-semibold px-5 py-2.5 rounded-full text-xs sm:text-sm active:scale-95 shadow-sm"
             >
-              <FaWhatsapp className="w-4 h-4 text-zinc-950" />
+              <FaWhatsapp className="w-4 h-4" />
               <span>WhatsApp: 907 326 121</span>
             </a>
             <a

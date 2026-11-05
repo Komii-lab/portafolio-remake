@@ -164,7 +164,7 @@ export default function Contacto() {
                           <span
                             className={`min-h-[38px] px-3 rounded-lg border text-xs flex items-center justify-center gap-1 font-mono transition-all ${
                               isCopied
-                                ? 'bg-zinc-900 dark:bg-white text-zinc-50 dark:text-zinc-950 border-transparent font-medium'
+                                ? 'btn-theme-primary border-transparent font-medium shadow-sm'
                                 : 'bg-zinc-100 dark:bg-white/[0.04] border-zinc-200 dark:border-white/[0.08] text-zinc-600 dark:text-zinc-300 group-hover:text-zinc-900 dark:group-hover:text-white'
                             }`}
                           >

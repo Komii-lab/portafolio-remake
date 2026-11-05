@@ -144,15 +144,15 @@ const ContactForm = () => {
           />
         </div>
 
-        {/* Botón de Envío: Blanco Monocromo Editorial */}
+        {/* Botón de Envío Dinámico */}
         <button
           type="submit"
           disabled={isSubmitting}
-          className="w-full min-h-[46px] inline-flex items-center justify-center gap-2 bg-white text-zinc-950 font-semibold px-8 py-3 rounded-lg hover:bg-zinc-200 active:scale-[0.99] transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer text-sm sm:text-base shadow-sm"
+          className="btn-theme-primary w-full min-h-[46px] inline-flex items-center justify-center gap-2 font-semibold px-8 py-3 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer text-sm sm:text-base shadow-sm"
         >
           {isSubmitting ? (
             <>
-              <Loader2 size={18} className="animate-spin text-zinc-950" />
+              <Loader2 size={18} className="animate-spin" />
               <span>{language === 'es' ? 'Enviando mensaje...' : 'Sending message...'}</span>
             </>
           ) : (

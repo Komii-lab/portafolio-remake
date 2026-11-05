@@ -186,7 +186,7 @@ export default function SobreMi() {
               href="https://wa.me/51907326121?text=Hola%20Marlon,%20vi%20tu%20perfil%20en%20Sobre%20M%C3%AD%20y%20me%20gustar%C3%ADa%20conversar%20sobre%20un%20proyecto."
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-white text-zinc-950 hover:bg-zinc-200 font-semibold rounded-lg transition-all text-sm sm:text-base active:scale-95 cursor-pointer shadow-sm"
+              className="btn-theme-primary inline-flex items-center justify-center gap-2 px-6 py-3 font-semibold rounded-lg text-sm sm:text-base cursor-pointer shadow-sm"
             >
               <FaWhatsapp size={18} />
               <span>{language === 'es' ? 'Hablemos por WhatsApp' : 'Chat on WhatsApp'}</span>

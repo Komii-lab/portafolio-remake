@@ -11,6 +11,7 @@ export const ADMIN_TABS = [
   'testimonials',
   'cv',
   'intrusiones',
+  'theme',
 ] as const;
 
 export type AdminTab = (typeof ADMIN_TABS)[number];

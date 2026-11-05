@@ -207,7 +207,7 @@ export default function ProjectDetailPage() {
                   href={project.demo_link || project.link}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="min-h-[42px] inline-flex items-center justify-center gap-2 bg-white text-zinc-950 font-semibold px-5 py-2.5 rounded-lg text-sm hover:bg-zinc-200 transition-all active:scale-95 shadow-sm"
+                  className="btn-theme-primary min-h-[42px] inline-flex items-center justify-center gap-2 font-semibold px-5 py-2.5 rounded-lg text-sm active:scale-95 shadow-sm"
                 >
                   <ExternalLink size={15} />
                   <span>{language === 'es' ? 'Ver Demo en Vivo' : 'Live Demo'}</span>

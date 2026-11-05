@@ -22,7 +22,7 @@ export default function Footer() {
           {/* Columna 1: Marca & Disponibilidad (5 cols) */}
           <div className="md:col-span-5 space-y-3.5">
             <Link href="/" className="inline-flex items-center gap-2.5 group">
-              <div className="w-8 h-8 rounded-lg bg-zinc-900 dark:bg-white text-zinc-50 dark:text-zinc-950 flex items-center justify-center font-mono font-bold text-xs shadow-sm group-hover:opacity-85 transition-opacity">
+              <div className="w-8 h-8 rounded-lg btn-theme-primary flex items-center justify-center font-mono font-bold text-xs shadow-sm group-hover:opacity-90 transition-opacity">
                 &lt;/&gt;
               </div>
               <span className="font-heading font-bold text-base text-zinc-900 dark:text-zinc-50 group-hover:text-zinc-600 dark:group-hover:text-zinc-300 transition-colors">

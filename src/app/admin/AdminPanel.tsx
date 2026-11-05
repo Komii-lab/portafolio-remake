@@ -13,6 +13,18 @@ import { classifyIntrusion, LEVEL_LABEL, LEVEL_STYLE, type ThreatLevel } from '@
 import { type AdminTab, tabUrl } from '@/lib/admin-tabs';
 // Navbar removed
 
+/**
+ * Agrupación visual del sidebar. Las rutas siguen siendo /admin/<sección>,
+ * así que recargar o abrir un enlace directo conserva la pestaña.
+ */
+const NAV_GROUPS: { label: string; ids: AdminTab[] }[] = [
+  { label: 'Principal', ids: ['dashboard'] },
+  { label: 'Contenido', ids: ['projects', 'pages', 'hero', 'cv'] },
+  { label: 'Perfil', ids: ['skills', 'experience', 'companies', 'testimonials'] },
+  { label: 'Administración', ids: ['contacts', 'intrusiones'] },
+  { label: 'Apariencia', ids: ['theme'] },
+];
+
 interface Project {
   id: number;
   title: string;
@@ -263,13 +275,51 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
     return () => clearInterval(interval);
   }, []);
 
-  // Al abrir Actividad, marcar todas como leídas.
-  useEffect(() => {
-    if (activeTab !== 'activity') return;
+  const markNotificationsRead = () => {
     const latest = notificationsLatestId || siteNotifications[0]?.id || 0;
     if (latest > 0) localStorage.setItem('admin:lastNotifId', String(latest));
     setNotificationsUnread(0);
+  };
+
+  /**
+   * La campana lleva al bloque de actividad que ahora vive dentro del
+   * Dashboard, y hace scroll hasta él.
+   */
+  const openActivity = () => {
+    setActiveTab('dashboard');
+    if (typeof window !== 'undefined') {
+      window.history.replaceState(null, '', `${tabUrl('dashboard')}#actividad`);
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          document.getElementById('actividad')?.scrollIntoView({
+            behavior: 'smooth',
+            block: 'start',
+          });
+        });
+      });
+    }
+    markNotificationsRead();
+  };
+
+  // Al entrar a /admin/dashboard#actividad, marcar notificaciones leídas.
+  useEffect(() => {
+    if (activeTab !== 'dashboard') return;
+    if (typeof window === 'undefined' || window.location.hash !== '#actividad') return;
+    markNotificationsRead();
   }, [activeTab, notificationsLatestId, siteNotifications]);
+
+  // Scroll inicial si se abre el enlace directo con #actividad.
+  useEffect(() => {
+    if (activeTab !== 'dashboard') return;
+    if (typeof window === 'undefined' || window.location.hash !== '#actividad') return;
+    const frame = requestAnimationFrame(() => {
+      document.getElementById('actividad')?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start',
+      });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [activeTab]);
 
   const toggleCard = (id: number) => {
     setExpandedCards(prev => {
@@ -1271,8 +1321,7 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
 
   // Sidebar nav items
   const navItems = [
-    { id: 'dashboard', icon: TrendingUp, label: 'Dashboard', count: 0 },
-    { id: 'activity', icon: Activity, label: 'Actividad', count: activityToday },
+    { id: 'dashboard', icon: TrendingUp, label: 'Dashboard', count: activityToday },
     { id: 'projects', icon: FolderOpen, label: 'Proyectos', count: projects.length },
     { id: 'pages', icon: FileText, label: 'Páginas', count: projects.filter(p => p.is_full_page).length },
     { id: 'contacts', icon: MessageSquare, label: 'Mensajes', count: contacts.length },
@@ -1327,7 +1376,7 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
           <div className="flex items-center gap-1">
             <button
               onClick={() => {
-                setActiveTab('activity');
+                openActivity();
                 setSidebarOpen(false);
               }}
               className={`relative p-2 rounded-lg transition-colors ${theme === 'dark' ? 'hover:bg-white/10' : 'hover:bg-blue-50'}`}
@@ -1351,28 +1400,43 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
         </div>
 
         {/* Navigation */}
-        <nav className="flex-1 overflow-y-auto p-3 space-y-1 no-scrollbar">
-          {navItems.map((item) => (
-            <button
-              key={item.id}
-              onClick={() => {
-                setActiveTab(item.id as typeof activeTab);
-                setSidebarOpen(false);
-              }}
-              className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-all duration-200 ${
-                activeTab === item.id
-                  ? 'bg-gradient-to-r from-primary to-secondary text-white shadow-lg shadow-primary/30'
-                  : `${theme === 'dark' ? 'text-gray-400 hover:text-white hover:bg-white/5' : 'text-gray-600 hover:text-gray-900 hover:bg-blue-50'}`
-              }`}
-            >
-              <item.icon size={20} />
-              <span className="flex-1 text-left text-sm">{item.label}</span>
-              <span className={`px-2 py-0.5 rounded-full text-xs font-bold ${
-                activeTab === item.id ? 'bg-white/20' : 'bg-primary/20 text-primary'
+        <nav className="flex-1 overflow-y-auto p-3 no-scrollbar">
+          {NAV_GROUPS.map((group) => (
+            <div key={group.label} className="pb-2">
+              <p className={`px-4 pt-3 pb-1 text-[10px] font-bold uppercase tracking-wider ${
+                theme === 'dark' ? 'text-gray-500' : 'text-gray-400'
               }`}>
-                {item.count}
-              </span>
-            </button>
+                {group.label}
+              </p>
+              <div className="space-y-1">
+                {group.ids.map((id) => {
+                  const item = navItems.find((navItem) => navItem.id === id);
+                  if (!item) return null;
+                  return (
+                    <button
+                      key={item.id}
+                      onClick={() => {
+                        setActiveTab(item.id);
+                        setSidebarOpen(false);
+                      }}
+                      className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-all duration-200 ${
+                        activeTab === item.id
+                          ? 'bg-gradient-to-r from-primary to-secondary text-white shadow-lg shadow-primary/30'
+                          : `${theme === 'dark' ? 'text-gray-400 hover:text-white hover:bg-white/5' : 'text-gray-600 hover:text-gray-900 hover:bg-blue-50'}`
+                      }`}
+                    >
+                      <item.icon size={20} />
+                      <span className="flex-1 text-left text-sm">{item.label}</span>
+                      <span className={`px-2 py-0.5 rounded-full text-xs font-bold ${
+                        activeTab === item.id ? 'bg-white/20' : 'bg-primary/20 text-primary'
+                      }`}>
+                        {item.count}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
           ))}
         </nav>
 
@@ -1430,7 +1494,7 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
 
             <div className="flex items-center gap-1.5">
               <button
-                onClick={() => setActiveTab('activity')}
+                onClick={openActivity}
                 className="relative p-2 rounded-xl bg-primary/10 text-primary hover:bg-primary/20 transition-colors"
                 aria-label="Notificaciones"
               >
@@ -1466,7 +1530,7 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
           <div className="space-y-6 sm:space-y-8">
             <div>
               <h2 className={`text-2xl font-bold mb-1 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>Dashboard</h2>
-              <p className={`text-sm ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>Resumen general e indicadores clave del sistema</p>
+              <p className={`text-sm ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>Resumen general, indicadores y actividad reciente del sitio</p>
             </div>
 
             {/* Unified KPI Grid: 2 columns on mobile, 4 columns on desktop */}
@@ -1631,9 +1695,9 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
           </div>
         )}
 
-        {/* Activity Tab */}
-        {activeTab === 'activity' && (
-          <div className="space-y-6">
+        {/* Actividad dentro del Dashboard */}
+        {activeTab === 'dashboard' && (
+          <div id="actividad" className="space-y-6 mt-6 sm:mt-8 scroll-mt-24">
             <div>
               <h2 className={`text-2xl font-bold mb-1 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>Actividad</h2>
               <p className={`text-sm ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
@@ -4557,6 +4621,407 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
                     <>
                       <Upload size={20} />
                       Subir CV
+                    </>
+                  )}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ================= PESTAÑA: COLORES Y TEMA ================= */}
+        {activeTab === 'theme' && (
+          <div className="max-w-4xl mx-auto space-y-8">
+            {/* Header del módulo */}
+            <div className={`p-6 sm:p-8 rounded-2xl ${theme === 'dark' ? 'bg-[#151a24] border border-white/10' : 'bg-white border border-zinc-200'} shadow-xl`}>
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="flex items-center gap-3.5">
+                  <div
+                    className="w-12 h-12 rounded-xl flex items-center justify-center shadow-lg transition-transform"
+                    style={{ backgroundColor: themeSettings.primary_color, color: themeSettings.primary_foreground }}
+                  >
+                    <Palette size={24} />
+                  </div>
+                  <div>
+                    <h2 className="text-2xl font-bold">Colores de Botones y Acento Global</h2>
+                    <p className={`text-xs sm:text-sm ${theme === 'dark' ? 'text-zinc-400' : 'text-zinc-500'}`}>
+                      Elige la paleta del portafolio o tu color HEX personalizado. Se aplicará de inmediato a todos los botones, badges y enlaces de todas las páginas.
+                    </p>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={async () => {
+                    setThemeSaving(true);
+                    setThemeFeedback(null);
+                    const res = await saveSettingsToServer(themeSettings);
+                    setThemeSaving(false);
+                    if (res.success) {
+                      setThemeFeedback({
+                        type: 'success',
+                        message: '¡Colores guardados y aplicados exitosamente a todo el sitio web!'
+                      });
+                      setTimeout(() => setThemeFeedback(null), 4000);
+                    } else {
+                      setThemeFeedback({
+                        type: 'error',
+                        message: res.error || 'Error al guardar la configuración'
+                      });
+                    }
+                  }}
+                  disabled={themeSaving}
+                  className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-bold text-sm shadow-lg transition-all active:scale-95 cursor-pointer disabled:opacity-50"
+                  style={{
+                    backgroundColor: themeSettings.primary_color,
+                    color: themeSettings.primary_foreground,
+                    boxShadow: `0 4px 20px ${themeSettings.primary_color}40`
+                  }}
+                >
+                  {themeSaving ? (
+                    <>
+                      <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
+                      <span>Guardando...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Save size={16} />
+                      <span>Guardar en Todo el Sitio</span>
+                    </>
+                  )}
+                </button>
+              </div>
+
+              {/* Mensaje de feedback */}
+              {themeFeedback && (
+                <div className={`mt-5 p-4 rounded-xl flex items-center gap-2.5 text-xs sm:text-sm font-medium border ${
+                  themeFeedback.type === 'success'
+                    ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-400'
+                    : 'bg-red-500/10 border-red-500/30 text-red-600 dark:text-red-400'
+                }`}>
+                  <CheckCircle2 size={18} className="shrink-0" />
+                  <span>{themeFeedback.message}</span>
+                </div>
+              )}
+            </div>
+
+            {/* Bloque 1: Paletas Predefinidas */}
+            <div className={`p-6 sm:p-8 rounded-2xl ${theme === 'dark' ? 'bg-[#151a24] border border-white/10' : 'bg-white border border-zinc-200'} shadow-xl space-y-4`}>
+              <div>
+                <h3 className="font-heading text-lg font-bold">1. Paletas Rápidas (1 Clic)</h3>
+                <p className={`text-xs ${theme === 'dark' ? 'text-zinc-400' : 'text-zinc-500'}`}>
+                  Selecciona una de las combinaciones probadas de alto impacto:
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 pt-2">
+                {THEME_PRESETS.map((preset) => {
+                  const isSelected = themeSettings.preset_name === preset.id;
+                  return (
+                    <div
+                      key={preset.id}
+                      onClick={() => applyPreset(preset.id)}
+                      className={`p-4 rounded-xl border transition-all cursor-pointer relative group flex flex-col justify-between ${
+                        isSelected
+                          ? 'border-2 border-primary shadow-lg ring-2 ring-primary/20'
+                          : `${theme === 'dark' ? 'border-white/10 hover:border-white/20 bg-white/[0.02]' : 'border-zinc-200 hover:border-zinc-300 bg-zinc-50/50'}`
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2 mb-3">
+                        <div className="flex items-center gap-2.5">
+                          <span
+                            className="w-5 h-5 rounded-full shadow-md border border-white/20 shrink-0"
+                            style={{ backgroundColor: preset.primary }}
+                          />
+                          <span className="font-bold text-sm">{preset.name}</span>
+                        </div>
+                        {isSelected && (
+                          <span className="p-1 rounded-full bg-emerald-500/20 text-emerald-400">
+                            <Check size={14} />
+                          </span>
+                        )}
+                      </div>
+
+                      <p className={`text-[11px] mb-3 leading-relaxed ${theme === 'dark' ? 'text-zinc-400' : 'text-zinc-500'}`}>
+                        {preset.description}
+                      </p>
+
+                      <div className="flex items-center gap-2 pt-2 border-t border-zinc-200 dark:border-white/10">
+                        <span
+                          className="px-2.5 py-1 rounded-md text-[10px] font-bold shadow-sm"
+                          style={{ backgroundColor: preset.primary, color: preset.foreground }}
+                        >
+                          Botón
+                        </span>
+                        <span
+                          className="px-2 py-0.5 rounded text-[10px] font-mono"
+                          style={{ backgroundColor: `${preset.primary}20`, color: preset.primary }}
+                        >
+                          Tag
+                        </span>
+                        <span className="text-[10px] font-mono text-zinc-400 ml-auto">{preset.primary}</span>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Bloque 2: Selector de Color Personalizado */}
+            <div className={`p-6 sm:p-8 rounded-2xl ${theme === 'dark' ? 'bg-[#151a24] border border-white/10' : 'bg-white border border-zinc-200'} shadow-xl space-y-6`}>
+              <div>
+                <h3 className="font-heading text-lg font-bold">2. Color Personalizado (Cualquier Color HEX)</h3>
+                <p className={`text-xs ${theme === 'dark' ? 'text-zinc-400' : 'text-zinc-500'}`}>
+                  Si deseas un color específico (como el color exacto de tu marca o logo), puedes seleccionarlo directamente aquí:
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                {/* Selector nativo color picker */}
+                <div>
+                  <label className={`block text-xs font-mono uppercase tracking-wider mb-2 font-semibold ${theme === 'dark' ? 'text-zinc-300' : 'text-zinc-700'}`}>
+                    Selector Visual
+                  </label>
+                  <div className="flex items-center gap-3">
+                    <input
+                      type="color"
+                      value={themeSettings.primary_color}
+                      onChange={(e) => {
+                        const newHex = e.target.value;
+                        updateThemeSettings({
+                          preset_name: 'custom',
+                          primary_color: newHex,
+                          primary_hover: newHex
+                        });
+                      }}
+                      className="w-14 h-12 rounded-xl border border-white/20 cursor-pointer bg-transparent"
+                    />
+                    <span className="text-xs font-mono font-bold">{themeSettings.primary_color.toUpperCase()}</span>
+                  </div>
+                </div>
+
+                {/* Código HEX Color Primario */}
+                <div>
+                  <label className={`block text-xs font-mono uppercase tracking-wider mb-2 font-semibold ${theme === 'dark' ? 'text-zinc-300' : 'text-zinc-700'}`}>
+                    Color Primario (HEX)
+                  </label>
+                  <input
+                    type="text"
+                    value={themeSettings.primary_color}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      updateThemeSettings({
+                        preset_name: 'custom',
+                        primary_color: val
+                      });
+                    }}
+                    placeholder="#f59e0b"
+                    className={`w-full min-h-[46px] px-3.5 py-2.5 rounded-xl border font-mono text-sm uppercase ${
+                      theme === 'dark' ? 'bg-zinc-900 border-white/10 text-white' : 'bg-zinc-50 border-zinc-200 text-zinc-900'
+                    }`}
+                  />
+                </div>
+
+                {/* Color Hover */}
+                <div>
+                  <label className={`block text-xs font-mono uppercase tracking-wider mb-2 font-semibold ${theme === 'dark' ? 'text-zinc-300' : 'text-zinc-700'}`}>
+                    Color Hover (Al pasar el cursor)
+                  </label>
+                  <input
+                    type="text"
+                    value={themeSettings.primary_hover}
+                    onChange={(e) => {
+                      updateThemeSettings({
+                        preset_name: 'custom',
+                        primary_hover: e.target.value
+                      });
+                    }}
+                    placeholder="#d97706"
+                    className={`w-full min-h-[46px] px-3.5 py-2.5 rounded-xl border font-mono text-sm uppercase ${
+                      theme === 'dark' ? 'bg-zinc-900 border-white/10 text-white' : 'bg-zinc-50 border-zinc-200 text-zinc-900'
+                    }`}
+                  />
+                </div>
+              </div>
+
+              {/* Selector de Contraste de Texto de Botón */}
+              <div className="pt-4 border-t border-zinc-200 dark:border-white/10">
+                <label className={`block text-xs font-mono uppercase tracking-wider mb-2.5 font-semibold ${theme === 'dark' ? 'text-zinc-300' : 'text-zinc-700'}`}>
+                  Color del Texto sobre el Botón
+                </label>
+                <div className="flex flex-wrap gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => updateThemeSettings({ primary_foreground: '#09090b' })}
+                    className={`px-4 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer flex items-center gap-2 ${
+                      themeSettings.primary_foreground === '#09090b'
+                        ? 'border-2 border-primary bg-zinc-900 text-white'
+                        : `${theme === 'dark' ? 'border-white/10 bg-white/5 text-zinc-400' : 'border-zinc-200 bg-zinc-100 text-zinc-700'}`
+                    }`}
+                  >
+                    <span className="w-3 h-3 rounded-full bg-black border border-white/20" />
+                    <span>Texto Oscuro (#09090b)</span>
+                    {themeSettings.primary_foreground === '#09090b' && <Check size={14} className="ml-1" />}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => updateThemeSettings({ primary_foreground: '#ffffff' })}
+                    className={`px-4 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer flex items-center gap-2 ${
+                      themeSettings.primary_foreground === '#ffffff'
+                        ? 'border-2 border-primary bg-zinc-900 text-white'
+                        : `${theme === 'dark' ? 'border-white/10 bg-white/5 text-zinc-400' : 'border-zinc-200 bg-zinc-100 text-zinc-700'}`
+                    }`}
+                  >
+                    <span className="w-3 h-3 rounded-full bg-white border border-zinc-400" />
+                    <span>Texto Blanco (#ffffff)</span>
+                    {themeSettings.primary_foreground === '#ffffff' && <Check size={14} className="ml-1" />}
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* Bloque 3: Resplandores y Atmósfera */}
+            <div className={`p-6 sm:p-8 rounded-2xl ${theme === 'dark' ? 'bg-[#151a24] border border-white/10' : 'bg-white border border-zinc-200'} shadow-xl space-y-4`}>
+              <div>
+                <h3 className="font-heading text-lg font-bold">3. Atmósfera & Resplandores (Glows)</h3>
+                <p className={`text-xs ${theme === 'dark' ? 'text-zinc-400' : 'text-zinc-500'}`}>
+                  Controla si deseas que el fondo tenga halos difusos suaves con tu color elegido o prefieres un fondo 100% plano.
+                </p>
+              </div>
+
+              <label className="flex items-center gap-3 cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={themeSettings.glow_enabled}
+                  onChange={(e) => updateThemeSettings({ glow_enabled: e.target.checked })}
+                  className="w-5 h-5 rounded-md accent-primary cursor-pointer"
+                />
+                <span className="text-sm font-medium">
+                  Activar resplandores atmosféricos difusos (Glows) en la página principal y cabeceras
+                </span>
+              </label>
+            </div>
+
+            {/* Bloque 4: Previsualizador Interactivo en Vivo */}
+            <div className={`p-6 sm:p-8 rounded-2xl ${theme === 'dark' ? 'bg-[#151a24] border border-white/10' : 'bg-white border border-zinc-200'} shadow-xl space-y-4 relative overflow-hidden`}>
+              {/* Muestra de glow simulado */}
+              {themeSettings.glow_enabled && (
+                <div
+                  className="absolute -top-20 -right-20 w-64 h-64 rounded-full blur-[80px] pointer-events-none opacity-30"
+                  style={{ backgroundColor: themeSettings.primary_color }}
+                />
+              )}
+
+              <div>
+                <h3 className="font-heading text-lg font-bold">Previsualización en Tiempo Real</h3>
+                <p className={`text-xs ${theme === 'dark' ? 'text-zinc-400' : 'text-zinc-500'}`}>
+                  Así es exactamente como se verán los botones, badges y enlaces en las páginas públicas:
+                </p>
+              </div>
+
+              <div className={`p-6 rounded-xl border ${theme === 'dark' ? 'bg-zinc-950/70 border-white/10' : 'bg-zinc-50 border-zinc-200'} space-y-6`}>
+                {/* Botones de acción simulados */}
+                <div className="flex flex-wrap items-center gap-3">
+                  <button
+                    type="button"
+                    className="px-6 py-3 rounded-lg font-semibold text-sm transition-transform shadow-lg cursor-pointer active:scale-95"
+                    style={{
+                      backgroundColor: themeSettings.primary_color,
+                      color: themeSettings.primary_foreground,
+                      boxShadow: `0 4px 18px ${themeSettings.primary_color}45`
+                    }}
+                  >
+                    Ver Proyectos (Botón Primario)
+                  </button>
+
+                  <button
+                    type="button"
+                    className="px-6 py-3 rounded-lg font-semibold text-sm border transition-colors cursor-pointer"
+                    style={{
+                      borderColor: `${themeSettings.primary_color}60`,
+                      color: theme === 'dark' ? '#fafafa' : '#09090b'
+                    }}
+                  >
+                    Hablemos por WhatsApp
+                  </button>
+
+                  <span
+                    className="text-xs font-semibold cursor-pointer underline underline-offset-4"
+                    style={{ color: themeSettings.primary_color }}
+                  >
+                    Descargar CV →
+                  </span>
+                </div>
+
+                {/* Badges y chips */}
+                <div className="flex flex-wrap items-center gap-2 pt-2">
+                  <span
+                    className="px-3 py-1 rounded-full text-xs font-mono font-semibold"
+                    style={{
+                      backgroundColor: `${themeSettings.primary_color}18`,
+                      color: themeSettings.primary_color,
+                      border: `1px solid ${themeSettings.primary_color}40`
+                    }}
+                  >
+                    ● En Producción
+                  </span>
+
+                  <span
+                    className="px-2.5 py-1 rounded-md text-xs font-mono font-medium"
+                    style={{
+                      backgroundColor: `${themeSettings.primary_color}12`,
+                      color: themeSettings.primary_color
+                    }}
+                  >
+                    React 19 / Next.js
+                  </span>
+
+                  <span className="text-xs font-mono text-zinc-500">
+                    Paleta actual: <strong>{themeSettings.preset_name.toUpperCase()}</strong> ({themeSettings.primary_color})
+                  </span>
+                </div>
+              </div>
+
+              {/* Botón Guardar al pie */}
+              <div className="pt-2 flex justify-end">
+                <button
+                  type="button"
+                  onClick={async () => {
+                    setThemeSaving(true);
+                    setThemeFeedback(null);
+                    const res = await saveSettingsToServer(themeSettings);
+                    setThemeSaving(false);
+                    if (res.success) {
+                      setThemeFeedback({
+                        type: 'success',
+                        message: '¡Configuración guardada exitosamente! Todas las páginas ahora usan esta paleta.'
+                      });
+                      setTimeout(() => setThemeFeedback(null), 4000);
+                    } else {
+                      setThemeFeedback({
+                        type: 'error',
+                        message: res.error || 'Error al guardar configuración'
+                      });
+                    }
+                  }}
+                  disabled={themeSaving}
+                  className="inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-xl font-bold text-sm shadow-xl transition-all active:scale-95 cursor-pointer disabled:opacity-50"
+                  style={{
+                    backgroundColor: themeSettings.primary_color,
+                    color: themeSettings.primary_foreground,
+                    boxShadow: `0 6px 25px ${themeSettings.primary_color}50`
+                  }}
+                >
+                  {themeSaving ? (
+                    <>
+                      <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
+                      <span>Guardando cambios...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Save size={18} />
+                      <span>Guardar y Aplicar a Todo el Sitio</span>
                     </>
                   )}
                 </button>

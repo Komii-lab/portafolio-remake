@@ -45,6 +45,26 @@ export default function RootLayout({
               try {
                 var theme = localStorage.getItem('theme') || 'dark';
                 document.documentElement.classList.add(theme);
+                var s = localStorage.getItem('mp_theme_settings');
+                if (s) {
+                  var p = JSON.parse(s);
+                  if (p.primary_color) {
+                    var hex = p.primary_color.replace('#', '');
+                    if (hex.length === 3) hex = hex.split('').map(function(c) { return c + c; }).join('');
+                    var num = parseInt(hex, 16);
+                    var r = (num >> 16) & 255;
+                    var g = (num >> 8) & 255;
+                    var b = num & 255;
+                    document.documentElement.style.setProperty('--theme-accent', p.primary_color);
+                    document.documentElement.style.setProperty('--theme-accent-hover', p.primary_hover || p.primary_color);
+                    document.documentElement.style.setProperty('--theme-accent-fg', p.primary_foreground || '#09090b');
+                    document.documentElement.style.setProperty('--theme-accent-rgb', r + ', ' + g + ', ' + b);
+                    document.documentElement.style.setProperty('--theme-accent-glow', 'rgba(' + r + ', ' + g + ', ' + b + ', 0.28)');
+                    document.documentElement.style.setProperty('--theme-accent-subtle', 'rgba(' + r + ', ' + g + ', ' + b + ', 0.12)');
+                    document.documentElement.style.setProperty('--theme-accent-border', 'rgba(' + r + ', ' + g + ', ' + b + ', 0.30)');
+                    document.documentElement.style.setProperty('--theme-glow-enabled', p.glow_enabled === false ? '0' : '1');
+                  }
+                }
               } catch(e) {}
             })();
           `}
