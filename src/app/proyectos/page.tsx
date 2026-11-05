@@ -2,12 +2,12 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { ExternalLink, Github, Code2, Rocket } from 'lucide-react';
-import { motion, Variants } from 'framer-motion';
+import { ExternalLink, Github, Code2 } from 'lucide-react';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import { supabase } from '@/lib/supabase';
 import { useLanguage } from '@/contexts/LanguageContext';
+import type { Variants } from 'framer-motion';
 
 interface Project {
   id: number;
@@ -89,54 +89,53 @@ export default function ProyectosPage() {
     visible: { opacity: 1, y: 0, transition: { duration: 0.4, ease: 'easeOut' } }
   };
 
+  const saasProjects = projects.filter(p => getProjectCategory(p) === 'saas');
+  const customProjects = projects.filter(p => getProjectCategory(p) === 'custom');
+  const corporateProjects = projects.filter(p => getProjectCategory(p) === 'corporate');
+
   const filteredProjects = projects.filter(project => {
     if (activeCategory === 'all') return true;
     return getProjectCategory(project) === activeCategory;
   });
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-[#09090b] text-foreground relative selection:bg-amber-500/30 overflow-x-hidden">
-      
-      {/* Halo de luz cálido y difuso */}
-      <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
-        <div className="absolute top-1/4 left-1/3 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[700px] bg-amber-500/10 blur-[160px] rounded-full" />
-        <div className="absolute bottom-1/4 right-1/4 w-[500px] h-[500px] bg-orange-600/5 blur-[140px] rounded-full" />
-      </div>
-
+    <div className="min-h-screen bg-slate-50 dark:bg-[#09090b] text-foreground relative selection:bg-white/20 overflow-x-hidden">
       <Navbar />
 
-      <main className="relative z-10 pt-28 sm:pt-36 pb-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+      <main className="relative z-10 pt-28 sm:pt-36 pb-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
         
         {/* Header Section */}
-        <div className="max-w-3xl mb-8 sm:mb-12">
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-600 dark:text-amber-400 text-xs font-mono font-semibold uppercase tracking-wider mb-4">
-            <Rocket size={14} />
-            <span>{language === 'es' ? 'Soluciones en Producción' : 'Production Solutions'}</span>
+        <div className="max-w-3xl mb-10 sm:mb-14">
+          <div className="flex items-center gap-2 mb-4">
+            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+            <span className="text-xs font-mono uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+              {language === 'es' ? 'Portafolio de Ingeniería' : 'Engineering Portfolio'}
+            </span>
           </div>
 
-          <h1 className="font-heading text-4xl sm:text-6xl font-extrabold tracking-tight text-zinc-900 dark:text-white mb-4">
+          <h1 className="font-heading text-4xl sm:text-6xl font-bold tracking-tight text-zinc-900 dark:text-zinc-50 mb-4">
             {t.projects?.title || 'Proyectos'}
           </h1>
 
-          <p className="text-base sm:text-lg text-zinc-600 dark:text-zinc-300 font-normal leading-relaxed">
+          <p className="text-base sm:text-lg text-zinc-600 dark:text-zinc-400 font-normal leading-relaxed">
             {language === 'es'
-              ? 'Sistemas de software, productos SaaS y plataformas a medida diseñadas para automatizar la operación de pymes y negocios reales.'
+              ? 'Sistemas de software, productos SaaS y plataformas a medida diseñadas para automatizar la operación de negocios reales.'
               : 'Software systems, SaaS products, and custom platforms engineered to automate real-world SME business operations.'}
           </p>
         </div>
 
-        {/* SELECTOR DE CATEGORÍAS TIPO PASTILLA */}
-        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2 mb-10 border-b border-zinc-200 dark:border-white/10">
+        {/* SELECTOR DE CATEGORÍAS */}
+        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-3 mb-12 border-b border-zinc-200 dark:border-white/[0.08]">
           {categories.map((cat) => {
             const active = activeCategory === cat.id;
             return (
               <button
                 key={cat.id}
                 onClick={() => setActiveCategory(cat.id)}
-                className={`min-h-[40px] px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 transition-all duration-200 cursor-pointer active:scale-95 ${
+                className={`min-h-[38px] px-4 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap shrink-0 transition-all duration-200 cursor-pointer ${
                   active
-                    ? 'bg-amber-400 text-neutral-950 font-bold shadow-md shadow-amber-500/20'
-                    : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-white/[0.05] border border-transparent'
+                    ? 'bg-white text-zinc-950 font-semibold shadow-sm'
+                    : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-200/50 dark:hover:bg-white/[0.05]'
                 }`}
               >
                 {cat.label}
@@ -147,149 +146,436 @@ export default function ProyectosPage() {
 
         {/* Loading Skeletons */}
         {isLoading && (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-            {[1, 2, 3, 4, 5, 6].map((i) => (
-              <div key={i} className="h-96 rounded-3xl bg-zinc-200/50 dark:bg-neutral-900/40 border border-zinc-200 dark:border-white/10 animate-pulse" />
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            {[1, 2, 3, 4].map((i) => (
+              <div key={i} className="h-80 rounded-2xl bg-zinc-200/60 dark:bg-zinc-900/40 border border-zinc-200 dark:border-white/[0.08] animate-pulse" />
             ))}
           </div>
         )}
 
-        {/* Projects Grid: Tarjetas Estandarizadas 16:10 con Contraste y Acabado Técnico */}
-        {!isLoading && filteredProjects.length > 0 && (
-          <motion.div
-            variants={containerVariants}
-            initial="hidden"
-            animate="visible"
-            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8"
-          >
-            {filteredProjects.map((project) => {
-              const category = getProjectCategory(project);
-              const categoryLabel = categories.find(c => c.id === category)?.label || 'Solución';
-
-              return (
-                <motion.article
-                  key={project.id}
-                  variants={itemVariants}
-                  className="group relative rounded-3xl overflow-hidden bg-white/80 dark:bg-zinc-900/60 backdrop-blur-md border border-zinc-200/80 dark:border-white/10 hover:border-amber-500/40 transition-all duration-300 hover:shadow-2xl hover:shadow-amber-500/10 hover:-translate-y-1 flex flex-col justify-between shadow-lg dark:shadow-xl shadow-zinc-200/50 dark:shadow-black/40"
-                >
+        {/* PROYECTOS: Cuando activeCategory === 'all' mostramos los 3 niveles con jerarquía editorial */}
+        {!isLoading && activeCategory === 'all' && (
+          <div className="space-y-20">
+            {/* TIER 1: PRODUCTOS SAAS */}
+            {saasProjects.length > 0 && (
+              <section>
+                <div className="flex items-baseline justify-between mb-6 pb-3 border-b border-zinc-200 dark:border-white/[0.08]">
                   <div>
-                    {/* Nivel 1: Portada 16:10 limpia con marco sutil */}
-                    <div className="relative aspect-[16/10] w-full overflow-hidden bg-zinc-100 dark:bg-zinc-950">
-                      {project.images?.[0]?.image ? (
-                        <img
-                          src={project.images[0].image}
-                          alt={project.title}
-                          className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
-                        />
-                      ) : (
-                        <div className="w-full h-full flex items-center justify-center text-zinc-400 dark:text-zinc-500">
-                          <Code2 size={40} className="opacity-30" />
+                    <h2 className="font-heading text-xl sm:text-2xl font-bold text-zinc-900 dark:text-zinc-50">
+                      {language === 'es' ? 'Productos Propios' : 'Proprietary Products'}
+                    </h2>
+                    <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400">
+                      {language === 'es' ? 'SaaS y plataformas de producto en operación y producción continua.' : 'SaaS and product platforms in active production.'}
+                    </p>
+                  </div>
+                  <span className="text-xs font-mono text-zinc-500">01 / PRODUCTOS</span>
+                </div>
+
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                  {saasProjects.map((project) => (
+                    <article
+                      key={project.id}
+                      className="group relative rounded-2xl overflow-hidden bg-white dark:bg-zinc-900/50 border border-zinc-200 dark:border-white/[0.08] hover:border-zinc-300 dark:hover:border-white/20 transition-all duration-300 flex flex-col justify-between"
+                    >
+                      <div>
+                        {/* Device frame preview */}
+                        <div className="relative aspect-[16/10] w-full overflow-hidden bg-zinc-900 border-b border-zinc-200 dark:border-white/[0.08]">
+                          {project.images?.[0]?.image ? (
+                            <img
+                              src={project.images[0].image}
+                              alt={project.title}
+                              className="w-full h-full object-cover object-top group-hover:scale-[1.02] transition-transform duration-500"
+                            />
+                          ) : (
+                            <div className="w-full h-full flex items-center justify-center text-zinc-500">
+                              <Code2 size={40} className="opacity-40" />
+                            </div>
+                          )}
+                          <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none" />
+
+                          <div className="absolute top-3 right-3 flex items-center gap-1.5 z-10">
+                            {project.link && (
+                              <a
+                                href={project.link}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                aria-label="Demo en vivo"
+                                className="min-w-[34px] min-h-[34px] flex items-center justify-center p-2 rounded-lg bg-black/80 backdrop-blur-md border border-white/10 text-zinc-300 hover:text-white transition-colors"
+                              >
+                                <ExternalLink size={14} />
+                              </a>
+                            )}
+                            {project.github_link && (
+                              <a
+                                href={project.github_link}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                aria-label="Código GitHub"
+                                className="min-w-[34px] min-h-[34px] flex items-center justify-center p-2 rounded-lg bg-black/80 backdrop-blur-md border border-white/10 text-zinc-300 hover:text-white transition-colors"
+                              >
+                                <Github size={14} />
+                              </a>
+                            )}
+                          </div>
                         </div>
-                      )}
-                      
-                      {/* Gradiente oscuro inferior para contraste impecable */}
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/60 dark:from-zinc-950 via-black/10 dark:via-zinc-950/40 to-transparent pointer-events-none" />
 
-                      {/* Botón flotante discreto de enlace externo / GitHub (arriba a la derecha) */}
-                      <div className="absolute top-3 right-3 flex items-center gap-1.5 z-10">
-                        {project.link && (
-                          <a
-                            href={project.link}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            aria-label="Demo en vivo"
-                            className="min-w-[36px] min-h-[36px] flex items-center justify-center p-2 rounded-xl bg-black/75 backdrop-blur-md border border-white/15 text-zinc-300 hover:text-amber-400 hover:border-amber-400/50 transition-colors active:scale-95"
-                          >
-                            <ExternalLink size={15} />
-                          </a>
-                        )}
-                        {project.github_link && (
-                          <a
-                            href={project.github_link}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            aria-label="Código GitHub"
-                            className="min-w-[36px] min-h-[36px] flex items-center justify-center p-2 rounded-xl bg-black/75 backdrop-blur-md border border-white/15 text-zinc-300 hover:text-amber-400 hover:border-amber-400/50 transition-colors active:scale-95"
-                          >
-                            <Github size={15} />
-                          </a>
-                        )}
+                        {/* Contenido */}
+                        <div className="p-6">
+                          <div className="flex items-center gap-2 mb-2">
+                            <span className="text-[11px] font-mono text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">
+                              SaaS propio
+                            </span>
+                            <span className="text-zinc-400 dark:text-zinc-600">•</span>
+                            <span className="text-[11px] font-mono text-emerald-600 dark:text-emerald-400">
+                              En producción
+                            </span>
+                          </div>
+
+                          <h3 className="font-heading text-xl sm:text-2xl font-bold text-zinc-900 dark:text-zinc-50 mb-2">
+                            {project.title}
+                          </h3>
+
+                          <p className="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed line-clamp-2">
+                            {project.description}
+                          </p>
+                        </div>
                       </div>
 
-                      {/* Badge semántico de categoría (arriba a la izquierda) */}
-                      <div className="absolute top-3 left-3 z-10">
-                        <span className="px-2.5 py-1 rounded-full text-[10px] font-mono font-semibold tracking-wider uppercase bg-black/80 backdrop-blur-md border border-amber-500/20 text-amber-300">
-                          {categoryLabel}
-                        </span>
-                      </div>
-                    </div>
+                      {/* Footer de la tarjeta: Tech tags + Link */}
+                      <div className="px-6 pb-6 pt-0">
+                        <div className="flex flex-wrap gap-1.5 mb-5">
+                          {Array.isArray(project.technologies) &&
+                            project.technologies.slice(0, 3).map((tech, idx) => (
+                              <span
+                                key={idx}
+                                className="px-2.5 py-1 rounded-md text-[11px] font-mono bg-zinc-100 dark:bg-white/[0.04] border border-zinc-200 dark:border-white/[0.08] text-zinc-700 dark:text-zinc-300"
+                              >
+                                {tech}
+                              </span>
+                            ))}
+                        </div>
 
-                    {/* Nivel 2: Título en tipografía técnica y resumen descriptivo breve */}
-                    <div className="p-6">
-                      <h3 className="font-heading text-lg sm:text-xl font-bold text-zinc-900 dark:text-white group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors mb-2">
-                        {project.title}
-                      </h3>
-                      <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 font-normal leading-relaxed line-clamp-2">
-                        {project.description}
-                      </p>
-                    </div>
+                        <div className="pt-3 border-t border-zinc-200 dark:border-white/[0.08] flex items-center justify-between">
+                          <Link
+                            href={`/proyectos/${project.id}`}
+                            className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-zinc-900 dark:text-zinc-200 hover:text-zinc-600 dark:hover:text-white transition-colors group/link"
+                          >
+                            <span>{language === 'es' ? 'Ver caso de estudio' : 'View case study'}</span>
+                            <span className="inline-block transition-transform group-link:translate-x-1">→</span>
+                          </Link>
+
+                          {project.link && (
+                            <a
+                              href={project.link}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-xs font-mono text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-300 transition-colors inline-flex items-center gap-1"
+                            >
+                              <span>Demo</span>
+                              <ExternalLink size={12} />
+                            </a>
+                          )}
+                        </div>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {/* TIER 2: PLATAFORMAS A MEDIDA */}
+            {customProjects.length > 0 && (
+              <section>
+                <div className="flex items-baseline justify-between mb-6 pb-3 border-b border-zinc-200 dark:border-white/[0.08]">
+                  <div>
+                    <h2 className="font-heading text-xl sm:text-2xl font-bold text-zinc-900 dark:text-zinc-50">
+                      {language === 'es' ? 'Plataformas a Medida & E-commerce' : 'Custom Platforms & E-commerce'}
+                    </h2>
+                    <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400">
+                      {language === 'es' ? 'Sistemas con arquitectura específica desarrollados para empresas y clientes.' : 'Engineered business systems and platforms for clients.'}
+                    </p>
                   </div>
+                  <span className="text-xs font-mono text-zinc-500">02 / PLATAFORMAS</span>
+                </div>
 
-                  {/* Niveles 3 y 4: Pills de tecnologías (máx 3) y Enlace a caso de estudio */}
-                  <div className="px-6 pb-6 pt-0">
-                    <div className="flex flex-wrap gap-1.5 mb-5">
-                      {Array.isArray(project.technologies) &&
-                        project.technologies.slice(0, 3).map((tech, idx) => (
-                          <span
-                            key={idx}
-                            className="px-2.5 py-1 rounded-lg text-[11px] font-mono bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300"
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
+                  {customProjects.map((project) => (
+                    <article
+                      key={project.id}
+                      className="group relative rounded-2xl overflow-hidden bg-white dark:bg-zinc-900/50 border border-zinc-200 dark:border-white/[0.08] hover:border-zinc-300 dark:hover:border-white/20 transition-all duration-300 flex flex-col justify-between"
+                    >
+                      <div>
+                        <div className="relative aspect-[16/10] w-full overflow-hidden bg-zinc-900 border-b border-zinc-200 dark:border-white/[0.08]">
+                          {project.images?.[0]?.image ? (
+                            <img
+                              src={project.images[0].image}
+                              alt={project.title}
+                              className="w-full h-full object-cover object-top group-hover:scale-[1.02] transition-transform duration-500"
+                            />
+                          ) : (
+                            <div className="w-full h-full flex items-center justify-center text-zinc-500">
+                              <Code2 size={36} className="opacity-40" />
+                            </div>
+                          )}
+                          <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent pointer-events-none" />
+
+                          <div className="absolute top-3 right-3 flex items-center gap-1.5 z-10">
+                            {project.link && (
+                              <a
+                                href={project.link}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                aria-label="Demo en vivo"
+                                className="min-w-[34px] min-h-[34px] flex items-center justify-center p-2 rounded-lg bg-black/80 backdrop-blur-md border border-white/10 text-zinc-300 hover:text-white transition-colors"
+                              >
+                                <ExternalLink size={14} />
+                              </a>
+                            )}
+                          </div>
+                        </div>
+
+                        <div className="p-5 sm:p-6">
+                          <div className="flex items-center gap-2 mb-1.5">
+                            <span className="text-[11px] font-mono text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">
+                              {project.company ? `Cliente: ${project.company}` : 'Solución a medida'}
+                            </span>
+                          </div>
+
+                          <h3 className="font-heading text-lg sm:text-xl font-bold text-zinc-900 dark:text-zinc-50 mb-2">
+                            {project.title}
+                          </h3>
+
+                          <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed line-clamp-2">
+                            {project.description}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="px-5 sm:px-6 pb-5 sm:pb-6 pt-0">
+                        <div className="flex flex-wrap gap-1.5 mb-4">
+                          {Array.isArray(project.technologies) &&
+                            project.technologies.slice(0, 3).map((tech, idx) => (
+                              <span
+                                key={idx}
+                                className="px-2 py-0.5 rounded-md text-[11px] font-mono bg-zinc-100 dark:bg-white/[0.04] border border-zinc-200 dark:border-white/[0.08] text-zinc-700 dark:text-zinc-300"
+                              >
+                                {tech}
+                              </span>
+                            ))}
+                        </div>
+
+                        <div className="pt-3 border-t border-zinc-200 dark:border-white/[0.08] flex items-center justify-between">
+                          <Link
+                            href={`/proyectos/${project.id}`}
+                            className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-zinc-900 dark:text-zinc-200 hover:text-zinc-600 dark:hover:text-white transition-colors group/link"
                           >
-                            {tech}
+                            <span>{language === 'es' ? 'Ver caso de estudio' : 'View case study'}</span>
+                            <span className="inline-block transition-transform group-link:translate-x-1">→</span>
+                          </Link>
+
+                          {project.link && (
+                            <a
+                              href={project.link}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-xs font-mono text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-300 transition-colors inline-flex items-center gap-1"
+                            >
+                              <span>Demo</span>
+                              <ExternalLink size={12} />
+                            </a>
+                          )}
+                        </div>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {/* TIER 3: SITIOS CORPORATIVOS & OTROS (LISTA EDITORIAL LIMPIA) */}
+            {corporateProjects.length > 0 && (
+              <section>
+                <div className="flex items-baseline justify-between mb-6 pb-3 border-b border-zinc-200 dark:border-white/[0.08]">
+                  <div>
+                    <h2 className="font-heading text-xl sm:text-2xl font-bold text-zinc-900 dark:text-zinc-50">
+                      {language === 'es' ? 'Sitios Corporativos & Otros Desarrollos' : 'Corporate Sites & Other Work'}
+                    </h2>
+                    <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400">
+                      {language === 'es' ? 'Ecosistemas web corporativos, optimización de conversión y servicios digitales.' : 'Corporate web ecosystems, conversion optimization, and digital services.'}
+                    </p>
+                  </div>
+                  <span className="text-xs font-mono text-zinc-500">03 / CORPORATIVOS</span>
+                </div>
+
+                <div className="rounded-2xl border border-zinc-200 dark:border-white/[0.08] bg-white dark:bg-zinc-900/40 divide-y divide-zinc-200 dark:divide-white/[0.08] overflow-hidden">
+                  {corporateProjects.map((project) => (
+                    <div
+                      key={project.id}
+                      className="p-5 sm:p-6 hover:bg-zinc-50 dark:hover:bg-white/[0.02] transition-colors flex flex-col md:flex-row md:items-center justify-between gap-4"
+                    >
+                      <div className="max-w-2xl">
+                        <div className="flex items-center gap-2 mb-1">
+                          <span className="text-xs font-mono text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">
+                            {project.company || 'Consigueventas'}
                           </span>
-                        ))}
-                      {Array.isArray(project.technologies) && project.technologies.length > 3 && (
-                        <span className="px-1.5 py-1 text-[11px] font-mono text-zinc-500">
-                          +{project.technologies.length - 3}
-                        </span>
-                      )}
+                        </div>
+                        <h3 className="font-heading text-base sm:text-lg font-bold text-zinc-900 dark:text-zinc-50 mb-1">
+                          {project.title}
+                        </h3>
+                        <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 line-clamp-2">
+                          {project.description}
+                        </p>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-3 shrink-0">
+                        <div className="flex flex-wrap gap-1.5">
+                          {Array.isArray(project.technologies) &&
+                            project.technologies.slice(0, 3).map((tech, idx) => (
+                              <span
+                                key={idx}
+                                className="px-2 py-0.5 rounded text-[11px] font-mono bg-zinc-100 dark:bg-white/[0.04] text-zinc-600 dark:text-zinc-400"
+                              >
+                                {tech}
+                              </span>
+                            ))}
+                        </div>
+
+                        <div className="flex items-center gap-2 pl-2 border-l border-zinc-200 dark:border-white/[0.08]">
+                          <Link
+                            href={`/proyectos/${project.id}`}
+                            className="px-3 py-1.5 rounded-lg text-xs font-semibold text-zinc-900 dark:text-zinc-200 hover:bg-zinc-200 dark:hover:bg-white/[0.08] transition-colors"
+                          >
+                            {language === 'es' ? 'Detalles' : 'Details'}
+                          </Link>
+                          {project.link && (
+                            <a
+                              href={project.link}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="p-1.5 rounded-lg text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-200 hover:bg-zinc-200 dark:hover:bg-white/[0.08] transition-colors"
+                              title="Visitar sitio"
+                            >
+                              <ExternalLink size={15} />
+                            </a>
+                          )}
+                        </div>
+                      </div>
                     </div>
+                  ))}
+                </div>
+              </section>
+            )}
+          </div>
+        )}
 
-                    {/* Nivel 4: Enlace limpio a caso de estudio */}
-                    <div className="pt-3 border-t border-zinc-200 dark:border-white/10 flex items-center justify-between">
-                      <Link
-                        href={`/proyectos/${project.id}`}
-                        className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-zinc-700 dark:text-zinc-200 hover:text-amber-600 dark:hover:text-amber-400 transition-colors py-1 group/btn cursor-pointer"
-                      >
-                        <span>{language === 'es' ? 'Ver caso de estudio' : 'View case study'}</span>
-                        <span className="inline-block transition-transform group-hover/btn:translate-x-1">→</span>
-                      </Link>
+        {/* PROYECTOS FILTRADOS POR CATEGORÍA ESPECÍFICA */}
+        {!isLoading && activeCategory !== 'all' && (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+            {filteredProjects.map((project) => (
+              <article
+                key={project.id}
+                className="group relative rounded-2xl overflow-hidden bg-white dark:bg-zinc-900/50 border border-zinc-200 dark:border-white/[0.08] hover:border-zinc-300 dark:hover:border-white/20 transition-all duration-300 flex flex-col justify-between"
+              >
+                <div>
+                  <div className="relative aspect-[16/10] w-full overflow-hidden bg-zinc-900 border-b border-zinc-200 dark:border-white/[0.08]">
+                    {project.images?.[0]?.image ? (
+                      <img
+                        src={project.images[0].image}
+                        alt={project.title}
+                        className="w-full h-full object-cover object-top group-hover:scale-[1.02] transition-transform duration-500"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center text-zinc-500">
+                        <Code2 size={36} className="opacity-40" />
+                      </div>
+                    )}
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent pointer-events-none" />
 
-                      {project.company && (
-                        <span className="text-[10px] font-mono text-zinc-500 uppercase tracking-wider">
-                          {project.company}
-                        </span>
+                    <div className="absolute top-3 right-3 flex items-center gap-1.5 z-10">
+                      {project.link && (
+                        <a
+                          href={project.link}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label="Demo en vivo"
+                          className="min-w-[34px] min-h-[34px] flex items-center justify-center p-2 rounded-lg bg-black/80 backdrop-blur-md border border-white/10 text-zinc-300 hover:text-white transition-colors"
+                        >
+                          <ExternalLink size={14} />
+                        </a>
                       )}
                     </div>
                   </div>
-                </motion.article>
-              );
-            })}
-          </motion.div>
+
+                  <div className="p-5 sm:p-6">
+                    <div className="flex items-center gap-2 mb-1.5">
+                      <span className="text-[11px] font-mono text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">
+                        {project.company ? project.company : 'Proyecto'}
+                      </span>
+                    </div>
+
+                    <h3 className="font-heading text-lg sm:text-xl font-bold text-zinc-900 dark:text-zinc-50 mb-2">
+                      {project.title}
+                    </h3>
+
+                    <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed line-clamp-2">
+                      {project.description}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="px-5 sm:px-6 pb-5 sm:pb-6 pt-0">
+                  <div className="flex flex-wrap gap-1.5 mb-4">
+                    {Array.isArray(project.technologies) &&
+                      project.technologies.slice(0, 3).map((tech, idx) => (
+                        <span
+                          key={idx}
+                          className="px-2 py-0.5 rounded-md text-[11px] font-mono bg-zinc-100 dark:bg-white/[0.04] border border-zinc-200 dark:border-white/[0.08] text-zinc-700 dark:text-zinc-300"
+                        >
+                          {tech}
+                        </span>
+                      ))}
+                  </div>
+
+                  <div className="pt-3 border-t border-zinc-200 dark:border-white/[0.08] flex items-center justify-between">
+                    <Link
+                      href={`/proyectos/${project.id}`}
+                      className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-zinc-900 dark:text-zinc-200 hover:text-zinc-600 dark:hover:text-white transition-colors group/link"
+                    >
+                      <span>{language === 'es' ? 'Ver caso de estudio' : 'View case study'}</span>
+                      <span className="inline-block transition-transform group-link:translate-x-1">→</span>
+                    </Link>
+
+                    {project.link && (
+                      <a
+                        href={project.link}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-xs font-mono text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-300 transition-colors inline-flex items-center gap-1"
+                      >
+                        <span>Demo</span>
+                        <ExternalLink size={12} />
+                      </a>
+                    )}
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
         )}
 
         {/* Empty state */}
         {!isLoading && filteredProjects.length === 0 && (
-          <div className="text-center py-20 bg-white/80 dark:bg-zinc-900/40 rounded-3xl border border-zinc-200 dark:border-white/10 max-w-xl mx-auto shadow-sm">
-            <Code2 size={48} className="mx-auto text-zinc-400 dark:text-zinc-500 mb-4 opacity-40" />
-            <h3 className="font-heading text-lg font-bold text-zinc-900 dark:text-white mb-1">
+          <div className="text-center py-20 bg-white dark:bg-zinc-900/40 rounded-2xl border border-zinc-200 dark:border-white/[0.08] max-w-xl mx-auto">
+            <Code2 size={40} className="mx-auto text-zinc-400 mb-3 opacity-40" />
+            <h3 className="font-heading text-lg font-bold text-zinc-900 dark:text-zinc-50 mb-1">
               {language === 'es' ? 'No se encontraron proyectos' : 'No projects found'}
             </h3>
-            <p className="text-sm text-zinc-600 dark:text-zinc-400 mb-6">
-              {language === 'es' ? 'Prueba seleccionando otra categoría de soluciones.' : 'Try selecting another solution category.'}
+            <p className="text-sm text-zinc-500 dark:text-zinc-400 mb-5">
+              {language === 'es' ? 'Prueba seleccionando otra categoría.' : 'Try selecting another category.'}
             </p>
             <button
               onClick={() => setActiveCategory('all')}
-              className="px-4 py-2 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/30 text-xs font-semibold hover:bg-amber-500/20 cursor-pointer"
+              className="px-4 py-2 rounded-lg bg-zinc-900 dark:bg-white text-zinc-50 dark:text-zinc-950 text-xs font-semibold hover:opacity-90 cursor-pointer"
             >
               {language === 'es' ? 'Ver todos los proyectos' : 'View all projects'}
             </button>

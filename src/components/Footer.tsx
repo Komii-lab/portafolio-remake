@@ -22,10 +22,10 @@ export default function Footer() {
           {/* Columna 1: Marca & Disponibilidad (5 cols) */}
           <div className="md:col-span-5 space-y-3.5">
             <Link href="/" className="inline-flex items-center gap-2.5 group">
-              <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 text-neutral-950 flex items-center justify-center font-mono font-bold text-xs shadow-md shadow-amber-500/20 group-hover:scale-105 transition-transform">
+              <div className="w-8 h-8 rounded-lg bg-zinc-900 dark:bg-white text-zinc-50 dark:text-zinc-950 flex items-center justify-center font-mono font-bold text-xs shadow-sm group-hover:opacity-85 transition-opacity">
                 &lt;/&gt;
               </div>
-              <span className="font-heading font-bold text-base text-zinc-900 dark:text-white group-hover:text-amber-500 transition-colors">
+              <span className="font-heading font-bold text-base text-zinc-900 dark:text-zinc-50 group-hover:text-zinc-600 dark:group-hover:text-zinc-300 transition-colors">
                 Marlon Pecho
               </span>
             </Link>
@@ -36,10 +36,10 @@ export default function Footer() {
                 : 'Software Engineer · Ventify Co-founder. Building software systems that automate business operations, from initial concept to production.'}
             </p>
 
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-zinc-100 dark:bg-white/[0.04] border border-zinc-200 dark:border-white/10 text-xs text-amber-600 dark:text-amber-300">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-zinc-100 dark:bg-white/[0.04] border border-zinc-200 dark:border-white/[0.08] text-xs text-zinc-700 dark:text-zinc-300">
               <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-400"></span>
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
               </span>
               <span>{t.hero?.available || 'Disponible para proyectos'}</span>
             </div>
@@ -52,22 +52,22 @@ export default function Footer() {
             </h4>
             <ul className="space-y-1 text-xs font-medium">
               <li>
-                <Link href="/" className="block py-1 text-zinc-600 dark:text-zinc-400 hover:text-amber-600 dark:hover:text-amber-400 transition-colors">
+                <Link href="/" className="block py-1 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-colors">
                   {t.nav?.home || 'Inicio'}
                 </Link>
               </li>
               <li>
-                <Link href="/sobre-mi" className="block py-1 text-zinc-600 dark:text-zinc-400 hover:text-amber-600 dark:hover:text-amber-400 transition-colors">
+                <Link href="/sobre-mi" className="block py-1 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-colors">
                   {t.nav?.about || 'Sobre Mí'}
                 </Link>
               </li>
               <li>
-                <Link href="/proyectos" className="block py-1 text-zinc-600 dark:text-zinc-400 hover:text-amber-600 dark:hover:text-amber-400 transition-colors">
+                <Link href="/proyectos" className="block py-1 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-colors">
                   {t.nav?.projects || 'Proyectos'}
                 </Link>
               </li>
               <li>
-                <Link href="/contacto" className="block py-1 text-zinc-600 dark:text-zinc-400 hover:text-amber-600 dark:hover:text-amber-400 transition-colors">
+                <Link href="/contacto" className="block py-1 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-colors">
                   {t.nav?.contact || 'Contacto'}
                 </Link>
               </li>
@@ -86,7 +86,7 @@ export default function Footer() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="WhatsApp"
-                className="w-10 h-10 sm:w-9 sm:h-9 rounded-xl bg-zinc-100 dark:bg-white/[0.04] border border-zinc-200 dark:border-white/10 flex items-center justify-center text-zinc-600 dark:text-zinc-400 hover:text-amber-600 dark:hover:text-amber-300 hover:border-amber-400/40 hover:bg-amber-500/10 transition-all active:scale-95"
+                className="w-10 h-10 sm:w-9 sm:h-9 rounded-lg bg-zinc-100 dark:bg-white/[0.04] border border-zinc-200 dark:border-white/[0.08] flex items-center justify-center text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:border-zinc-300 dark:hover:border-white/20 transition-all active:scale-95"
               >
                 <FaWhatsapp size={17} />
               </a>
@@ -95,7 +95,7 @@ export default function Footer() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="GitHub"
-                className="w-10 h-10 sm:w-9 sm:h-9 rounded-xl bg-zinc-100 dark:bg-white/[0.04] border border-zinc-200 dark:border-white/10 flex items-center justify-center text-zinc-600 dark:text-zinc-400 hover:text-amber-600 dark:hover:text-amber-400 hover:border-amber-400/40 hover:bg-zinc-200/60 dark:hover:bg-white/[0.08] transition-all active:scale-95"
+                className="w-10 h-10 sm:w-9 sm:h-9 rounded-lg bg-zinc-100 dark:bg-white/[0.04] border border-zinc-200 dark:border-white/[0.08] flex items-center justify-center text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:border-zinc-300 dark:hover:border-white/20 transition-all active:scale-95"
               >
                 <Github size={17} />
               </a>
@@ -104,14 +104,14 @@ export default function Footer() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="LinkedIn"
-                className="w-10 h-10 sm:w-9 sm:h-9 rounded-xl bg-zinc-100 dark:bg-white/[0.04] border border-zinc-200 dark:border-white/10 flex items-center justify-center text-zinc-600 dark:text-zinc-400 hover:text-amber-600 dark:hover:text-amber-400 hover:border-amber-400/40 hover:bg-zinc-200/60 dark:hover:bg-white/[0.08] transition-all active:scale-95"
+                className="w-10 h-10 sm:w-9 sm:h-9 rounded-lg bg-zinc-100 dark:bg-white/[0.04] border border-zinc-200 dark:border-white/[0.08] flex items-center justify-center text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:border-zinc-300 dark:hover:border-white/20 transition-all active:scale-95"
               >
                 <Linkedin size={17} />
               </a>
               <a
                 href="mailto:marlonpecho264@gmail.com"
                 aria-label="Email"
-                className="w-10 h-10 sm:w-9 sm:h-9 rounded-xl bg-zinc-100 dark:bg-white/[0.04] border border-zinc-200 dark:border-white/10 flex items-center justify-center text-zinc-600 dark:text-zinc-400 hover:text-amber-600 dark:hover:text-amber-400 hover:border-amber-400/40 hover:bg-zinc-200/60 dark:hover:bg-white/[0.08] transition-all active:scale-95"
+                className="w-10 h-10 sm:w-9 sm:h-9 rounded-lg bg-zinc-100 dark:bg-white/[0.04] border border-zinc-200 dark:border-white/[0.08] flex items-center justify-center text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:border-zinc-300 dark:hover:border-white/20 transition-all active:scale-95"
               >
                 <Mail size={17} />
               </a>
@@ -125,12 +125,12 @@ export default function Footer() {
         </div>
 
         {/* Franja horizontal limpia con separador tenue */}
-        <div className="pt-6 border-t border-zinc-200 dark:border-white/5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-zinc-500">
+        <div className="pt-6 border-t border-zinc-200 dark:border-white/[0.08] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-zinc-500">
           <p>© {new Date().getFullYear()} Marlon Pecho. {t.footer?.rights || 'Todos los derechos reservados.'}</p>
           
           <button
             onClick={scrollToTop}
-            className="min-h-[38px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-zinc-100 dark:bg-white/[0.03] border border-zinc-200 dark:border-white/10 text-zinc-600 dark:text-zinc-400 hover:border-amber-400/40 hover:text-amber-600 dark:hover:text-amber-300 transition-all text-xs font-mono cursor-pointer active:scale-95"
+            className="min-h-[38px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-zinc-100 dark:bg-white/[0.03] border border-zinc-200 dark:border-white/[0.08] text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-all text-xs font-mono cursor-pointer active:scale-95"
           >
             <span>{language === 'es' ? 'Volver arriba' : 'Back to top'}</span>
             <ArrowUp size={13} />

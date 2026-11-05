@@ -87,7 +87,7 @@ function TimelineCard({ event, index }: { event: TimelineEvent; index: number })
               ? 'bg-cyan-400/10 text-cyan-400 border border-cyan-400/30'
               : 'bg-tag-bg text-text-secondary border border-border-color'
           }`}>
-            {event.type === 'work' ? '💼 Trabajo' : '🎓 Educación'}
+            {event.type === 'work' ? 'Trabajo' : 'Educación'}
           </span>
         </div>
       </div>

@@ -4,7 +4,7 @@ import { useState, useEffect, useRef } from 'react';
 import React from 'react';
 import { supabase } from '@/lib/supabase';
 import { useRouter } from 'next/navigation';
-import { Trash2, Edit2, Save, X, Plus, FolderOpen, MessageSquare, ExternalLink, Calendar, Tag, Sun, Moon, Upload, Image as ImageIcon, Award, LogOut, TrendingUp, Eye, CheckCircle2, Home, Github, Users, ChevronDown, FileText, Briefcase, GraduationCap, Menu, ShieldAlert, Star, Building, Search, Clipboard, Filter, Check, Activity, Bell } from 'lucide-react';
+import { Trash2, Edit2, Save, X, Plus, FolderOpen, MessageSquare, ExternalLink, Calendar, Tag, Sun, Moon, Upload, Image as ImageIcon, Wrench, LogOut, TrendingUp, Eye, CheckCircle2, Home, Github, Users, ChevronDown, FileText, Briefcase, GraduationCap, Menu, ShieldAlert, Pin, Building, Search, Clipboard, Filter, Check, Activity, Bell } from 'lucide-react';
 import { useTheme } from '@/contexts/ThemeContext';
 import { useSession, signOut } from 'next-auth/react';
 import Carousel from '@/components/Carousel';
@@ -745,14 +745,14 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
       setAuthSelectedFiles([]);
       loadData();
       
-      alert('✅ Proyecto guardado exitosamente!');
+      alert('Proyecto guardado exitosamente.');
     } catch (error) {
       console.error('Error saving project:', error);
       if (error instanceof Error) {
         console.error('Error message:', error.message);
       }
       console.error('Full error object:', JSON.stringify(error, null, 2));
-      alert('❌ Error al guardar el proyecto. Revisa la consola para más detalles.');
+      alert('Error al guardar el proyecto. Revisa la consola para más detalles.');
     }
   };
 
@@ -1151,10 +1151,10 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
       setShowHeroModal(false);
       loadData();
       
-      alert('✅ Imagen del Hero guardada exitosamente!');
+      alert('Imagen del Hero guardada exitosamente.');
     } catch (error) {
       console.error('Error:', error);
-      alert('❌ Error al guardar la imagen.');
+      alert('Error al guardar la imagen.');
     }
   };
 
@@ -1262,7 +1262,7 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
     { id: 'projects', icon: FolderOpen, label: 'Proyectos', count: projects.length },
     { id: 'pages', icon: FileText, label: 'Páginas', count: projects.filter(p => p.is_full_page).length },
     { id: 'contacts', icon: MessageSquare, label: 'Mensajes', count: contacts.length },
-    { id: 'skills', icon: Award, label: 'Habilidades', count: skills.length },
+    { id: 'skills', icon: Wrench, label: 'Habilidades', count: skills.length },
     { id: 'hero', icon: Home, label: 'Hero', count: heroImages.length },
     { id: 'experience', icon: Calendar, label: 'Experiencia', count: timelineEvents.length },
     { id: 'companies', icon: Users, label: 'Empresas', count: companies.length },
@@ -1486,7 +1486,7 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
               >
                 <div className="flex items-center justify-between mb-2 sm:mb-3">
                   <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-amber-500/15 flex items-center justify-center text-amber-400 group-hover:scale-110 transition-transform">
-                    <Star size={20} className="fill-amber-400" />
+                    <Pin size={20} className="fill-amber-400" />
                   </div>
                   <span className="text-[10px] sm:text-xs font-mono text-amber-400 font-bold">Máx 3</span>
                 </div>
@@ -1527,7 +1527,7 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
               >
                 <div className="flex items-center justify-between mb-2 sm:mb-3">
                   <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-primary/10 flex items-center justify-center text-primary group-hover:scale-110 transition-transform">
-                    <Award size={20} />
+                    <Wrench size={20} />
                   </div>
                   <span className="text-[10px] sm:text-xs font-mono text-cyan-400 font-semibold">Skills</span>
                 </div>
@@ -1749,7 +1749,7 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
                       ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
                       : 'bg-primary/10 text-primary border border-primary/20'
                   }`}>
-                    <Star size={13} className={projects.filter(p => p.featured).length > 0 ? 'text-amber-400 fill-amber-400' : ''} />
+                    <Pin size={13} className={projects.filter(p => p.featured).length > 0 ? 'text-amber-400 fill-amber-400' : ''} />
                     <span>Destacados: {projects.filter(p => p.featured).length}/3</span>
                   </span>
                 </div>
@@ -2239,8 +2239,8 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
                     }`}
                   >
                     <option value="all">Estado: Todos</option>
-                    <option value="COMPLETADO">✔ Completados</option>
-                    <option value="EN DESARROLLO">⏳ En Desarrollo</option>
+                    <option value="COMPLETADO">Completados</option>
+                    <option value="EN DESARROLLO">En desarrollo</option>
                   </select>
 
                   {/* Tipo filter */}
@@ -2256,8 +2256,8 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
                     }`}
                   >
                     <option value="all">Tipo: Todos</option>
-                    <option value="personal">👤 Personales</option>
-                    <option value="company">🏢 Empresa</option>
+                    <option value="personal">Personales</option>
+                    <option value="company">Empresa</option>
                   </select>
 
                   {/* Featured filter */}
@@ -2273,7 +2273,7 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
                     }`}
                   >
                     <option value="all">Destacados: Todos</option>
-                    <option value="featured">⭐ Solo Destacados en Portada</option>
+                    <option value="featured">Solo destacados en portada</option>
                     <option value="unfeatured">Normales (No destacados)</option>
                   </select>
                 </div>
@@ -2342,7 +2342,7 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
                     <div className="flex flex-wrap items-center gap-2 mb-2">
                       {project.featured && (
                         <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 text-xs font-semibold">
-                          <Star size={12} className="fill-amber-400 text-amber-400" />
+                          <Pin size={12} className="fill-amber-400 text-amber-400" />
                           Destacado en Portada
                         </span>
                       )}
@@ -2365,7 +2365,7 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
                           ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' 
                           : 'bg-amber-500/20 text-amber-400 border border-amber-500/30'
                       }`}>
-                        {project.status === 'COMPLETADO' ? '✔ Completado' : project.status}
+                        {project.status === 'COMPLETADO' ? 'Completado' : project.status}
                       </span>
                     </div>
 
@@ -2436,7 +2436,7 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
                         }`}
                         title={project.featured ? 'Quitar de destacados' : 'Marcar como destacado (máximo 3)'}
                       >
-                        <Star size={16} className={project.featured ? 'fill-amber-400 text-amber-400' : ''} />
+                        <Pin size={16} className={project.featured ? 'fill-amber-400 text-amber-400' : ''} />
                         <span>{project.featured ? 'Destacado' : 'Destacar'}</span>
                       </button>
 
@@ -3058,7 +3058,7 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
                   {/* Editable Page Preview */}
                   <div className={`min-h-screen ${theme === 'dark' ? 'bg-accent text-customWhite' : 'bg-blue-50/30 text-gray-900'}`}>
                     <div className="flex items-center justify-between px-4 py-2 bg-black/20 border-b border-border-color text-xs font-mono text-text-muted">
-                      <span>🛠️ Modo de Edición en Vivo</span>
+                      <span>Modo de edición en vivo</span>
                       <span className="text-cyan-400">Página Completa</span>
                     </div>
 
@@ -3732,9 +3732,12 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
                         <div className="min-w-0">
                           <h3 className={`text-base font-bold truncate ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{t.name}</h3>
                           <p className={`text-xs truncate ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>{[t.role, t.company].filter(Boolean).join(' — ')}</p>
-                          <div className="flex gap-0.5 mt-0.5">
+                          <div className="flex gap-1 mt-1" aria-label={`${t.rating} de 5`}>
                             {Array.from({ length: 5 }).map((_, i) => (
-                              <span key={i} className={`text-xs ${i < t.rating ? 'text-yellow-400' : 'text-gray-500/30'}`}>★</span>
+                              <span
+                                key={i}
+                                className={`w-1.5 h-1.5 rounded-full ${i < t.rating ? 'bg-amber-400' : 'bg-gray-500/30'}`}
+                              />
                             ))}
                           </div>
                         </div>
@@ -4481,7 +4484,7 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
                           setCurrentCvUrl(data.url);
                           setCvFile(null);
                           loadData();
-                          alert('✅ CV actualizado exitosamente!');
+                          alert('CV actualizado exitosamente.');
                           uploaded = true;
                         }
                       } catch (err) {
@@ -4515,14 +4518,14 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
                           setCurrentCvUrl(data.url);
                           setCvFile(null);
                           loadData();
-                          alert('✅ CV actualizado exitosamente!');
+                          alert('CV actualizado exitosamente.');
                         } else {
                           const err = await res.json();
-                          alert('❌ Error: ' + (err.error || 'No se pudo actualizar el CV'));
+                          alert('Error: ' + (err.error || 'No se pudo actualizar el CV'));
                         }
                       }
                     } catch (e) {
-                      alert('❌ Error: ' + (e instanceof Error ? e.message : 'Error al actualizar el CV'));
+                      alert('Error: ' + (e instanceof Error ? e.message : 'Error al actualizar el CV'));
                     } finally {
                       setCvUploading(false);
                     }

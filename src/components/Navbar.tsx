@@ -75,11 +75,11 @@ export default function Navbar() {
           
           {/* Logo / Brand */}
           <Link href="/" className="flex items-center gap-2.5 group shrink-0">
-            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 text-neutral-950 flex items-center justify-center font-mono font-bold text-xs shadow-md shadow-amber-500/20 group-hover:scale-105 group-hover:shadow-amber-500/40 transition-all duration-300">
+            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-zinc-900 dark:bg-white text-zinc-50 dark:text-zinc-950 flex items-center justify-center font-mono font-bold text-xs shadow-sm group-hover:opacity-85 transition-opacity">
               &lt;/&gt;
             </div>
             <div className="flex flex-col">
-              <span className="font-heading text-zinc-900 dark:text-white font-bold text-sm sm:text-base tracking-tight group-hover:text-amber-500 transition-colors">
+              <span className="font-heading text-zinc-900 dark:text-zinc-50 font-bold text-sm sm:text-base tracking-tight group-hover:text-zinc-600 dark:group-hover:text-zinc-300 transition-colors">
                 Marlon Pecho
               </span>
               <span className="text-[10px] text-zinc-500 dark:text-zinc-400 font-mono leading-none hidden sm:block">
@@ -89,24 +89,24 @@ export default function Navbar() {
           </Link>
 
           {/* Desktop Nav Links */}
-          <nav className="hidden md:flex items-center space-x-1 bg-zinc-100/70 dark:bg-white/[0.03] backdrop-blur-md border border-zinc-200/80 dark:border-white/10 px-2.5 py-1 rounded-full shadow-inner">
+          <nav className="hidden md:flex items-center space-x-1 bg-zinc-100/70 dark:bg-white/[0.03] backdrop-blur-md border border-zinc-200/80 dark:border-white/[0.08] px-2 py-1 rounded-full">
             {navLinks.map((link) => {
               const active = isActive(link.href);
               return (
                 <Link
                   key={link.href}
                   href={link.href}
-                  className={`relative px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all duration-200 ${
+                  className={`relative px-3.5 py-1.5 rounded-full text-xs font-medium transition-all duration-200 ${
                     active
-                      ? 'text-amber-600 dark:text-amber-300 font-bold'
-                      : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-200/50 dark:hover:bg-white/[0.05]'
+                      ? 'text-zinc-900 dark:text-zinc-100 font-semibold'
+                      : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-200/50 dark:hover:bg-white/[0.05]'
                   }`}
                 >
                   {link.label}
                   {active && (
                     <motion.div
                       layoutId="activeNavIndicator"
-                      className="absolute inset-0 bg-amber-500/10 dark:bg-amber-400/15 border border-amber-500/30 dark:border-amber-400/40 rounded-full -z-10 shadow-[0_0_12px_rgba(245,158,11,0.25)]"
+                      className="absolute inset-0 bg-white dark:bg-white/[0.08] border border-zinc-200/80 dark:border-white/[0.08] rounded-full -z-10 shadow-sm"
                       transition={{ type: 'spring', stiffness: 350, damping: 30 }}
                     />
                   )}
@@ -124,10 +124,10 @@ export default function Navbar() {
                   setIsLangOpen(!isLangOpen);
                   setIsThemeOpen(false);
                 }}
-                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-zinc-100/80 dark:bg-white/[0.04] hover:bg-zinc-200/80 dark:hover:bg-white/[0.08] border border-zinc-200 dark:border-white/10 text-zinc-700 dark:text-zinc-300 hover:border-amber-500/40 dark:hover:border-amber-400/40 transition-all text-xs font-mono font-semibold cursor-pointer"
+                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-zinc-100/80 dark:bg-white/[0.04] hover:bg-zinc-200/80 dark:hover:bg-white/[0.08] border border-zinc-200 dark:border-white/[0.08] text-zinc-700 dark:text-zinc-300 transition-all text-xs font-mono font-medium cursor-pointer"
                 aria-label="Seleccionar idioma"
               >
-                <Globe size={14} className="text-amber-500 dark:text-amber-400" />
+                <Globe size={13} className="text-zinc-500" />
                 <span>{language.toUpperCase()}</span>
                 <ChevronDown
                   size={12}
@@ -142,37 +142,31 @@ export default function Navbar() {
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: 8, scale: 0.95 }}
                     transition={{ duration: 0.15 }}
-                    className="absolute right-0 mt-2 w-36 rounded-2xl bg-white/95 dark:bg-neutral-950/95 backdrop-blur-xl border border-zinc-200 dark:border-white/10 shadow-2xl p-1.5 z-50"
+                    className="absolute right-0 mt-2 w-36 rounded-xl bg-white dark:bg-zinc-900 backdrop-blur-xl border border-zinc-200 dark:border-white/[0.08] shadow-xl p-1.5 z-50"
                   >
                     <button
                       onClick={() => {
                         setLanguage('es');
                         setIsLangOpen(false);
                       }}
-                      className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium transition-colors cursor-pointer ${
-                        language === 'es' ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300 font-bold' : 'text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-white/[0.05]'
+                      className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+                        language === 'es' ? 'bg-zinc-100 dark:bg-white/[0.08] text-zinc-900 dark:text-zinc-50 font-semibold' : 'text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-white/[0.05]'
                       }`}
                     >
-                      <span className="flex items-center gap-2">
-                        <span>🇵🇪</span>
-                        <span>Español</span>
-                      </span>
-                      {language === 'es' && <span className="w-1.5 h-1.5 rounded-full bg-amber-500 dark:bg-amber-400" />}
+                      <span>Español</span>
+                      {language === 'es' && <span className="w-1.5 h-1.5 rounded-full bg-zinc-900 dark:bg-white" />}
                     </button>
                     <button
                       onClick={() => {
                         setLanguage('en');
                         setIsLangOpen(false);
                       }}
-                      className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium transition-colors cursor-pointer ${
-                        language === 'en' ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300 font-bold' : 'text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-white/[0.05]'
+                      className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+                        language === 'en' ? 'bg-zinc-100 dark:bg-white/[0.08] text-zinc-900 dark:text-zinc-50 font-semibold' : 'text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-white/[0.05]'
                       }`}
                     >
-                      <span className="flex items-center gap-2">
-                        <span>🇺🇸</span>
-                        <span>English</span>
-                      </span>
-                      {language === 'en' && <span className="w-1.5 h-1.5 rounded-full bg-amber-500 dark:bg-amber-400" />}
+                      <span>English</span>
+                      {language === 'en' && <span className="w-1.5 h-1.5 rounded-full bg-zinc-900 dark:bg-white" />}
                     </button>
                   </motion.div>
                 )}
@@ -182,7 +176,7 @@ export default function Navbar() {
             {/* Theme Toggle Button */}
             <button
               onClick={toggleTheme}
-              className="p-2 rounded-xl bg-zinc-100/80 dark:bg-white/[0.04] hover:bg-zinc-200/80 dark:hover:bg-white/[0.08] border border-zinc-200 dark:border-white/10 text-zinc-700 dark:text-zinc-300 hover:text-amber-600 dark:hover:text-amber-400 hover:border-amber-500/40 dark:hover:border-amber-400/40 transition-all cursor-pointer"
+              className="p-2 rounded-lg bg-zinc-100/80 dark:bg-white/[0.04] hover:bg-zinc-200/80 dark:hover:bg-white/[0.08] border border-zinc-200 dark:border-white/[0.08] text-zinc-700 dark:text-zinc-300 transition-all cursor-pointer"
               aria-label={theme === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
             >
               {theme === 'dark' ? <Sun size={15} /> : <Moon size={15} />}
@@ -193,17 +187,17 @@ export default function Navbar() {
           <div className="flex md:hidden items-center gap-2">
             <button
               onClick={toggleTheme}
-              className="p-2.5 min-w-[42px] min-h-[42px] flex items-center justify-center rounded-xl bg-zinc-100 dark:bg-white/[0.04] border border-zinc-200 dark:border-white/10 text-zinc-700 dark:text-zinc-300 hover:text-amber-600 dark:hover:text-amber-400 active:scale-95 transition-all"
+              className="p-2.5 min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg bg-zinc-100 dark:bg-white/[0.04] border border-zinc-200 dark:border-white/[0.08] text-zinc-700 dark:text-zinc-300 active:scale-95 transition-all"
               aria-label="Tema"
             >
-              {theme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}
+              {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
             </button>
             <button
               onClick={() => setIsMenuOpen(!isMenuOpen)}
-              className="p-2.5 min-w-[42px] min-h-[42px] flex items-center justify-center rounded-xl bg-zinc-100 dark:bg-white/[0.04] border border-zinc-200 dark:border-white/10 text-zinc-800 dark:text-zinc-200 hover:text-zinc-950 dark:hover:text-white active:scale-95 transition-all"
+              className="p-2.5 min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg bg-zinc-100 dark:bg-white/[0.04] border border-zinc-200 dark:border-white/[0.08] text-zinc-800 dark:text-zinc-200 active:scale-95 transition-all"
               aria-label="Abrir menú"
             >
-              {isMenuOpen ? <X size={20} /> : <Menu size={20} />}
+              {isMenuOpen ? <X size={18} /> : <Menu size={18} />}
             </button>
           </div>
 
@@ -218,8 +212,8 @@ export default function Navbar() {
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.25 }}
-            className="md:hidden mt-2 mx-4 p-4 rounded-3xl bg-white/95 dark:bg-neutral-950/95 backdrop-blur-2xl border border-zinc-200 dark:border-white/10 shadow-2xl space-y-3"
+            transition={{ duration: 0.2 }}
+            className="md:hidden mt-2 mx-4 p-4 rounded-2xl bg-white/95 dark:bg-zinc-950/95 backdrop-blur-2xl border border-zinc-200 dark:border-white/[0.08] shadow-2xl space-y-3"
           >
             <div className="flex flex-col space-y-1">
               {navLinks.map((link) => {
@@ -229,14 +223,14 @@ export default function Navbar() {
                     key={link.href}
                     href={link.href}
                     onClick={() => setIsMenuOpen(false)}
-                    className={`flex items-center justify-between min-h-[44px] px-4 py-3 rounded-2xl text-sm font-semibold transition-all ${
+                    className={`flex items-center justify-between min-h-[42px] px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all ${
                       active
-                        ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 dark:border-amber-400/30'
-                        : 'text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-white/[0.05]'
+                        ? 'bg-zinc-100 dark:bg-white/[0.08] text-zinc-950 dark:text-white font-semibold border border-zinc-200 dark:border-white/[0.08]'
+                        : 'text-zinc-600 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-white/[0.03]'
                     }`}
                   >
                     <span>{link.label}</span>
-                    {active && <span className="w-2 h-2 rounded-full bg-amber-500 dark:bg-amber-400" />}
+                    {active && <span className="w-1.5 h-1.5 rounded-full bg-zinc-900 dark:bg-white" />}
                   </Link>
                 );
               })}
@@ -249,28 +243,28 @@ export default function Navbar() {
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => setIsMenuOpen(false)}
-                className="flex items-center justify-center gap-2 w-full min-h-[44px] px-4 py-3 rounded-2xl bg-amber-400 hover:bg-amber-300 text-neutral-950 font-bold text-sm shadow-lg shadow-amber-500/20 active:scale-98 transition-all"
+                className="flex items-center justify-center gap-2 w-full min-h-[44px] px-4 py-3 rounded-xl bg-white text-zinc-950 font-semibold text-sm border border-zinc-200 dark:border-transparent hover:bg-zinc-100 active:scale-98 transition-all shadow-sm"
               >
                 <FaWhatsapp size={18} />
                 <span>WhatsApp (+51 907 326 121)</span>
               </a>
             </div>
 
-            <div className="pt-3 border-t border-zinc-200 dark:border-white/10 flex items-center justify-between">
-              <span className="text-xs font-mono text-zinc-500 dark:text-zinc-400">Idioma / Language</span>
+            <div className="pt-3 border-t border-zinc-200 dark:border-white/[0.08] flex items-center justify-between">
+              <span className="text-xs font-mono text-zinc-500">Idioma / Language</span>
               <div className="flex gap-1.5">
                 <button
                   onClick={() => setLanguage('es')}
-                  className={`min-h-[36px] px-3.5 py-1.5 rounded-xl text-xs font-mono font-bold cursor-pointer transition-all ${
-                    language === 'es' ? 'bg-amber-400 text-neutral-950' : 'bg-zinc-100 dark:bg-white/[0.05] text-zinc-700 dark:text-zinc-300'
+                  className={`min-h-[34px] px-3 py-1 rounded-lg text-xs font-mono font-semibold cursor-pointer transition-all ${
+                    language === 'es' ? 'bg-zinc-900 dark:bg-white text-zinc-50 dark:text-zinc-950' : 'bg-zinc-100 dark:bg-white/[0.04] text-zinc-600 dark:text-zinc-400'
                   }`}
                 >
                   ES
                 </button>
                 <button
                   onClick={() => setLanguage('en')}
-                  className={`min-h-[36px] px-3.5 py-1.5 rounded-xl text-xs font-mono font-bold cursor-pointer transition-all ${
-                    language === 'en' ? 'bg-amber-400 text-neutral-950' : 'bg-zinc-100 dark:bg-white/[0.05] text-zinc-700 dark:text-zinc-300'
+                  className={`min-h-[34px] px-3 py-1 rounded-lg text-xs font-mono font-semibold cursor-pointer transition-all ${
+                    language === 'en' ? 'bg-zinc-900 dark:bg-white text-zinc-50 dark:text-zinc-950' : 'bg-zinc-100 dark:bg-white/[0.04] text-zinc-600 dark:text-zinc-400'
                   }`}
                 >
                   EN

@@ -32,7 +32,7 @@ export default function LaptopMockup({ imageSrc }: LaptopMockupProps) {
             {/* Indicador de Scroll (Overlay) */}
             <div className="absolute inset-0 flex items-center justify-center bg-black/40 pointer-events-none transition-opacity duration-500 group-hover:opacity-0">
                 <div className="bg-black/60 backdrop-blur-md text-white px-5 py-2 rounded-full text-sm font-medium animate-bounce border border-white/10 shadow-lg">
-                    🖱️ Scroll para navegar
+                    Scroll para navegar
                 </div>
             </div>
           </div>

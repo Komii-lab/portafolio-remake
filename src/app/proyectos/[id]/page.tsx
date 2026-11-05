@@ -145,80 +145,71 @@ export default function ProjectDetailPage() {
     : [];
 
   return (
-    <div className="min-h-screen bg-[#0E1015] text-foreground relative selection:bg-cyan-500/30 overflow-x-hidden flex flex-col justify-between">
-      
-      {/* Mesh glows sutiles en cyan y azul */}
-      <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
-        <div className="absolute top-1/4 left-1/3 -translate-x-1/2 -translate-y-1/2 w-[650px] h-[650px] bg-cyan-500/10 blur-[150px] rounded-full" />
-        <div className="absolute bottom-1/4 right-1/4 w-[500px] h-[500px] bg-blue-600/10 blur-[140px] rounded-full" />
-      </div>
-
+    <div className="min-h-screen bg-slate-50 dark:bg-[#09090b] text-foreground relative selection:bg-white/20 overflow-x-hidden flex flex-col justify-between">
       <Navbar />
 
-      <main className="relative z-10 pt-28 sm:pt-36 pb-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full flex-1">
+      <main className="relative z-10 pt-28 sm:pt-36 pb-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full flex-1">
         
-        {/* Back Link con área táctil cómoda */}
+        {/* Back Link */}
         <Link
           href="/proyectos"
-          className="inline-flex items-center gap-2 min-h-[44px] px-3.5 py-2 -ml-3.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:text-cyan-400 hover:bg-white/[0.04] transition-colors mb-6 group"
+          className="inline-flex items-center gap-2 min-h-[40px] px-3 py-1.5 -ml-3 rounded-lg text-xs sm:text-sm font-medium text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-200/50 dark:hover:bg-white/[0.05] transition-colors mb-6 group"
         >
           <ArrowLeft size={16} className="group-hover:-translate-x-1 transition-transform" />
           <span>{language === 'es' ? 'Volver a Proyectos' : 'Back to Projects'}</span>
         </Link>
 
         {/* Project Header Banner */}
-        <div className="rounded-3xl bg-neutral-900/60 border border-white/10 p-6 sm:p-10 mb-10 shadow-xl backdrop-blur-md relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-80 h-80 bg-cyan-500/10 blur-[100px] pointer-events-none rounded-full" />
-
-          <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <div className="rounded-2xl bg-white dark:bg-zinc-900/50 border border-zinc-200 dark:border-white/[0.08] p-6 sm:p-10 mb-10">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
             <div className="space-y-3">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono font-bold uppercase bg-neutral-800/60 border border-white/10 text-neutral-200">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-mono font-medium uppercase bg-zinc-100 dark:bg-white/[0.04] border border-zinc-200 dark:border-white/[0.08] text-zinc-700 dark:text-zinc-300">
                   {project.project_type === 'company' ? (
                     <>
-                      <Briefcase size={12} className="text-cyan-400" />
+                      <Briefcase size={12} />
                       <span>{project.company || 'Empresa'}</span>
                     </>
                   ) : (
                     <>
-                      <User size={12} className="text-cyan-400" />
+                      <User size={12} />
                       <span>Personal</span>
                     </>
                   )}
                 </span>
 
                 {project.status === 'COMPLETADO' ? (
-                  <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-mono font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-xs font-mono font-medium bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
                     <CheckCircle2 size={13} />
                     <span>{language === 'es' ? 'Completado' : 'Completed'}</span>
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-mono font-bold bg-amber-500/15 text-amber-400 border border-amber-500/30">
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-xs font-mono font-medium bg-zinc-100 dark:bg-white/[0.04] text-zinc-600 dark:text-zinc-400 border border-zinc-200 dark:border-white/[0.08]">
                     <Clock size={13} />
                     <span>{language === 'es' ? 'En Desarrollo' : 'In Progress'}</span>
                   </span>
                 )}
               </div>
 
-              <h1 className="font-heading text-3xl sm:text-5xl font-extrabold tracking-tight text-white">
+              <h1 className="font-heading text-3xl sm:text-5xl font-bold tracking-tight text-zinc-900 dark:text-zinc-50">
                 {project.title}
               </h1>
 
-              <p className="text-base sm:text-lg text-slate-300 font-normal max-w-3xl leading-relaxed">
+              <p className="text-base sm:text-lg text-zinc-600 dark:text-zinc-400 font-normal max-w-3xl leading-relaxed">
                 {project.description}
               </p>
             </div>
 
-            {/* Direct Action Links: En móvil se apilan ordenadamente a ancho completo */}
+            {/* Direct Action Links */}
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full sm:w-auto shrink-0">
               {(project.demo_link || project.link) && (
                 <a
                   href={project.demo_link || project.link}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="min-h-[44px] inline-flex items-center justify-center gap-2 bg-gradient-to-r from-cyan-400 via-sky-500 to-blue-600 text-slate-950 font-bold px-5 py-3 rounded-xl text-sm shadow-lg shadow-cyan-500/20 hover:shadow-cyan-400/35 transition-all active:scale-95"
+                  className="min-h-[42px] inline-flex items-center justify-center gap-2 bg-white text-zinc-950 font-semibold px-5 py-2.5 rounded-lg text-sm hover:bg-zinc-200 transition-all active:scale-95 shadow-sm"
                 >
-                  <ExternalLink size={16} />
+                  <ExternalLink size={15} />
                   <span>{language === 'es' ? 'Ver Demo en Vivo' : 'Live Demo'}</span>
                 </a>
               )}
@@ -228,9 +219,9 @@ export default function ProjectDetailPage() {
                   href={project.github_link}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="min-h-[44px] inline-flex items-center justify-center gap-2 bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-slate-200 hover:text-cyan-400 hover:border-cyan-400/50 px-5 py-3 rounded-xl text-sm font-semibold transition-all active:scale-95"
+                  className="min-h-[42px] inline-flex items-center justify-center gap-2 bg-zinc-100 dark:bg-white/[0.04] hover:bg-zinc-200 dark:hover:bg-white/[0.08] border border-zinc-200 dark:border-white/10 text-zinc-800 dark:text-zinc-200 px-5 py-2.5 rounded-lg text-sm font-medium transition-all active:scale-95"
                 >
-                  <Github size={16} />
+                  <Github size={15} />
                   <span>{language === 'es' ? 'Código en GitHub' : 'View Code'}</span>
                 </a>
               )}
@@ -238,15 +229,15 @@ export default function ProjectDetailPage() {
           </div>
 
           {/* Tech stack badges */}
-          <div className="mt-8 pt-6 border-t border-white/10 flex flex-wrap items-center gap-2">
-            <span className="text-xs font-mono font-bold text-slate-400 uppercase tracking-wider mr-2">
+          <div className="mt-8 pt-6 border-t border-zinc-200 dark:border-white/[0.08] flex flex-wrap items-center gap-2">
+            <span className="text-xs font-mono font-medium text-zinc-500 uppercase tracking-wider mr-2">
               Stack:
             </span>
             {Array.isArray(project.technologies) &&
               project.technologies.map((tech, i) => (
                 <span
                   key={i}
-                  className="px-2.5 py-1 rounded-lg text-xs font-mono bg-neutral-800/60 border border-white/10 text-neutral-300 font-medium"
+                  className="px-2.5 py-1 rounded-md text-xs font-mono bg-zinc-100 dark:bg-white/[0.04] border border-zinc-200 dark:border-white/[0.08] text-zinc-700 dark:text-zinc-300 font-medium"
                 >
                   {tech}
                 </span>
@@ -258,18 +249,18 @@ export default function ProjectDetailPage() {
         {landingSection ? (
           <div className="mb-16">
             <div className="flex items-center justify-between mb-6">
-              <h2 className="font-heading text-xl sm:text-2xl font-bold text-white flex items-center gap-2">
+              <h2 className="font-heading text-xl sm:text-2xl font-bold text-zinc-900 dark:text-zinc-50 flex items-center gap-2">
                 <span>{language === 'es' ? 'Vista de la Aplicación' : 'Application Preview'}</span>
               </h2>
 
               {/* Toggle Desktop vs Mobile */}
-              <div className="flex items-center gap-1 p-1 rounded-xl bg-neutral-900/60 border border-white/10">
+              <div className="flex items-center gap-1 p-1 rounded-lg bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-white/[0.08]">
                 <button
                   onClick={() => setViewMode('desktop')}
-                  className={`min-h-[36px] flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                  className={`min-h-[34px] flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-medium transition-all cursor-pointer ${
                     viewMode === 'desktop'
-                      ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-400/30 font-bold'
-                      : 'text-slate-400 hover:text-white'
+                      ? 'bg-white text-zinc-950 font-semibold shadow-sm'
+                      : 'text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100'
                   }`}
                 >
                   <Laptop size={14} />
@@ -277,10 +268,10 @@ export default function ProjectDetailPage() {
                 </button>
                 <button
                   onClick={() => setViewMode('mobile')}
-                  className={`min-h-[36px] flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                  className={`min-h-[34px] flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-medium transition-all cursor-pointer ${
                     viewMode === 'mobile'
-                      ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-400/30 font-bold'
-                      : 'text-slate-400 hover:text-white'
+                      ? 'bg-white text-zinc-950 font-semibold shadow-sm'
+                      : 'text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100'
                   }`}
                 >
                   <Smartphone size={14} />
@@ -289,7 +280,7 @@ export default function ProjectDetailPage() {
               </div>
             </div>
 
-            <div className="rounded-3xl bg-neutral-900/40 border border-white/10 p-4 sm:p-8 flex items-center justify-center min-h-[420px] overflow-hidden shadow-xl">
+            <div className="rounded-2xl bg-white dark:bg-zinc-900/40 border border-zinc-200 dark:border-white/[0.08] p-4 sm:p-8 flex items-center justify-center min-h-[420px] overflow-hidden">
               {viewMode === 'desktop' ? (
                 <div className="w-full max-w-4xl">
                   <LaptopMockup
@@ -308,13 +299,13 @@ export default function ProjectDetailPage() {
         ) : allImages.length > 0 ? (
           /* Standard Gallery Showcase */
           <div className="mb-16 space-y-4">
-            <h2 className="font-heading text-xl sm:text-2xl font-bold text-white flex items-center gap-2">
-              <Layers size={20} className="text-cyan-400" />
+            <h2 className="font-heading text-xl sm:text-2xl font-bold text-zinc-900 dark:text-zinc-50 flex items-center gap-2">
+              <Layers size={18} />
               <span>{language === 'es' ? 'Galería de Capturas' : 'Project Gallery'}</span>
             </h2>
 
-            <div className="rounded-3xl bg-neutral-900/60 border border-white/10 overflow-hidden shadow-xl">
-              <div className="relative aspect-video w-full bg-[#0A0D14]">
+            <div className="rounded-2xl bg-white dark:bg-zinc-900/50 border border-zinc-200 dark:border-white/[0.08] overflow-hidden">
+              <div className="relative aspect-video w-full bg-zinc-950">
                 <img
                   src={allImages[activeImageIndex]}
                   alt={`Screenshot ${activeImageIndex + 1}`}
@@ -323,15 +314,15 @@ export default function ProjectDetailPage() {
               </div>
 
               {allImages.length > 1 && (
-                <div className="p-4 border-t border-white/10 flex items-center gap-3 overflow-x-auto no-scrollbar">
+                <div className="p-4 border-t border-zinc-200 dark:border-white/[0.08] flex items-center gap-3 overflow-x-auto no-scrollbar">
                   {allImages.map((img, idx) => (
                     <button
                       key={idx}
                       onClick={() => setActiveImageIndex(idx)}
-                      className={`relative w-20 h-14 rounded-xl overflow-hidden border-2 shrink-0 transition-all cursor-pointer ${
+                      className={`relative w-20 h-14 rounded-lg overflow-hidden border-2 shrink-0 transition-all cursor-pointer ${
                         activeImageIndex === idx
-                          ? 'border-cyan-400 scale-105 shadow-md shadow-cyan-500/20'
-                          : 'border-white/10 opacity-60 hover:opacity-100'
+                          ? 'border-white scale-105 shadow-sm'
+                          : 'border-zinc-200 dark:border-white/10 opacity-60 hover:opacity-100'
                       }`}
                     >
                       <img src={img} alt="Thumb" className="w-full h-full object-cover" />
@@ -347,12 +338,12 @@ export default function ProjectDetailPage() {
         {panelsSection && panelsSection.images && panelsSection.images.length > 0 && (
           <div className="mb-16">
             <div className="mb-6">
-              <h2 className="font-heading text-xl sm:text-2xl font-bold text-white flex items-center gap-2">
-                <Layers size={20} className="text-cyan-400" />
+              <h2 className="font-heading text-xl sm:text-2xl font-bold text-zinc-900 dark:text-zinc-50 flex items-center gap-2">
+                <Layers size={18} />
                 <span>{panelsSection.title || (language === 'es' ? 'Paneles y Vistas' : 'Panels & Views')}</span>
               </h2>
               {panelsSection.description && (
-                <p className="text-sm text-slate-300 mt-1 font-normal">{panelsSection.description}</p>
+                <p className="text-sm text-zinc-600 dark:text-zinc-400 mt-1 font-normal">{panelsSection.description}</p>
               )}
             </div>
 
@@ -362,11 +353,11 @@ export default function ProjectDetailPage() {
               centeredSlides={true}
               slidesPerView={'auto'}
               coverflowEffect={{
-                rotate: 20,
+                rotate: 15,
                 stretch: 0,
-                depth: 100,
+                depth: 80,
                 modifier: 1,
-                slideShadows: true,
+                slideShadows: false,
               }}
               pagination={{ clickable: true }}
               modules={[EffectCoverflow, Pagination]}
@@ -374,7 +365,7 @@ export default function ProjectDetailPage() {
             >
               {panelsSection.images.map((img: string, idx: number) => (
                 <SwiperSlide key={idx} className="!w-[300px] sm:!w-[480px]">
-                  <div className="rounded-2xl overflow-hidden border border-white/10 shadow-2xl bg-neutral-900/60">
+                  <div className="rounded-xl overflow-hidden border border-zinc-200 dark:border-white/[0.08] shadow-lg bg-zinc-900">
                     <img src={img} alt={`Panel ${idx + 1}`} className="w-full h-64 sm:h-80 object-cover" />
                   </div>
                 </SwiperSlide>
@@ -385,27 +376,27 @@ export default function ProjectDetailPage() {
 
         {/* ================= ROLES & PERMISOS ================= */}
         {rolesSection && rolesSection.roles && rolesSection.roles.length > 0 && (
-          <div className="mb-16 rounded-3xl bg-neutral-900/60 border border-white/10 p-6 sm:p-10 shadow-xl backdrop-blur-md">
+          <div className="mb-16 rounded-2xl bg-white dark:bg-zinc-900/50 border border-zinc-200 dark:border-white/[0.08] p-6 sm:p-10">
             <div className="mb-6">
-              <h2 className="font-heading text-xl sm:text-2xl font-bold text-white flex items-center gap-2">
-                <Users size={20} className="text-cyan-400" />
+              <h2 className="font-heading text-xl sm:text-2xl font-bold text-zinc-900 dark:text-zinc-50 flex items-center gap-2">
+                <Users size={18} />
                 <span>{rolesSection.title || (language === 'es' ? 'Roles de Usuario' : 'User Roles')}</span>
               </h2>
               {rolesSection.description && (
-                <p className="text-sm text-slate-300 mt-1 font-normal">{rolesSection.description}</p>
+                <p className="text-sm text-zinc-600 dark:text-zinc-400 mt-1 font-normal">{rolesSection.description}</p>
               )}
             </div>
 
             {/* Role Tab Buttons */}
-            <div className="flex flex-wrap gap-2 mb-6 border-b border-white/10 pb-4">
+            <div className="flex flex-wrap gap-2 mb-6 border-b border-zinc-200 dark:border-white/[0.08] pb-4">
               {rolesSection.roles.map((role: any, idx: number) => (
                 <button
                   key={idx}
                   onClick={() => setActiveRoleTab(idx)}
-                  className={`min-h-[40px] px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer active:scale-95 ${
+                  className={`min-h-[38px] px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all cursor-pointer ${
                     activeRoleTab === idx
-                      ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 shadow-sm'
-                      : 'bg-white/[0.04] text-slate-300 hover:text-white border border-white/10'
+                      ? 'bg-zinc-900 dark:bg-white text-zinc-50 dark:text-zinc-950 font-semibold'
+                      : 'bg-zinc-100 dark:bg-white/[0.04] text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 border border-zinc-200 dark:border-white/[0.08]'
                   }`}
                 >
                   {role.name || `Rol ${idx + 1}`}
@@ -416,7 +407,7 @@ export default function ProjectDetailPage() {
             {/* Active Role Content */}
             {rolesSection.roles[activeRoleTab] && (
               <div className="space-y-4">
-                <p className="text-sm sm:text-base text-slate-300 leading-relaxed font-normal">
+                <p className="text-sm sm:text-base text-zinc-600 dark:text-zinc-300 leading-relaxed font-normal">
                   {rolesSection.roles[activeRoleTab].description}
                 </p>
 
@@ -424,7 +415,7 @@ export default function ProjectDetailPage() {
                   rolesSection.roles[activeRoleTab].images.length > 0 && (
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4">
                       {rolesSection.roles[activeRoleTab].images.map((img: string, iIdx: number) => (
-                        <div key={iIdx} className="rounded-2xl overflow-hidden border border-white/10">
+                        <div key={iIdx} className="rounded-xl overflow-hidden border border-zinc-200 dark:border-white/[0.08]">
                           <img src={img} alt="Role preview" className="w-full h-56 object-cover" />
                         </div>
                       ))}
@@ -437,12 +428,12 @@ export default function ProjectDetailPage() {
 
         {/* ================= AUTENTICACIÓN & SEGURIDAD ================= */}
         {authSection && (
-          <div className="mb-16 rounded-3xl bg-neutral-900/60 border border-white/10 p-6 sm:p-10 shadow-xl backdrop-blur-md">
-            <h2 className="font-heading text-xl sm:text-2xl font-bold text-white flex items-center gap-2 mb-3">
-              <ShieldCheck size={20} className="text-cyan-400" />
+          <div className="mb-16 rounded-2xl bg-white dark:bg-zinc-900/50 border border-zinc-200 dark:border-white/[0.08] p-6 sm:p-10">
+            <h2 className="font-heading text-xl sm:text-2xl font-bold text-zinc-900 dark:text-zinc-50 flex items-center gap-2 mb-3">
+              <ShieldCheck size={18} />
               <span>{authSection.title || (language === 'es' ? 'Autenticación y Seguridad' : 'Auth & Security')}</span>
             </h2>
-            <p className="text-sm sm:text-base text-slate-300 font-normal leading-relaxed mb-6">
+            <p className="text-sm sm:text-base text-zinc-600 dark:text-zinc-400 font-normal leading-relaxed mb-6">
               {authSection.description || (language === 'es'
                 ? 'Flujos de autenticación protegidos, hashing de contraseñas y validación de sesiones seguras.'
                 : 'Protected authentication flows, credential hashing, and secure session management.')}
@@ -451,7 +442,7 @@ export default function ProjectDetailPage() {
             {authSection.images && authSection.images.length > 0 && (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {authSection.images.map((img: string, idx: number) => (
-                  <div key={idx} className="rounded-2xl overflow-hidden border border-white/10">
+                  <div key={idx} className="rounded-xl overflow-hidden border border-zinc-200 dark:border-white/[0.08]">
                     <img src={img} alt="Auth preview" className="w-full h-56 object-cover" />
                   </div>
                 ))}

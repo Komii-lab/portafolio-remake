@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { ChevronLeft, ChevronRight, Star } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 interface Testimonial {
   id: number;
@@ -67,9 +67,12 @@ export default function TestimonialsCarousel() {
                       <span className="text-2xl sm:text-3xl font-bold text-amber-500 dark:text-amber-400">{t.name.charAt(0)}</span>
                     </div>
                   )}
-                  <div className="flex justify-center gap-0.5 mb-4">
+                  <div className="flex justify-center gap-1.5 mb-4" aria-label={`${t.rating} de 5`}>
                     {Array.from({ length: 5 }).map((_, i) => (
-                      <Star key={i} size={16} className={i < t.rating ? 'fill-amber-400 text-amber-400' : 'text-zinc-300 dark:text-zinc-600'} />
+                      <span
+                        key={i}
+                        className={`w-1.5 h-1.5 rounded-full ${i < t.rating ? 'bg-amber-400' : 'bg-zinc-300 dark:bg-zinc-600'}`}
+                      />
                     ))}
                   </div>
                   <p className="text-zinc-700 dark:text-zinc-300 text-sm sm:text-lg leading-relaxed italic mb-6 max-w-2xl mx-auto font-normal">

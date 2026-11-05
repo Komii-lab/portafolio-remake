@@ -66,41 +66,41 @@ html, body {
 }
 
 .dark {
-  /* --- MODO OSCURO (Base carbón neutro zinc-950 #09090b de ingeniería con acento cálido ámbar) --- */
+  /* --- MODO OSCURO (Monocromo Editorial: base carbón zinc-950, bordes blanco al 8%, texto zinc-50/400) --- */
   --background: #09090b;
   --foreground: #fafafa;
   --muted-foreground: #a1a1aa;
-  --primary: #fbbf24;
-  --primary-hover: #f59e0b;
-  --secondary: #fb923c;
+  --primary: #ffffff;
+  --primary-hover: #f4f4f5;
+  --secondary: #27272a;
   --on-primary: #09090b;
-  --border: rgba(255, 255, 255, 0.1);
-  --input: rgba(255, 255, 255, 0.05);
+  --border: rgba(255, 255, 255, 0.08);
+  --input: rgba(255, 255, 255, 0.06);
   --card: #121215;
-  --card-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.7);
+  --card-shadow: none;
 
-  --surface: #0f0f12;
+  --surface: #121215;
   --surface-alt: #18181b;
-  --text-primary: #ffffff;
-  --text-secondary: #f4f4f5;
+  --text-primary: #fafafa;
+  --text-secondary: #e4e4e7;
   --text-muted: #a1a1aa;
-  --border-color: rgba(255, 255, 255, 0.1);
-  --border-subtle: rgba(255, 255, 255, 0.05);
-  --card-bg: #121215;
+  --border-color: rgba(255, 255, 255, 0.08);
+  --border-subtle: rgba(255, 255, 255, 0.04);
+  --card-bg: rgba(24, 24, 27, 0.5);
   --nav-bg: rgba(9, 9, 11, 0.85);
-  --nav-border: rgba(255, 255, 255, 0.1);
-  --overlay: rgba(0, 0, 0, 0.65);
+  --nav-border: rgba(255, 255, 255, 0.08);
+  --overlay: rgba(0, 0, 0, 0.7);
   --code-bg: #09090b;
-  --badge-bg: rgba(251, 191, 36, 0.12);
+  --badge-bg: rgba(255, 255, 255, 0.06);
   --tag-bg: rgba(255, 255, 255, 0.04);
-  --tag-border: rgba(255, 255, 255, 0.1);
-  --tag-text: #f4f4f5;
-  --glow-bg: rgba(245, 158, 11, 0.12);
-  --primary-dim: rgba(251, 191, 36, 0.15);
-  --hover-bg: rgba(255, 255, 255, 0.06);
-  --grad-title-from: #fef08a;
-  --grad-title-via: #fbbf24;
-  --grad-title-to: #f97316;
+  --tag-border: rgba(255, 255, 255, 0.08);
+  --tag-text: #e4e4e7;
+  --glow-bg: rgba(255, 255, 255, 0.05);
+  --primary-dim: rgba(255, 255, 255, 0.1);
+  --hover-bg: rgba(255, 255, 255, 0.05);
+  --grad-title-from: #ffffff;
+  --grad-title-via: #e4e4e7;
+  --grad-title-to: #a1a1aa;
 }
 
 /* Configuración de tema inline para Tailwind v4 */
@@ -138,9 +138,18 @@ html, body {
   --font-heading: var(--font-heading), 'Plus Jakarta Sans', system-ui, sans-serif;
 }
 
-/* Mallas de gradientes radiales difusos de alta dispersión (acento cálido ámbar sobre carbón) */
-.radial-mesh-amber {
-  background: radial-gradient(circle at 50% 50%, rgba(245, 158, 11, 0.12) 0%, rgba(217, 119, 6, 0.04) 45%, transparent 70%);
+/* Regla explícita para encabezados editoriales */
+h1, h2, h3, h4, h5, h6, .font-heading {
+  font-family: var(--font-heading), 'Plus Jakarta Sans', system-ui, sans-serif;
+}
+
+/* Único glow frío para el Hero (5-8% de dispersión sobre carbón) */
+.hero-glow-cold {
+  background: radial-gradient(circle at 50% 30%, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0.02) 45%, transparent 70%);
+}
+
+.radial-mesh-cold {
+  background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.06) 0%, transparent 65%);
 }
 
 .radial-mesh-warm {
