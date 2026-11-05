@@ -66,8 +66,11 @@ export default function RootLayout({
                     document.documentElement.style.setProperty('--theme-accent-rgb', r + ', ' + g + ', ' + b);
                     document.documentElement.style.setProperty('--theme-accent-glow', 'rgba(' + r + ', ' + g + ', ' + b + ', 0.28)');
                     document.documentElement.style.setProperty('--theme-accent-subtle', 'rgba(' + r + ', ' + g + ', ' + b + ', 0.12)');
-                    document.documentElement.style.setProperty('--theme-accent-border', 'rgba(' + r + ', ' + g + ', ' + b + ', 0.30)');
                     document.documentElement.style.setProperty('--theme-glow-enabled', p.glow_enabled === false ? '0' : '1');
+                    document.documentElement.style.setProperty('--primary', p.primary_color);
+                    document.documentElement.style.setProperty('--primary-hover', p.primary_hover || p.primary_color);
+                    document.documentElement.style.setProperty('--secondary', p.primary_hover || p.primary_color);
+                    document.documentElement.style.setProperty('--on-primary', p.primary_foreground || '#09090b');
                   }
                 }
               } catch(e) {}

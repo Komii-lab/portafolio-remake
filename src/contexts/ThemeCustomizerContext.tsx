@@ -164,6 +164,12 @@ export function ThemeCustomizerProvider({ children }: { children: ReactNode }) {
     root.style.setProperty('--theme-accent-subtle', `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.12)`);
     root.style.setProperty('--theme-accent-border', `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.30)`);
     root.style.setProperty('--theme-glow-enabled', s.glow_enabled ? '1' : '0');
+
+    // Sincronizar --primary y --secondary para el Admin Panel y elementos con Tailwind
+    root.style.setProperty('--primary', s.primary_color);
+    root.style.setProperty('--primary-hover', s.primary_hover);
+    root.style.setProperty('--secondary', s.primary_hover);
+    root.style.setProperty('--on-primary', s.primary_foreground);
   };
 
   const updateSettings = (newPartial: Partial<ThemeSettings>) => {

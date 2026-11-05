@@ -9,6 +9,7 @@ const ContactForm = () => {
   const { t, language } = useLanguage();
   const [formData, setFormData] = useState({
     name: '',
+    phone: '',
     email: '',
     subject: '',
     message: ''
@@ -48,7 +49,7 @@ const ContactForm = () => {
         type: 'success',
         message: t.contact?.submitSuccess || '¡Mensaje enviado con éxito! Te responderé en breve.'
       });
-      setFormData({ name: '', email: '', subject: '', message: '' });
+      setFormData({ name: '', phone: '', email: '', subject: '', message: '' });
       trackEvent('contact_submit');
       
     } catch (error) {
@@ -94,10 +95,37 @@ const ContactForm = () => {
           />
         </div>
 
-        {/* Email */}
+        {/* WhatsApp / Celular */}
+        <div>
+          <label htmlFor="phone" className="block text-xs font-mono uppercase tracking-wider text-zinc-700 dark:text-zinc-300 font-medium mb-1.5">
+            {t.contact?.phone || 'WhatsApp / Celular'} <span className="text-zinc-400">*</span>
+          </label>
+          <input
+            type="tel"
+            id="phone"
+            name="phone"
+            value={formData.phone}
+            onChange={handleChange}
+            inputMode="tel"
+            autoComplete="tel"
+            placeholder={language === 'es' ? 'Ej: +51 999 999 999' : 'e.g., +1 555 123 4567'}
+            className="w-full min-h-[44px] px-3.5 py-2.5 bg-zinc-50 dark:bg-white/[0.02] border border-zinc-200 dark:border-white/[0.08] text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-600 rounded-lg focus:border-zinc-400 dark:focus:border-white/30 focus:ring-1 focus:ring-white/20 outline-none transition-all text-sm"
+            required
+          />
+          <p className="mt-1 text-[11px] text-zinc-500 dark:text-zinc-500">
+            {language === 'es'
+              ? 'Incluye el código de país para poder responderte por WhatsApp.'
+              : 'Include your country code so I can reply via WhatsApp.'}
+          </p>
+        </div>
+
+        {/* Email opcional */}
         <div>
           <label htmlFor="email" className="block text-xs font-mono uppercase tracking-wider text-zinc-700 dark:text-zinc-300 font-medium mb-1.5">
-            {t.contact?.email || 'Correo electrónico'} <span className="text-zinc-400">*</span>
+            {t.contact?.email || 'Correo electrónico'}{' '}
+            <span className="text-zinc-400">
+              {language === 'es' ? '(opcional)' : '(optional)'}
+            </span>
           </label>
           <input
             type="email"
@@ -105,9 +133,9 @@ const ContactForm = () => {
             name="email"
             value={formData.email}
             onChange={handleChange}
+            autoComplete="email"
             placeholder={language === 'es' ? 'tu@correo.com' : 'you@example.com'}
             className="w-full min-h-[44px] px-3.5 py-2.5 bg-zinc-50 dark:bg-white/[0.02] border border-zinc-200 dark:border-white/[0.08] text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-600 rounded-lg focus:border-zinc-400 dark:focus:border-white/30 focus:ring-1 focus:ring-white/20 outline-none transition-all text-sm"
-            required
           />
         </div>
 

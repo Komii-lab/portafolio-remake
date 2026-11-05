@@ -112,7 +112,7 @@ export default function HomePage() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-zinc-950 text-foreground relative overflow-x-hidden">
+    <div className="min-h-screen bg-slate-50 dark:bg-[#09090b] text-foreground relative selection:bg-white/20 overflow-x-hidden">
       <Navbar />
 
       {/* ================= HERO SECTION ================= */}
@@ -132,34 +132,34 @@ export default function HomePage() {
             transition={{ duration: 0.6, ease: "easeOut" }}
           >
             {/* Badge de Disponibilidad: Único punto de color sutil */}
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-zinc-900/80 border border-white/[0.08] mb-6">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white dark:bg-zinc-900/80 border border-zinc-200 dark:border-white/[0.08] shadow-sm mb-6">
               <span className="relative flex h-2 w-2">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-60"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400"></span>
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
               </span>
-              <span className="text-xs font-mono text-zinc-300">
+              <span className="text-xs font-mono text-zinc-700 dark:text-zinc-300">
                 {language === 'es' ? 'Disponible para nuevos proyectos' : 'Available for new projects'}
               </span>
             </div>
 
             {/* Titular H1 Personal: Tu nombre grande */}
-            <h1 className="font-heading text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-bold tracking-tight text-zinc-50 leading-[1.05] mb-3">
+            <h1 className="font-heading text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-bold tracking-tight text-zinc-900 dark:text-zinc-50 leading-[1.05] mb-3">
               Marlon Pecho
             </h1>
 
             {/* Subtítulo de Rol */}
-            <p className="text-lg sm:text-xl md:text-2xl font-medium text-zinc-400 mb-5">
+            <p className="text-lg sm:text-xl md:text-2xl font-medium text-zinc-600 dark:text-zinc-400 mb-5">
               Software Engineer · Cofundador de Ventify
             </p>
 
             {/* Copy de 2 líneas concretas de qué construyes y qué está en producción */}
-            <p className="text-base sm:text-lg text-zinc-400 leading-relaxed max-w-xl mb-8 font-normal">
+            <p className="text-base sm:text-lg text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-xl mb-8 font-normal">
               {language === 'es'
                 ? 'Construyo software que automatiza la operación de negocios. Creador de Ventify (punto de venta e inventario en producción) y plataformas a medida para empresas.'
                 : 'I engineer software that automates business operations. Creator of Ventify (point-of-sale and inventory in production) and custom platforms for companies.'}
             </p>
 
-            {/* Tres Botones de Acción: Primario con color dinámico de Super Admin */}
+            {/* Botones de Acción */}
             <div className="flex flex-wrap items-center justify-center lg:justify-start gap-4">
               {/* 1. Primario dinámico */}
               <Link
@@ -175,23 +175,21 @@ export default function HomePage() {
                 href="https://wa.me/51907326121?text=Hola%20Marlon,%20vi%20tu%20portafolio%20y%20me%20gustar%C3%ADa%20conversar%20sobre%20un%20proyecto%20de%20software."
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 bg-transparent hover:bg-white/[0.05] text-zinc-300 border border-white/[0.12] hover:border-white/20 px-6 py-3 rounded-full transition-colors text-sm shrink-0 active:scale-95 font-medium"
+                className="inline-flex items-center justify-center gap-2 bg-white dark:bg-transparent hover:bg-zinc-100 dark:hover:bg-white/[0.05] text-zinc-800 dark:text-zinc-300 border border-zinc-300 dark:border-white/[0.12] hover:border-zinc-400 dark:hover:border-white/20 px-6 py-3 rounded-full transition-colors text-sm shrink-0 active:scale-95 font-medium shadow-sm"
               >
-                <FaWhatsapp className="w-4 h-4 text-zinc-300" />
+                <FaWhatsapp className="w-4 h-4 text-emerald-600 dark:text-zinc-300" />
                 <span>{language === 'es' ? 'Hablemos' : 'Get in touch'}</span>
               </a>
               
-              {/* 3. Enlace de texto: Descargar CV (sin partirse en 2 líneas) */}
+              {/* 3. Enlace de texto: Descargar CV */}
               <a
                 href={cvUrl}
                 download
-                className="inline-flex items-center gap-1.5 text-zinc-400 hover:text-white text-sm font-medium transition-colors px-2 py-1 underline-offset-4 hover:underline whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white text-sm font-medium transition-colors px-2 py-1 underline-offset-4 hover:underline whitespace-nowrap"
               >
                 <Download size={14} />
                 <span>{language === 'es' ? 'Descargar CV' : 'Download CV'}</span>
               </a>
-
-              <ProjectLoadingOverlay t={t} />
             </div>
           </motion.div>
 
@@ -233,13 +231,13 @@ export default function HomePage() {
       </section>
 
       {/* ================= PROYECTOS DESTACADOS (BENTO 12 COLUMNAS) ================= */}
-      <section className="py-20 sm:py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto border-t border-white/[0.08] relative">
+      <section className="py-20 sm:py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto border-t border-zinc-200 dark:border-white/[0.08] relative">
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-4">
           <div>
-            <h2 className="font-heading text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-zinc-50 mb-2">
+            <h2 className="font-heading text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-zinc-900 dark:text-zinc-50 mb-2">
               {language === 'es' ? 'Trabajo Seleccionado' : 'Selected Work'}
             </h2>
-            <p className="text-sm sm:text-base text-zinc-400 font-normal">
+            <p className="text-sm sm:text-base text-zinc-600 dark:text-zinc-400 font-normal">
               {language === 'es'
                 ? 'Sistemas transaccionales, productos propios y plataformas en producción.'
                 : 'Production systems, proprietary products, and client platforms.'}
@@ -248,7 +246,7 @@ export default function HomePage() {
 
           <Link
             href="/proyectos"
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-zinc-300 hover:text-white transition-colors group shrink-0"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white transition-colors group shrink-0"
           >
             <span>{language === 'es' ? 'Ver todos los proyectos' : 'View all projects'}</span>
             <ArrowRight size={15} className="group-hover:translate-x-1 transition-transform" />
@@ -257,10 +255,10 @@ export default function HomePage() {
 
         {loadingProjects ? (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <div className="col-span-12 lg:col-span-7 h-96 rounded-3xl bg-zinc-900/40 border border-white/[0.08] animate-pulse" />
+            <div className="col-span-12 lg:col-span-7 h-96 rounded-3xl bg-zinc-200/60 dark:bg-zinc-900/40 border border-zinc-200 dark:border-white/[0.08] animate-pulse" />
             <div className="col-span-12 lg:col-span-5 flex flex-col gap-6">
-              <div className="h-44 rounded-3xl bg-zinc-900/40 border border-white/[0.08] animate-pulse" />
-              <div className="h-44 rounded-3xl bg-zinc-900/40 border border-white/[0.08] animate-pulse" />
+              <div className="h-44 rounded-3xl bg-zinc-200/60 dark:bg-zinc-900/40 border border-zinc-200 dark:border-white/[0.08] animate-pulse" />
+              <div className="h-44 rounded-3xl bg-zinc-200/60 dark:bg-zinc-900/40 border border-zinc-200 dark:border-white/[0.08] animate-pulse" />
             </div>
           </div>
         ) : featuredProjects.length > 0 ? (
@@ -269,32 +267,32 @@ export default function HomePage() {
             
             {/* 1. Proyecto Principal: Ventify (col-span-7) */}
             {featuredProjects[0] && (
-              <article className="col-span-12 lg:col-span-7 rounded-3xl bg-zinc-900/50 border border-white/[0.08] hover:border-white/20 transition-all p-6 sm:p-8 flex flex-col justify-between group">
+              <article className="col-span-12 lg:col-span-7 rounded-3xl bg-white dark:bg-zinc-900/50 border border-zinc-200 dark:border-white/[0.08] hover:border-zinc-300 dark:hover:border-white/20 shadow-sm hover:shadow-md transition-all p-6 sm:p-8 flex flex-col justify-between group">
                 <Link href={`/proyectos/${featuredProjects[0].id}`} className="block flex-1 flex flex-col justify-between">
                   <div>
                     {/* Metadata Header */}
                     <div className="flex items-center justify-between gap-3 mb-3">
-                      <span className="text-xs font-mono uppercase tracking-wider text-zinc-400 font-medium">
+                      <span className="text-xs font-mono uppercase tracking-wider text-zinc-500 dark:text-zinc-400 font-medium">
                         {featuredProjects[0].project_type === 'company'
                           ? (featuredProjects[0].company || 'Cliente')
                           : 'SaaS Propio · En Producción'}
                       </span>
-                      <span className="text-xs text-zinc-400 group-hover:text-white transition-colors flex items-center gap-1 font-medium">
+                      <span className="text-xs text-zinc-500 dark:text-zinc-400 group-hover:text-zinc-900 dark:group-hover:text-white transition-colors flex items-center gap-1 font-medium">
                         <span>Ver caso</span>
                         <ArrowRight size={13} className="group-hover:translate-x-1 transition-transform" />
                       </span>
                     </div>
 
-                    <h3 className="font-heading text-2xl sm:text-3xl font-bold text-zinc-50 group-hover:text-white transition-colors mb-2">
+                    <h3 className="font-heading text-2xl sm:text-3xl font-bold text-zinc-900 dark:text-zinc-50 group-hover:text-zinc-900 dark:group-hover:text-white transition-colors mb-2">
                       {featuredProjects[0].title}
                     </h3>
 
-                    <p className="text-xs sm:text-sm text-zinc-400 line-clamp-2 leading-relaxed mb-6 font-normal">
+                    <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 line-clamp-2 leading-relaxed mb-6 font-normal">
                       {featuredProjects[0].description}
                     </p>
 
                     {/* Marco de Dispositivo para la Imagen */}
-                    <div className="rounded-2xl border border-white/[0.08] bg-zinc-950 overflow-hidden aspect-[16/10] relative group-hover:border-white/15 transition-colors">
+                    <div className="rounded-2xl border border-zinc-200 dark:border-white/[0.08] bg-zinc-100 dark:bg-zinc-950 overflow-hidden aspect-[16/10] relative group-hover:border-zinc-300 dark:group-hover:border-white/15 transition-colors">
                       {featuredProjects[0].images?.[0]?.image ? (
                         <img
                           src={featuredProjects[0].images[0].image}
@@ -302,7 +300,7 @@ export default function HomePage() {
                           className="w-full h-full object-cover object-top group-hover:scale-[1.03] transition-transform duration-500"
                         />
                       ) : (
-                        <div className="w-full h-full flex items-center justify-center text-zinc-600">
+                        <div className="w-full h-full flex items-center justify-center text-zinc-400 dark:text-zinc-600">
                           <Code2 size={40} className="opacity-40" />
                         </div>
                       )}
@@ -311,12 +309,12 @@ export default function HomePage() {
                   </div>
 
                   {/* Tech stack pills (máximo 3, limpias sin +N) */}
-                  <div className="flex flex-wrap gap-1.5 pt-5 mt-4 border-t border-white/[0.06]">
+                  <div className="flex flex-wrap gap-1.5 pt-5 mt-4 border-t border-zinc-200 dark:border-white/[0.06]">
                     {Array.isArray(featuredProjects[0].technologies) &&
                       featuredProjects[0].technologies.slice(0, 3).map((tech, i) => (
                         <span
                           key={i}
-                          className="px-2.5 py-1 rounded-lg text-xs font-mono bg-white/[0.04] border border-white/[0.08] text-zinc-300"
+                          className="px-2.5 py-1 rounded-lg text-xs font-mono bg-zinc-100 dark:bg-white/[0.04] border border-zinc-200 dark:border-white/[0.08] text-zinc-700 dark:text-zinc-300"
                         >
                           {tech}
                         </span>
@@ -331,33 +329,33 @@ export default function HomePage() {
               {featuredProjects.slice(1, 3).map((project) => (
                 <article
                   key={project.id}
-                  className="rounded-3xl bg-zinc-900/50 border border-white/[0.08] hover:border-white/20 transition-all p-6 flex flex-col justify-between group flex-1"
+                  className="rounded-3xl bg-white dark:bg-zinc-900/50 border border-zinc-200 dark:border-white/[0.08] hover:border-zinc-300 dark:hover:border-white/20 shadow-sm hover:shadow-md transition-all p-6 flex flex-col justify-between group flex-1"
                 >
                   <Link href={`/proyectos/${project.id}`} className="block flex-1 flex flex-col justify-between">
                     <div>
                       {/* Metadata */}
                       <div className="flex items-center justify-between gap-3 mb-2">
-                        <span className="text-[11px] font-mono uppercase tracking-wider text-zinc-400 font-medium">
+                        <span className="text-[11px] font-mono uppercase tracking-wider text-zinc-500 dark:text-zinc-400 font-medium">
                           {project.project_type === 'company'
                             ? (project.company || 'Cliente')
                             : 'Plataforma Web'}
                         </span>
-                        <span className="text-xs text-zinc-400 group-hover:text-white transition-colors flex items-center gap-1 font-medium">
+                        <span className="text-xs text-zinc-500 dark:text-zinc-400 group-hover:text-zinc-900 dark:group-hover:text-white transition-colors flex items-center gap-1 font-medium">
                           <span>Ver caso</span>
                           <ArrowRight size={13} className="group-hover:translate-x-1 transition-transform" />
                         </span>
                       </div>
 
-                      <h3 className="font-heading text-lg sm:text-xl font-bold text-zinc-50 group-hover:text-white transition-colors mb-1.5">
+                      <h3 className="font-heading text-lg sm:text-xl font-bold text-zinc-900 dark:text-zinc-50 group-hover:text-zinc-900 dark:group-hover:text-white transition-colors mb-1.5">
                         {project.title}
                       </h3>
 
-                      <p className="text-xs text-zinc-400 line-clamp-2 leading-relaxed mb-4 font-normal">
+                      <p className="text-xs text-zinc-600 dark:text-zinc-400 line-clamp-2 leading-relaxed mb-4 font-normal">
                         {project.description}
                       </p>
 
                       {/* Marco de Dispositivo compacto */}
-                      <div className="rounded-xl border border-white/[0.08] bg-zinc-950 overflow-hidden aspect-[16/9] relative group-hover:border-white/15 transition-colors">
+                      <div className="rounded-xl border border-zinc-200 dark:border-white/[0.08] bg-zinc-100 dark:bg-zinc-950 overflow-hidden aspect-[16/9] relative group-hover:border-zinc-300 dark:group-hover:border-white/15 transition-colors">
                         {project.images?.[0]?.image ? (
                           <img
                             src={project.images[0].image}
@@ -365,7 +363,7 @@ export default function HomePage() {
                             className="w-full h-full object-cover object-top group-hover:scale-[1.03] transition-transform duration-500"
                           />
                         ) : (
-                          <div className="w-full h-full flex items-center justify-center text-zinc-600">
+                          <div className="w-full h-full flex items-center justify-center text-zinc-400 dark:text-zinc-600">
                             <Code2 size={32} className="opacity-40" />
                           </div>
                         )}
@@ -373,13 +371,13 @@ export default function HomePage() {
                       </div>
                     </div>
 
-                    {/* Chips monocromos */}
-                    <div className="flex flex-wrap gap-1.5 pt-4 mt-3 border-t border-white/[0.06]">
+                    {/* Chips */}
+                    <div className="flex flex-wrap gap-1.5 pt-4 mt-3 border-t border-zinc-200 dark:border-white/[0.06]">
                       {Array.isArray(project.technologies) &&
                         project.technologies.slice(0, 3).map((tech, i) => (
                           <span
                             key={i}
-                            className="px-2 py-0.5 rounded-md text-[11px] font-mono bg-white/[0.04] border border-white/[0.08] text-zinc-300"
+                            className="px-2 py-0.5 rounded-md text-[11px] font-mono bg-zinc-100 dark:bg-white/[0.04] border border-zinc-200 dark:border-white/[0.08] text-zinc-700 dark:text-zinc-300"
                           >
                             {tech}
                           </span>
@@ -394,20 +392,20 @@ export default function HomePage() {
         ) : null}
       </section>
 
-      {/* ================= TECH STACK MONOCROMO ================= */}
-      <section className="py-16 sm:py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto border-t border-white/[0.08]">
+      {/* ================= TECH STACK ================= */}
+      <section className="py-16 sm:py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto border-t border-zinc-200 dark:border-white/[0.08]">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
           <div>
-            <h2 className="font-heading text-2xl sm:text-3xl font-bold tracking-tight text-zinc-50 mb-1">
+            <h2 className="font-heading text-2xl sm:text-3xl font-bold tracking-tight text-zinc-900 dark:text-zinc-50 mb-1">
               {language === 'es' ? 'Stack Tecnológico' : 'Technology Stack'}
             </h2>
-            <p className="text-sm text-zinc-400">
+            <p className="text-sm text-zinc-600 dark:text-zinc-400">
               {language === 'es' ? 'Lenguajes, frameworks y bases de datos en producción' : 'Core tools & production technologies'}
             </p>
           </div>
         </div>
 
-        {/* Franja monocroma de tecnologías */}
+        {/* Franja de tecnologías */}
         <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
           {[
             { name: 'React 19', icon: SiReact },
@@ -423,10 +421,10 @@ export default function HomePage() {
             return (
               <div
                 key={idx}
-                className="flex items-center gap-2.5 px-3.5 py-3 rounded-xl bg-zinc-900/50 border border-white/[0.08] hover:border-white/20 transition-colors"
+                className="flex items-center gap-2.5 px-3.5 py-3 rounded-xl bg-white dark:bg-zinc-900/50 border border-zinc-200 dark:border-white/[0.08] hover:border-zinc-300 dark:hover:border-white/20 shadow-sm transition-colors"
               >
-                <Icon size={16} className="text-zinc-400 shrink-0" />
-                <span className="text-xs font-mono text-zinc-200 truncate">{item.name}</span>
+                <Icon size={16} className="text-zinc-500 dark:text-zinc-400 shrink-0" />
+                <span className="text-xs font-mono text-zinc-800 dark:text-zinc-200 truncate">{item.name}</span>
               </div>
             );
           })}
@@ -437,13 +435,13 @@ export default function HomePage() {
       <TestimonialsCarousel />
 
       {/* ================= CIERRE EDITORIAL ================= */}
-      <section className="py-16 sm:py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto border-t border-white/[0.08]">
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-6 p-8 sm:p-10 rounded-3xl bg-zinc-900/40 border border-white/[0.08]">
+      <section className="py-16 sm:py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto border-t border-zinc-200 dark:border-white/[0.08]">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-6 p-8 sm:p-10 rounded-3xl bg-white dark:bg-zinc-900/40 border border-zinc-200 dark:border-white/[0.08] shadow-sm">
           <div className="text-center sm:text-left">
-            <h3 className="font-heading text-xl sm:text-2xl font-bold text-zinc-50 mb-1">
+            <h3 className="font-heading text-xl sm:text-2xl font-bold text-zinc-900 dark:text-zinc-50 mb-1">
               {language === 'es' ? '¿Conversamos sobre tu próximo proyecto?' : 'Let’s talk about your next project'}
             </h3>
-            <p className="text-sm text-zinc-400">
+            <p className="text-sm text-zinc-600 dark:text-zinc-400">
               {language === 'es' ? 'Disponible para consultoría, desarrollo de software y sistemas a medida.' : 'Available for software consulting, engineering, and custom systems.'}
             </p>
           </div>
@@ -460,7 +458,7 @@ export default function HomePage() {
             </a>
             <a
               href="mailto:pechomarlon18@gmail.com"
-              className="inline-flex items-center gap-2 bg-transparent text-zinc-300 border border-white/[0.12] hover:bg-white/[0.05] hover:border-white/20 font-medium px-5 py-2.5 rounded-full transition-colors text-xs sm:text-sm active:scale-95"
+              className="inline-flex items-center gap-2 bg-zinc-100 dark:bg-transparent text-zinc-800 dark:text-zinc-300 border border-zinc-300 dark:border-white/[0.12] hover:bg-zinc-200 dark:hover:bg-white/[0.05] hover:border-zinc-400 dark:hover:border-white/20 font-medium px-5 py-2.5 rounded-full transition-colors text-xs sm:text-sm active:scale-95"
             >
               <span>pechomarlon18@gmail.com</span>
             </a>

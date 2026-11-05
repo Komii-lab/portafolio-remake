@@ -58,6 +58,7 @@ interface Translations {
     connect: string;
     description: string;
     name: string;
+    phone: string;
     email: string;
     message: string;
     send: string;
@@ -200,6 +201,7 @@ const translations: Record<Language, Translations> = {
       connect: 'Iniciar Conversación',
       description: '¿Tienes un proyecto, propuesta técnica o proceso comercial que automatizar? Escríbeme y coordinaremos una llamada o intercambio técnico.',
       name: 'Nombre',
+      phone: 'WhatsApp / Celular',
       email: 'Correo electrónico',
       message: 'Mensaje',
       send: 'Enviar mensaje',
@@ -340,6 +342,7 @@ const translations: Record<Language, Translations> = {
       connect: 'Start a Conversation',
       description: 'Have a project, technical proposal, or business workflow to automate? Reach out and let’s schedule a call.',
       name: 'Name',
+      phone: 'WhatsApp / Phone',
       email: 'Email',
       message: 'Message',
       send: 'Send message',

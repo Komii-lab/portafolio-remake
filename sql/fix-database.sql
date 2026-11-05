@@ -6,6 +6,20 @@
 -- ============================================================================
 
 -- ----------------------------------------------------------------------------
+-- 0) CONTACTO: WhatsApp obligatorio y correo opcional
+-- ----------------------------------------------------------------------------
+-- El formulario ahora pide WhatsApp/celular como dato obligatorio. El correo
+-- queda como dato opcional, por eso la columna debe aceptar NULL.
+ALTER TABLE public.portfolio_contact
+  ADD COLUMN IF NOT EXISTS phone TEXT;
+
+ALTER TABLE public.portfolio_contact
+  ADD COLUMN IF NOT EXISTS subject TEXT;
+
+ALTER TABLE public.portfolio_contact
+  ALTER COLUMN email DROP NOT NULL;
+
+-- ----------------------------------------------------------------------------
 -- 1) ANALÍTICA: unique que necesita el ON CONFLICT del RPC
 -- ----------------------------------------------------------------------------
 -- Si la tabla ya existía sin UNIQUE, CREATE TABLE IF NOT EXISTS no la agrega.

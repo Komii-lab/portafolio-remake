@@ -32,10 +32,10 @@ html, body {
   --background: #f8fafc;
   --foreground: #09090b;
   --muted-foreground: #52525b;
-  --primary: #d97706;
-  --primary-hover: #b45309;
-  --secondary: #ea580c;
-  --on-primary: #ffffff;
+  --primary: var(--theme-accent, #f59e0b);
+  --primary-hover: var(--theme-accent-hover, #d97706);
+  --secondary: var(--theme-accent-hover, #d97706);
+  --on-primary: var(--theme-accent-fg, #09090b);
   --border: #e2e8f0;
   --input: #e2e8f0;
   --card: #ffffff;
@@ -80,10 +80,10 @@ html, body {
   --background: #09090b;
   --foreground: #fafafa;
   --muted-foreground: #a1a1aa;
-  --primary: #ffffff;
-  --primary-hover: #f4f4f5;
-  --secondary: #27272a;
-  --on-primary: #09090b;
+  --primary: var(--theme-accent, #f59e0b);
+  --primary-hover: var(--theme-accent-hover, #d97706);
+  --secondary: var(--theme-accent-hover, #d97706);
+  --on-primary: var(--theme-accent-fg, #09090b);
   --border: rgba(255, 255, 255, 0.08);
   --input: rgba(255, 255, 255, 0.06);
   --card: #121215;
@@ -173,6 +173,22 @@ h1, h2, h3, h4, h5, h6, .font-heading {
 }
 .btn-theme-primary:active {
   transform: scale(0.97);
+}
+
+.btn-admin-primary {
+  background-color: var(--theme-accent, #06b6d4) !important;
+  color: var(--theme-accent-fg, #09090b) !important;
+  box-shadow: 0 4px 18px -2px var(--theme-accent-glow, rgba(6, 182, 212, 0.30));
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  cursor: pointer;
+}
+.btn-admin-primary:hover {
+  background-color: var(--theme-accent-hover, #0891b2) !important;
+  box-shadow: 0 6px 24px -2px var(--theme-accent-glow, rgba(6, 182, 212, 0.45));
+  transform: translateY(-1px);
+}
+.btn-admin-primary:active {
+  transform: scale(0.98);
 }
 
 .badge-theme-accent {

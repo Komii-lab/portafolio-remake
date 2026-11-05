@@ -6,23 +6,54 @@ const supabase = createClient();
 
 export async function POST(request: NextRequest) {
   try {
-    const { name, email, message } = await request.json();
+    const body = await request.json();
+    const name = typeof body.name === 'string' ? body.name.trim() : '';
+    const phone = typeof body.phone === 'string' ? body.phone.trim() : '';
+    const email = typeof body.email === 'string' ? body.email.trim() : '';
+    const subject = typeof body.subject === 'string' ? body.subject.trim() : '';
+    const message = typeof body.message === 'string' ? body.message.trim() : '';
+    const phoneDigits = phone.replace(/\D/g, '');
 
-    // Validar datos
-    if (!name || !email || !message) {
+    // El WhatsApp/celular es obligatorio; el correo es opcional.
+    if (!name || !phone || !message) {
       return NextResponse.json(
-        { error: 'Todos los campos son requeridos' }, 
+        { error: 'Nombre, WhatsApp/celular y mensaje son requeridos' },
         { status: 400 }
       );
     }
 
-    // Insertar en la base de datos usando el service role key
+    if (phoneDigits.length < 7 || phoneDigits.length > 15) {
+      return NextResponse.json(
+        { error: 'Ingresa un número de WhatsApp válido, incluyendo el código de país' },
+        { status: 400 }
+      );
+    }
+
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return NextResponse.json(
+        { error: 'El correo electrónico no es válido' },
+        { status: 400 }
+      );
+    }
+
+    if (name.length > 120 || email.length > 254 || subject.length > 160 || message.length > 5000) {
+      return NextResponse.json(
+        { error: 'Uno de los campos supera el tamaño permitido' },
+        { status: 400 }
+      );
+    }
+
+    // Insertar en la base de datos usando el service role key.
+    // El teléfono se guarda tal como lo escribió el usuario y el panel lo
+    // convierte a enlace de WhatsApp (wa.me) al mostrarlo.
     const { data, error } = await supabase
       .from('portfolio_contact')
       .insert([
         {
           name,
-          email,
+          phone,
+          email: email || null,
+          subject: subject || null,
           message,
           created_at: new Date().toISOString()
         }

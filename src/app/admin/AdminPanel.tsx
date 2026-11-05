@@ -4,7 +4,7 @@ import { useState, useEffect, useRef } from 'react';
 import React from 'react';
 import { supabase } from '@/lib/supabase';
 import { useRouter } from 'next/navigation';
-import { Trash2, Edit2, Save, X, Plus, FolderOpen, MessageSquare, ExternalLink, Calendar, Tag, Sun, Moon, Upload, Image as ImageIcon, Wrench, LogOut, TrendingUp, Eye, CheckCircle2, Home, Github, Users, ChevronDown, FileText, Briefcase, GraduationCap, Menu, ShieldAlert, Pin, Building, Search, Clipboard, Filter, Check, Activity, Bell, Palette } from 'lucide-react';
+import { Trash2, Edit2, Save, X, Plus, FolderOpen, MessageSquare, ExternalLink, Calendar, Tag, Sun, Moon, Upload, Image as ImageIcon, Wrench, LogOut, TrendingUp, Eye, CheckCircle2, Home, Github, Users, ChevronDown, FileText, Briefcase, GraduationCap, Menu, ShieldAlert, Pin, Building, Search, Clipboard, Filter, Check, Activity, Bell, Palette, Phone } from 'lucide-react';
 import { useTheme } from '@/contexts/ThemeContext';
 import { useThemeCustomizer, THEME_PRESETS } from '@/contexts/ThemeCustomizerContext';
 import { useSession, signOut } from 'next-auth/react';
@@ -21,8 +21,7 @@ const NAV_GROUPS: { label: string; ids: AdminTab[] }[] = [
   { label: 'Principal', ids: ['dashboard'] },
   { label: 'Contenido', ids: ['projects', 'pages', 'hero', 'cv'] },
   { label: 'Perfil', ids: ['skills', 'experience', 'companies', 'testimonials'] },
-  { label: 'Administración', ids: ['contacts', 'intrusiones'] },
-  { label: 'Apariencia', ids: ['theme'] },
+  { label: 'Administración', ids: ['contacts', 'theme', 'intrusiones'] },
 ];
 
 interface Project {
@@ -45,9 +44,17 @@ interface Project {
 interface Contact {
   id: number;
   name: string;
-  email: string;
+  phone?: string | null;
+  email?: string | null;
+  subject?: string | null;
   message: string;
   created_at: string;
+}
+
+function getWhatsAppHref(phone?: string | null) {
+  const raw = (phone || '').replace(/\D/g, '');
+  const digits = raw.startsWith('00') ? raw.slice(2) : raw;
+  return digits.length >= 7 ? `https://wa.me/${digits}` : '';
 }
 
 interface Skill {
@@ -1363,13 +1370,23 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
         <div className="flex items-center justify-between p-5 border-b border-border-color">
           <div className="flex items-center gap-3">
             <div className="relative">
-              <div className="absolute inset-0 bg-gradient-to-br from-primary to-secondary rounded-2xl blur-xl opacity-50 animate-pulse"></div>
-              <div className="relative w-12 h-12 rounded-2xl bg-gradient-to-br from-primary to-secondary flex items-center justify-center shadow-lg">
-                <FolderOpen size={24} className="text-white" />
+              <div
+                className="absolute inset-0 rounded-2xl blur-xl opacity-40 animate-pulse"
+                style={{ backgroundColor: themeSettings.primary_color }}
+              ></div>
+              <div
+                className="relative w-12 h-12 rounded-2xl flex items-center justify-center shadow-lg transition-colors"
+                style={{
+                  backgroundColor: themeSettings.primary_color,
+                  color: themeSettings.primary_foreground,
+                  boxShadow: `0 4px 16px ${themeSettings.primary_color}40`
+                }}
+              >
+                <FolderOpen size={24} />
               </div>
             </div>
             <div>
-              <h1 className="text-lg font-bold bg-clip-text text-transparent" style={{ backgroundImage: 'linear-gradient(to right, var(--primary), var(--secondary), var(--primary))' }}>Panel</h1>
+              <h1 className="text-lg font-bold transition-colors" style={{ color: themeSettings.primary_color }}>Panel</h1>
               <p className={`text-xs ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>{session?.user?.name || 'Admin'}</p>
             </div>
           </div>
@@ -1419,17 +1436,29 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
                         setActiveTab(item.id);
                         setSidebarOpen(false);
                       }}
+                      style={activeTab === item.id ? {
+                        backgroundColor: themeSettings.primary_color,
+                        color: themeSettings.primary_foreground,
+                        boxShadow: `0 4px 18px -2px ${themeSettings.primary_color}45`
+                      } : {}}
                       className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-all duration-200 ${
                         activeTab === item.id
-                          ? 'bg-gradient-to-r from-primary to-secondary text-white shadow-lg shadow-primary/30'
+                          ? 'font-bold'
                           : `${theme === 'dark' ? 'text-gray-400 hover:text-white hover:bg-white/5' : 'text-gray-600 hover:text-gray-900 hover:bg-blue-50'}`
                       }`}
                     >
                       <item.icon size={20} />
                       <span className="flex-1 text-left text-sm">{item.label}</span>
-                      <span className={`px-2 py-0.5 rounded-full text-xs font-bold ${
-                        activeTab === item.id ? 'bg-white/20' : 'bg-primary/20 text-primary'
-                      }`}>
+                      <span
+                        style={activeTab === item.id ? {
+                          backgroundColor: 'rgba(0, 0, 0, 0.16)',
+                          color: themeSettings.primary_foreground
+                        } : {
+                          backgroundColor: `${themeSettings.primary_color}1a`,
+                          color: themeSettings.primary_color
+                        }}
+                        className="px-2 py-0.5 rounded-full text-xs font-bold font-mono transition-colors"
+                      >
                         {item.count}
                       </span>
                     </button>
@@ -1845,7 +1874,12 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
                   setSelectedFiles([]);
                   setShowModal(true);
                 }}
-                className="flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-primary to-secondary text-white font-semibold shadow-lg shadow-primary/30 hover:shadow-xl hover:shadow-primary/50 transition-all duration-300 active:scale-98"
+                className="flex items-center justify-center gap-2 px-5 py-3 rounded-xl font-semibold shadow-lg transition-all duration-300 active:scale-98 cursor-pointer"
+                style={{
+                  backgroundColor: themeSettings.primary_color,
+                  color: themeSettings.primary_foreground,
+                  boxShadow: `0 4px 20px ${themeSettings.primary_color}40`
+                }}
               >
                 <Plus size={18} />
                 <span>Nuevo Proyecto</span>
@@ -1887,8 +1921,14 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
                           <Edit2 size={20} className="text-white" />
                         </div>
                       ) : (
-                        <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-secondary flex items-center justify-center shrink-0">
-                          <Plus size={20} className="text-white" />
+                        <div
+                          className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 shadow-md"
+                          style={{
+                            backgroundColor: themeSettings.primary_color,
+                            color: themeSettings.primary_foreground
+                          }}
+                        >
+                          <Plus size={20} />
                         </div>
                       )}
                       <div>
@@ -2243,7 +2283,12 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
                     <div className="p-4 sm:p-5 border-t border-border-color shrink-0 bg-surface/80 backdrop-blur-md flex items-center gap-3">
                       <button
                         type="submit"
-                        className="flex-1 px-6 py-3 rounded-xl bg-gradient-to-r from-primary to-secondary text-white font-semibold shadow-lg shadow-primary/30 hover:shadow-xl transition-all duration-300 active:scale-98"
+                        className="flex-1 px-6 py-3 rounded-xl font-semibold shadow-lg transition-all duration-300 active:scale-98 cursor-pointer"
+                        style={{
+                          backgroundColor: themeSettings.primary_color,
+                          color: themeSettings.primary_foreground,
+                          boxShadow: `0 4px 20px ${themeSettings.primary_color}40`
+                        }}
                       >
                         {editingId ? 'Guardar Cambios' : 'Crear Proyecto'}
                       </button>
@@ -2563,68 +2608,113 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
               </div>
             ) : (
               <div className="space-y-4">
-                {contacts.map((contact) => (
-                  <div 
-                    key={contact.id} 
-                    className={`p-4 sm:p-6 rounded-2xl border shadow-xl ${
-                      theme === 'dark' 
-                        ? 'bg-gradient-to-br from-[#1a1f2e] to-[#202738] border-primary/20' 
-                        : 'bg-gradient-to-br from-white to-blue-50/20 border-blue-200/60'
-                    }`}
-                  >
-                    <div className="flex items-start justify-between gap-3 mb-3">
-                      <div className="min-w-0 flex-1">
-                        <h3 className={`text-base sm:text-lg font-bold break-words ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-                          {contact.name}
-                        </h3>
-                        <a 
-                          href={`mailto:${contact.email}`}
-                          className="text-xs sm:text-sm text-cyan-400 hover:underline break-all block mt-0.5"
-                        >
-                          {contact.email}
-                        </a>
+                {contacts.map((contact) => {
+                  const waHref = getWhatsAppHref(contact.phone);
+                  return (
+                    <div
+                      key={contact.id}
+                      className={`p-4 sm:p-6 rounded-2xl border shadow-xl ${
+                        theme === 'dark'
+                          ? 'bg-gradient-to-br from-[#1a1f2e] to-[#202738] border-primary/20'
+                          : 'bg-gradient-to-br from-white to-blue-50/20 border-blue-200/60'
+                      }`}
+                    >
+                      <div className="flex items-start justify-between gap-3 mb-3">
+                        <div className="min-w-0 flex-1">
+                          <h3 className={`text-base sm:text-lg font-bold break-words ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+                            {contact.name}
+                          </h3>
+
+                          {contact.phone && (
+                            waHref ? (
+                              <a
+                                href={waHref}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-xs sm:text-sm text-emerald-600 dark:text-emerald-400 hover:underline break-all flex items-center gap-1.5 mt-0.5"
+                              >
+                                <Phone size={12} className="shrink-0" />
+                                {contact.phone}
+                              </a>
+                            ) : (
+                              <span className="text-xs sm:text-sm text-gray-400 break-all flex items-center gap-1.5 mt-0.5">
+                                <Phone size={12} className="shrink-0" />
+                                {contact.phone}
+                              </span>
+                            )
+                          )}
+
+                          {contact.email && (
+                            <a
+                              href={`mailto:${contact.email}`}
+                              className="text-xs sm:text-sm text-cyan-400 hover:underline break-all block mt-0.5"
+                            >
+                              {contact.email}
+                            </a>
+                          )}
+
+                          {contact.subject && (
+                            <p className="text-[11px] font-mono uppercase tracking-wider text-primary mt-1.5">
+                              {contact.subject}
+                            </p>
+                          )}
+                        </div>
+
+                        {/* Actions: minimum 44x44px touch targets */}
+                        <div className="flex items-center gap-2 shrink-0">
+                          {waHref && (
+                            <a
+                              href={waHref}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 flex items-center justify-center transition-all"
+                              title="Responder por WhatsApp"
+                              aria-label="Responder por WhatsApp"
+                            >
+                              <Phone size={16} />
+                            </a>
+                          )}
+                          {contact.email && (
+                            <a
+                              href={`mailto:${contact.email}?subject=Re:%20Contacto%20desde%20mp.engineer`}
+                              className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-primary/10 hover:bg-primary/20 text-primary border border-primary/20 flex items-center justify-center transition-all"
+                              title="Responder por email"
+                              aria-label="Responder por correo"
+                            >
+                              <ExternalLink size={16} />
+                            </a>
+                          )}
+                          <button
+                            onClick={() => handleDeleteContact(contact.id)}
+                            className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/20 flex items-center justify-center transition-all"
+                            aria-label="Eliminar mensaje"
+                          >
+                            <Trash2 size={16} />
+                          </button>
+                        </div>
                       </div>
 
-                      {/* Actions: minimum 44x44px touch targets */}
-                      <div className="flex items-center gap-2 shrink-0">
-                        <a
-                          href={`mailto:${contact.email}?subject=Re:%20Contacto%20desde%20mp.engineer`}
-                          className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-primary/10 hover:bg-primary/20 text-primary border border-primary/20 flex items-center justify-center transition-all"
-                          title="Responder por email"
-                          aria-label="Responder por correo"
-                        >
-                          <ExternalLink size={16} />
-                        </a>
-                        <button
-                          onClick={() => handleDeleteContact(contact.id)}
-                          className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/20 flex items-center justify-center transition-all"
-                          aria-label="Eliminar mensaje"
-                        >
-                          <Trash2 size={16} />
-                        </button>
+                      <div className={`p-3.5 rounded-xl text-sm leading-relaxed break-words ${
+                        theme === 'dark' ? 'bg-[#0f1419] text-gray-300' : 'bg-gray-50 text-gray-700'
+                      }`}>
+                        {contact.message}
+                      </div>
+
+                      <div className="mt-3 flex items-center justify-between text-xs text-gray-500 font-mono">
+                        <span>Recibido</span>
+                        <span>
+                          {new Date(contact.created_at).toLocaleString('es-ES', {
+                            day: '2-digit',
+                            month: 'short',
+                            year: 'numeric',
+                            hour: '2-digit',
+                            minute: '2-digit'
+                          })}
+                        </span>
                       </div>
                     </div>
-
-                    <div className={`p-3.5 rounded-xl text-sm leading-relaxed break-words ${
-                      theme === 'dark' ? 'bg-[#0f1419] text-gray-300' : 'bg-gray-50 text-gray-700'
-                    }`}>
-                      {contact.message}
-                    </div>
-
-                    <div className="mt-3 flex items-center justify-between text-xs text-gray-500 font-mono">
-                      <span>Recibido</span>
-                      <span>
-                        {new Date(contact.created_at).toLocaleString('es-ES', {
-                          day: '2-digit',
-                          month: 'short',
-                          year: 'numeric',
-                          hour: '2-digit',
-                          minute: '2-digit'
-                        })}
-                      </span>
-                    </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             )}
           </div>
@@ -2648,7 +2738,12 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
                   setEditingSkillId(null);
                   setShowSkillModal(true);
                 }}
-                className="flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-primary to-secondary text-white font-semibold shadow-lg shadow-primary/30 hover:shadow-xl hover:shadow-primary/50 transition-all duration-300 active:scale-98"
+                className="flex items-center justify-center gap-2 px-5 py-3 rounded-xl font-semibold shadow-lg transition-all duration-300 active:scale-98 cursor-pointer"
+                style={{
+                  backgroundColor: themeSettings.primary_color,
+                  color: themeSettings.primary_foreground,
+                  boxShadow: `0 4px 20px ${themeSettings.primary_color}40`
+                }}
               >
                 <Plus size={18} />
                 <span>Nueva Habilidad</span>
@@ -2675,7 +2770,13 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
                   {/* Modal Header */}
                   <div className="flex items-center justify-between p-5 border-b border-white/10 shrink-0">
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-secondary flex items-center justify-center shrink-0 text-white">
+                      <div
+                        className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 shadow-md"
+                        style={{
+                          backgroundColor: themeSettings.primary_color,
+                          color: themeSettings.primary_foreground
+                        }}
+                      >
                         {editingSkillId ? <Edit2 size={18} /> : <Plus size={18} />}
                       </div>
                       <div>
@@ -2773,14 +2874,20 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
                               key={lvl.label}
                               type="button"
                               onClick={() => setSkillFormData({ ...skillFormData, proficiency: lvl.val })}
+                              style={skillFormData.proficiency === lvl.val ? {
+                                backgroundColor: themeSettings.primary_color,
+                                color: themeSettings.primary_foreground,
+                                borderColor: themeSettings.primary_color,
+                                boxShadow: `0 2px 10px ${themeSettings.primary_color}35`
+                              } : {}}
                               className={`py-2 px-2 rounded-xl text-xs font-semibold border transition-all text-center ${
                                 skillFormData.proficiency === lvl.val
-                                  ? 'bg-gradient-to-r from-primary to-secondary text-white border-primary shadow-sm'
+                                  ? 'font-bold'
                                   : 'bg-white/5 border-white/10 text-gray-400 hover:text-white hover:bg-white/10'
                               }`}
                             >
                               {lvl.label}
-                              <span className="block text-[10px] opacity-75 font-mono">{lvl.val}%</span>
+                              <span className="block text-[10px] opacity-80 font-mono">{lvl.val}%</span>
                             </button>
                           ))}
                         </div>
@@ -2809,7 +2916,12 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
                     <div className="p-4 sm:p-5 border-t border-white/10 shrink-0 bg-surface/80 backdrop-blur-md flex items-center gap-3">
                       <button
                         type="submit"
-                        className="flex-1 px-6 py-3 rounded-xl bg-gradient-to-r from-primary to-secondary text-white font-semibold shadow-lg shadow-primary/30 hover:shadow-xl transition-all duration-300 active:scale-98"
+                        className="flex-1 px-6 py-3 rounded-xl font-semibold shadow-lg transition-all duration-300 active:scale-98 cursor-pointer"
+                        style={{
+                          backgroundColor: themeSettings.primary_color,
+                          color: themeSettings.primary_foreground,
+                          boxShadow: `0 4px 20px ${themeSettings.primary_color}40`
+                        }}
                       >
                         {editingSkillId ? 'Guardar Cambios' : 'Crear Habilidad'}
                       </button>
@@ -2892,8 +3004,11 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
                       </div>
                       <div className="overflow-hidden h-2 rounded-full bg-white/10">
                         <div 
-                          style={{ width: `${skill.proficiency}%` }} 
-                          className="h-full rounded-full bg-gradient-to-r from-primary to-secondary transition-all duration-500"
+                          style={{
+                            width: `${skill.proficiency}%`,
+                            backgroundColor: themeSettings.primary_color
+                          }} 
+                          className="h-full rounded-full transition-all duration-500"
                         />
                       </div>
                     </div>
@@ -2918,7 +3033,12 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
 
               <button
                 onClick={handleNewHero}
-                className="flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-primary to-secondary text-white font-semibold shadow-lg shadow-primary/30 hover:shadow-xl hover:shadow-primary/50 transition-all duration-300 active:scale-98"
+                className="flex items-center justify-center gap-2 px-5 py-3 rounded-xl font-semibold shadow-lg transition-all duration-300 active:scale-98 cursor-pointer"
+                style={{
+                  backgroundColor: themeSettings.primary_color,
+                  color: themeSettings.primary_foreground,
+                  boxShadow: `0 4px 20px ${themeSettings.primary_color}40`
+                }}
               >
                 <Plus size={18} />
                 <span>Nueva Hero Image</span>
@@ -2945,7 +3065,13 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
                   {/* Modal Header */}
                   <div className="flex items-center justify-between p-5 border-b border-white/10 shrink-0">
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-secondary flex items-center justify-center shrink-0 text-white">
+                      <div
+                        className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 shadow-md"
+                        style={{
+                          backgroundColor: themeSettings.primary_color,
+                          color: themeSettings.primary_foreground
+                        }}
+                      >
                         {editingHeroId ? <Edit2 size={18} /> : <Plus size={18} />}
                       </div>
                       <div>
@@ -3049,7 +3175,12 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
                     <div className="p-4 sm:p-5 border-t border-white/10 shrink-0 bg-surface/80 backdrop-blur-md flex items-center gap-3">
                       <button
                         type="submit"
-                        className="flex-1 px-6 py-3 rounded-xl bg-gradient-to-r from-primary to-secondary text-white font-semibold shadow-lg shadow-primary/30 hover:shadow-xl transition-all duration-300 active:scale-98"
+                        className="flex-1 px-6 py-3 rounded-xl font-semibold shadow-lg transition-all duration-300 active:scale-98 cursor-pointer"
+                        style={{
+                          backgroundColor: themeSettings.primary_color,
+                          color: themeSettings.primary_foreground,
+                          boxShadow: `0 4px 20px ${themeSettings.primary_color}40`
+                        }}
                       >
                         {editingHeroId ? 'Guardar Cambios' : 'Crear Hero Image'}
                       </button>
@@ -3178,7 +3309,12 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
                                 href={formData.link}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="flex items-center gap-2 bg-gradient-to-r from-primary to-secondary text-white px-8 py-4 rounded-xl font-bold hover:shadow-lg transition-all"
+                                className="flex items-center gap-2 px-8 py-4 rounded-xl font-bold hover:shadow-lg transition-all"
+                                style={{
+                                  backgroundColor: themeSettings.primary_color,
+                                  color: themeSettings.primary_foreground,
+                                  boxShadow: `0 4px 20px ${themeSettings.primary_color}40`
+                                }}
                               >
                                 <ExternalLink size={20} />
                                 Ver Proyecto
@@ -3500,7 +3636,12 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
                     <button
                       type="submit"
                       onClick={handleSubmit}
-                      className="flex-1 px-6 py-3 rounded-xl bg-gradient-to-r from-primary to-secondary text-white font-semibold shadow-xl shadow-primary/30 hover:shadow-2xl hover:shadow-primary/50 transition-all duration-300"
+                      className="flex-1 px-6 py-3 rounded-xl font-semibold shadow-xl transition-all duration-300 cursor-pointer"
+                      style={{
+                        backgroundColor: themeSettings.primary_color,
+                        color: themeSettings.primary_foreground,
+                        boxShadow: `0 4px 20px ${themeSettings.primary_color}40`
+                      }}
                     >
                       Guardar Cambios
                     </button>
@@ -3657,7 +3798,12 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
                   setTestimonialForm({ name: '', role: '', company: '', message: '', rating: 5, image: '', is_visible: true });
                   setShowTestimonialModal(true);
                 }}
-                className="flex items-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-primary to-secondary text-white font-semibold shadow-xl shadow-primary/30 hover:shadow-2xl hover:shadow-primary/50 transition-all duration-300"
+                className="flex items-center gap-2 px-6 py-3 rounded-xl font-semibold shadow-xl transition-all duration-300 active:scale-98 cursor-pointer"
+                style={{
+                  backgroundColor: themeSettings.primary_color,
+                  color: themeSettings.primary_foreground,
+                  boxShadow: `0 4px 20px ${themeSettings.primary_color}40`
+                }}
               >
                 <Plus size={20} />
                 Nueva Recomendación
@@ -3780,7 +3926,12 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
                       </button>
                       <button
                         type="submit"
-                        className="px-6 py-2.5 rounded-xl text-sm font-semibold bg-gradient-to-r from-primary to-secondary text-white shadow-lg shadow-primary/30 hover:shadow-primary/50 transition-all min-h-[44px]"
+                        className="px-6 py-2.5 rounded-xl text-sm font-semibold shadow-lg transition-all min-h-[44px] cursor-pointer"
+                        style={{
+                          backgroundColor: themeSettings.primary_color,
+                          color: themeSettings.primary_foreground,
+                          boxShadow: `0 4px 20px ${themeSettings.primary_color}40`
+                        }}
                       >
                         {editingTestimonialId ? 'Guardar Cambios' : 'Crear Recomendación'}
                       </button>
@@ -3866,7 +4017,12 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
                   setTimelineForm({ title: '', subtitle: '', description: '', date: '', type: 'work', sort_order: timelineEvents.length + 1 });
                   setShowTimelineModal(true);
                 }}
-                className="flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-primary to-secondary text-white font-semibold shadow-lg shadow-primary/30 hover:shadow-xl hover:shadow-primary/50 transition-all duration-300 active:scale-98 cursor-pointer"
+                className="flex items-center justify-center gap-2 px-5 py-3 rounded-xl font-semibold shadow-lg transition-all duration-300 active:scale-98 cursor-pointer"
+                style={{
+                  backgroundColor: themeSettings.primary_color,
+                  color: themeSettings.primary_foreground,
+                  boxShadow: `0 4px 20px ${themeSettings.primary_color}40`
+                }}
               >
                 <Plus size={18} />
                 <span>Nueva Entrada</span>
@@ -3982,7 +4138,12 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
                       </button>
                       <button
                         type="submit"
-                        className="px-6 py-2.5 rounded-xl text-sm font-semibold bg-gradient-to-r from-primary to-secondary text-white shadow-lg shadow-primary/30 hover:shadow-primary/50 transition-all min-h-[44px]"
+                        className="px-6 py-2.5 rounded-xl text-sm font-semibold shadow-lg transition-all min-h-[44px] cursor-pointer"
+                        style={{
+                          backgroundColor: themeSettings.primary_color,
+                          color: themeSettings.primary_foreground,
+                          boxShadow: `0 4px 20px ${themeSettings.primary_color}40`
+                        }}
                       >
                         {editingTimelineId ? 'Guardar Cambios' : 'Crear Entrada'}
                       </button>
@@ -4610,7 +4771,12 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
                     }
                   }}
                   disabled={cvUploading}
-                  className="flex items-center justify-center gap-2 w-full px-6 py-4 rounded-xl bg-gradient-to-r from-primary to-secondary text-white font-semibold shadow-xl shadow-primary/30 hover:shadow-2xl hover:shadow-primary/50 transition-all duration-300 disabled:opacity-50"
+                  className="flex items-center justify-center gap-2 w-full px-6 py-4 rounded-xl font-semibold shadow-xl transition-all duration-300 disabled:opacity-50 cursor-pointer"
+                  style={{
+                    backgroundColor: themeSettings.primary_color,
+                    color: themeSettings.primary_foreground,
+                    boxShadow: `0 4px 20px ${themeSettings.primary_color}40`
+                  }}
                 >
                   {cvUploading ? (
                     <>

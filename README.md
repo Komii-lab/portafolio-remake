@@ -105,7 +105,9 @@ CREATE TABLE public.mensajes (
 CREATE TABLE public.portfolio_contact (
   id bigint GENERATED ALWAYS AS IDENTITY NOT NULL,
   name character varying NOT NULL,
-  email character varying NOT NULL,
+  phone text,
+  email character varying,
+  subject text,
   message text NOT NULL,
   created_at timestamp with time zone NOT NULL,
   CONSTRAINT portfolio_contact_pkey PRIMARY KEY (id)
