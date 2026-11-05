@@ -100,6 +100,11 @@ export function isAttackTool(userAgent?: string | null): boolean {
   return !!userAgent && ATTACK_TOOL_RE.test(userAgent);
 }
 
+/** Cliente automatizado/headless: no debe contar como visita real. */
+export function isAutomatedClient(userAgent?: string | null): boolean {
+  return !!userAgent && (AUTOMATION_UA_RE.test(userAgent) || HEADLESS_RE.test(userAgent));
+}
+
 export function isHoneypotPath(path?: string | null): boolean {
   return !!path && HONEYPOT_PATH_RE.test(path);
 }

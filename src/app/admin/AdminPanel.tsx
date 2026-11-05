@@ -4,7 +4,7 @@ import { useState, useEffect, useRef } from 'react';
 import React from 'react';
 import { supabase } from '@/lib/supabase';
 import { useRouter } from 'next/navigation';
-import { Trash2, Edit2, Save, X, Plus, FolderOpen, MessageSquare, ExternalLink, Calendar, Tag, Sun, Moon, Upload, Image as ImageIcon, Wrench, LogOut, TrendingUp, Eye, CheckCircle2, Home, Github, Users, ChevronDown, FileText, Briefcase, GraduationCap, Menu, ShieldAlert, Pin, Building, Search, Clipboard, Filter, Check, Activity, Bell, Palette, Phone } from 'lucide-react';
+import { Trash2, Edit2, Save, X, Plus, FolderOpen, MessageSquare, ExternalLink, Calendar, Tag, Sun, Moon, Upload, Image as ImageIcon, Wrench, LogOut, TrendingUp, Eye, CheckCircle2, Home, Github, Users, ChevronDown, FileText, Briefcase, GraduationCap, Menu, ShieldAlert, Pin, Building, Search, Clipboard, Filter, Check, Activity, Bell, Palette, Phone, Smartphone, DownloadCloud, QrCode, Fingerprint, BellRing, Copy } from 'lucide-react';
 import { useTheme } from '@/contexts/ThemeContext';
 import { useThemeCustomizer, THEME_PRESETS } from '@/contexts/ThemeCustomizerContext';
 import { useSession, signOut } from 'next-auth/react';
@@ -21,7 +21,7 @@ const NAV_GROUPS: { label: string; ids: AdminTab[] }[] = [
   { label: 'Principal', ids: ['dashboard'] },
   { label: 'Contenido', ids: ['projects', 'pages', 'hero', 'cv'] },
   { label: 'Perfil', ids: ['skills', 'experience', 'companies', 'testimonials'] },
-  { label: 'Administración', ids: ['contacts', 'theme', 'intrusiones'] },
+  { label: 'Administración', ids: ['contacts', 'theme', 'apk', 'intrusiones'] },
 ];
 
 interface Project {
@@ -240,6 +240,21 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
   } = useThemeCustomizer();
   const [themeSaving, setThemeSaving] = useState(false);
   const [themeFeedback, setThemeFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
+
+  // Mobile App (APK) State
+  const [mobileToken, setMobileToken] = useState<string>('');
+  const [copiedToken, setCopiedToken] = useState(false);
+  const [testNotifLoading, setTestNotifLoading] = useState(false);
+  const [testNotifFeedback, setTestNotifFeedback] = useState<string | null>(null);
+
+  useEffect(() => {
+    fetch('/api/admin/mobile-token')
+      .then(res => res.json())
+      .then(data => {
+        if (data?.token) setMobileToken(data.token);
+      })
+      .catch(() => {});
+  }, []);
 
   /**
    * Cambia de pestaña y refleja la sección en la URL sin remontar el panel
@@ -1355,6 +1370,7 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
     { id: 'cv', icon: FileText, label: 'CV', count: 1 },
     { id: 'intrusiones', icon: ShieldAlert, label: 'Intrusiones', count: intrusionThreats },
     { id: 'theme', icon: Palette, label: 'Colores y Tema', count: 0 },
+    { id: 'apk', icon: Smartphone, label: 'App Móvil (APK)', count: 0 },
   ] as const;
 
   return (
@@ -5250,6 +5266,284 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
                   )}
                 </button>
               </div>
+            </div>
+          </div>
+        )}
+
+        {/* ================= PESTAÑA: APP MÓVIL (APK) ================= */}
+        {activeTab === 'apk' && (
+          <div className="max-w-5xl mx-auto space-y-8 animate-fade-in">
+            {/* Header del módulo */}
+            <div className={`p-6 sm:p-8 rounded-2xl ${theme === 'dark' ? 'bg-[#151a24] border border-white/10' : 'bg-white border border-zinc-200'} shadow-xl`}>
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="flex items-center gap-3.5">
+                  <div
+                    className="w-12 h-12 rounded-xl flex items-center justify-center shadow-lg transition-transform"
+                    style={{ backgroundColor: themeSettings.primary_color, color: themeSettings.primary_foreground }}
+                  >
+                    <Smartphone size={24} />
+                  </div>
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <h2 className="text-2xl font-bold">App Móvil MP Admin (APK Nativo)</h2>
+                      <span className="px-2.5 py-0.5 rounded-full text-xs font-mono font-semibold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
+                        v1.0.0 Lista
+                      </span>
+                    </div>
+                    <p className={`text-xs sm:text-sm ${theme === 'dark' ? 'text-zinc-400' : 'text-zinc-500'}`}>
+                      Tu aplicación Android exclusiva para gestionar el panel con lector de huella dactilar y notificaciones instantáneas de eventos.
+                    </p>
+                  </div>
+                </div>
+
+                <a
+                  href="/downloads/mp-admin.apk"
+                  download="mp-admin.apk"
+                  className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-bold text-sm shadow-lg transition-all active:scale-95 cursor-pointer"
+                  style={{
+                    backgroundColor: themeSettings.primary_color,
+                    color: themeSettings.primary_foreground,
+                    boxShadow: `0 4px 20px ${themeSettings.primary_color}40`
+                  }}
+                >
+                  <DownloadCloud size={18} />
+                  <span>Descargar APK (6.5 MB)</span>
+                </a>
+              </div>
+            </div>
+
+            {/* Grid Principal: 2 Columnas */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+              {/* Columna 1: Descarga y Código QR */}
+              <div className="space-y-6">
+                {/* Tarjeta de Descarga y Código QR */}
+                <div className={`p-6 rounded-2xl ${theme === 'dark' ? 'bg-[#151a24] border border-white/10' : 'bg-white border border-zinc-200'} shadow-xl space-y-5`}>
+                  <div className="flex items-center gap-2.5">
+                    <QrCode size={20} className="text-primary" />
+                    <h3 className="font-heading font-bold text-lg">Escanear con tu Celular</h3>
+                  </div>
+                  <p className={`text-xs leading-relaxed ${theme === 'dark' ? 'text-zinc-400' : 'text-zinc-500'}`}>
+                    Apunta la cámara de tu teléfono Android a este código QR para descargar e instalar el archivo APK directamente en tu dispositivo:
+                  </p>
+
+                  <div className="flex flex-col items-center justify-center p-6 rounded-xl bg-white text-zinc-900 border border-zinc-200 shadow-inner">
+                    <img
+                      src={`https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=8&data=${encodeURIComponent(typeof window !== 'undefined' ? `${window.location.origin}/downloads/mp-admin.apk` : 'https://mp.engineer/downloads/mp-admin.apk')}`}
+                      alt="Código QR de Descarga MP Admin APK"
+                      className="w-48 h-48 rounded-lg shadow-sm"
+                    />
+                    <span className="text-[11px] font-mono font-medium text-zinc-500 mt-3">
+                      mp-admin.apk · 6.5 MB · Android 8.0+
+                    </span>
+                  </div>
+
+                  <div className="pt-2">
+                    <a
+                      href="/downloads/mp-admin.apk"
+                      download="mp-admin.apk"
+                      className="w-full flex items-center justify-center gap-2 px-5 py-3 rounded-xl font-semibold text-sm transition-all shadow-md active:scale-98"
+                      style={{
+                        backgroundColor: themeSettings.primary_color,
+                        color: themeSettings.primary_foreground,
+                        boxShadow: `0 4px 16px ${themeSettings.primary_color}35`
+                      }}
+                    >
+                      <DownloadCloud size={16} />
+                      <span>Descargar mp-admin.apk en este dispositivo</span>
+                    </a>
+                  </div>
+                </div>
+
+                {/* Tarjeta de Token de Sincronización */}
+                <div className={`p-6 rounded-2xl ${theme === 'dark' ? 'bg-[#151a24] border border-white/10' : 'bg-white border border-zinc-200'} shadow-xl space-y-3`}>
+                  <h4 className="font-bold text-sm flex items-center gap-2">
+                    <span>🔑 Token de Sincronización Móvil</span>
+                  </h4>
+                  <p className={`text-xs ${theme === 'dark' ? 'text-zinc-400' : 'text-zinc-500'}`}>
+                    Este token permite a la app recibir alertas en segundo plano. Cópialo y pégalo en los Ajustes de la app Android:
+                  </p>
+
+                  <div className="flex items-center gap-2 p-2.5 rounded-xl bg-zinc-900/50 border border-white/10 font-mono text-xs">
+                    <span className="flex-1 truncate text-zinc-300">{mobileToken || 'Cargando token...'}</span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (mobileToken) {
+                          navigator.clipboard.writeText(mobileToken);
+                          setCopiedToken(true);
+                          setTimeout(() => setCopiedToken(false), 2500);
+                        }
+                      }}
+                      className="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white transition-colors flex items-center gap-1 shrink-0 text-[11px]"
+                    >
+                      {copiedToken ? (
+                        <>
+                          <Check size={12} className="text-emerald-400" />
+                          <span className="text-emerald-400">Copiado</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy size={12} />
+                          <span>Copiar</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              {/* Columna 2: Huella Dactilar y Notificaciones */}
+              <div className="space-y-6">
+                {/* Tarjeta Lector de Huella */}
+                <div className={`p-6 rounded-2xl ${theme === 'dark' ? 'bg-[#151a24] border border-white/10' : 'bg-white border border-zinc-200'} shadow-xl space-y-4`}>
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2.5">
+                      <div className="w-9 h-9 rounded-xl bg-cyan-500/10 text-cyan-400 flex items-center justify-center">
+                        <Fingerprint size={20} />
+                      </div>
+                      <div>
+                        <h3 className="font-heading font-bold text-base">Lector de Huella Dactilar</h3>
+                        <p className="text-[11px] text-zinc-400 font-mono">BiometricPrompt Nativo de Android</p>
+                      </div>
+                    </div>
+                    <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
+                      Activado
+                    </span>
+                  </div>
+
+                  <p className={`text-xs leading-relaxed ${theme === 'dark' ? 'text-zinc-400' : 'text-zinc-500'}`}>
+                    Al abrir la aplicación en tu celular, el sistema te solicitará tu huella digital de inmediato. Una vez validada, ingresarás directamente al Panel de Control sin tener que escribir usuario ni contraseña cada vez.
+                  </p>
+
+                  <div className="p-3.5 rounded-xl bg-white/[0.03] border border-white/5 space-y-2 text-xs">
+                    <div className="flex items-center gap-2 text-zinc-300">
+                      <CheckCircle2 size={14} className="text-emerald-400 shrink-0" />
+                      <span>Acceso directo exclusivo al Panel de Control</span>
+                    </div>
+                    <div className="flex items-center gap-2 text-zinc-300">
+                      <CheckCircle2 size={14} className="text-emerald-400 shrink-0" />
+                      <span>No muestra la portada pública, va directo a administración</span>
+                    </div>
+                    <div className="flex items-center gap-2 text-zinc-300">
+                      <CheckCircle2 size={14} className="text-emerald-400 shrink-0" />
+                      <span>Fallback a contraseña en caso de fallo del sensor</span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Tarjeta Notificaciones en Tiempo Real */}
+                <div className={`p-6 rounded-2xl ${theme === 'dark' ? 'bg-[#151a24] border border-white/10' : 'bg-white border border-zinc-200'} shadow-xl space-y-4`}>
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2.5">
+                      <div className="w-9 h-9 rounded-xl bg-amber-500/10 text-amber-400 flex items-center justify-center">
+                        <BellRing size={20} />
+                      </div>
+                      <div>
+                        <h3 className="font-heading font-bold text-base">Notificaciones en Tiempo Real</h3>
+                        <p className="text-[11px] text-zinc-400 font-mono">4 Canales Android con Sonido y Prioridad</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="space-y-2.5 text-xs">
+                    <div className="p-2.5 rounded-xl bg-white/[0.02] border border-white/5 flex items-start gap-2.5">
+                      <span className="text-base shrink-0">📩</span>
+                      <div>
+                        <p className="font-bold text-zinc-200">Nuevo Mensaje de Contacto</p>
+                        <p className="text-zinc-400 text-[11px]">«Nuevo mensaje en el portafolio: Juan Pérez - Cotización»</p>
+                      </div>
+                    </div>
+
+                    <div className="p-2.5 rounded-xl bg-white/[0.02] border border-white/5 flex items-start gap-2.5">
+                      <span className="text-base shrink-0">🛡️</span>
+                      <div>
+                        <p className="font-bold text-zinc-200">Intento de Intrusión Bloqueado</p>
+                        <p className="text-zinc-400 text-[11px]">«Intento de intrusión en /admin/... desde IP 190.234.xx.xx»</p>
+                      </div>
+                    </div>
+
+                    <div className="p-2.5 rounded-xl bg-white/[0.02] border border-white/5 flex items-start gap-2.5">
+                      <span className="text-base shrink-0">💬</span>
+                      <div>
+                        <p className="font-bold text-zinc-200">Interacciones en Portafolio</p>
+                        <p className="text-zinc-400 text-[11px]">«Alguien quiere contactarte por WhatsApp» o «Descarga de CV»</p>
+                      </div>
+                    </div>
+
+                    <div className="p-2.5 rounded-xl bg-white/[0.02] border border-white/5 flex items-start gap-2.5">
+                      <span className="text-base shrink-0">📊</span>
+                      <div>
+                        <p className="font-bold text-zinc-200">Resumen del Día</p>
+                        <p className="text-zinc-400 text-[11px]">«Hoy: 42 visitas, 3 clics, 1 alerta de seguridad»</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Botón de prueba de notificación */}
+                  <div className="pt-2">
+                    <button
+                      type="button"
+                      disabled={testNotifLoading}
+                      onClick={async () => {
+                        setTestNotifLoading(true);
+                        setTestNotifFeedback(null);
+                        try {
+                          const res = await fetch('/api/admin/mobile-feed', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ action: 'test' })
+                          });
+                          const data = await res.json();
+                          if (res.ok && data.success) {
+                            setTestNotifFeedback('¡Notificación de prueba generada! Tu app móvil la mostrará al sincronizar.');
+                            setTimeout(() => setTestNotifFeedback(null), 5000);
+                          } else {
+                            setTestNotifFeedback('Error al generar notificación: ' + (data.error || 'Desconocido'));
+                          }
+                        } catch (err: any) {
+                          setTestNotifFeedback('Error de conexión al enviar prueba.');
+                        } finally {
+                          setTestNotifLoading(false);
+                        }
+                      }}
+                      className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-zinc-200 transition-colors disabled:opacity-50 cursor-pointer"
+                    >
+                      {testNotifLoading ? (
+                        <>
+                          <div className="w-3.5 h-3.5 border-2 border-current border-t-transparent rounded-full animate-spin" />
+                          <span>Enviando notificación...</span>
+                        </>
+                      ) : (
+                        <>
+                          <Bell size={14} className="text-amber-400" />
+                          <span>Enviar Notificación de Prueba</span>
+                        </>
+                      )}
+                    </button>
+
+                    {testNotifFeedback && (
+                      <div className="mt-3 p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs flex items-center gap-2">
+                        <CheckCircle2 size={14} className="shrink-0" />
+                        <span>{testNotifFeedback}</span>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {/* Guía Rápida de Instalación */}
+                <div className={`p-6 rounded-2xl ${theme === 'dark' ? 'bg-[#151a24] border border-white/10' : 'bg-white border border-zinc-200'} shadow-xl space-y-3`}>
+                  <h4 className="font-bold text-sm text-zinc-200">📲 Pasos para Instalar en Android:</h4>
+                  <ol className={`text-xs space-y-2 list-decimal list-inside ${theme === 'dark' ? 'text-zinc-400' : 'text-zinc-500'}`}>
+                    <li>Escanea el código QR o pulsa en <strong>Descargar APK</strong>.</li>
+                    <li>Abre el archivo descargado (<code className="px-1.5 py-0.5 rounded bg-white/5 text-zinc-200 font-mono">mp-admin.apk</code>).</li>
+                    <li>Si Android te lo solicita, activa la casilla <strong>«Permitir desde esta fuente»</strong> (Instalar aplicaciones desconocidas).</li>
+                    <li>Pulsa <strong>Instalar</strong>.</li>
+                    <li>Abre la aplicación <strong>MP Admin</strong>, coloca tu huella dactilar ¡y listo!</li>
+                  </ol>
+                </div>
+              </div>
+
             </div>
           </div>
         )}

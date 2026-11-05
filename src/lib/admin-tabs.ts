@@ -12,6 +12,7 @@ export const ADMIN_TABS = [
   'cv',
   'intrusiones',
   'theme',
+  'apk',
 ] as const;
 
 export type AdminTab = (typeof ADMIN_TABS)[number];

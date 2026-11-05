@@ -1,0 +1,10 @@
+<resources>
+    <string name="app_name">MP Admin</string>
+    <string name="biometric_title">Autenticación Biométrica</string>
+    <string name="biometric_subtitle">Acceso exclusivo Super Admin</string>
+    <string name="biometric_description">Coloca tu huella digital para acceder al Panel de Control</string>
+    <string name="biometric_negative">Usar Contraseña</string>
+    <string name="biometric_failed">Huella no reconocida. Intenta de nuevo.</string>
+    <string name="biometric_unlock">Desbloquear con Huella</string>
+    <string name="default_server_url">https://mp.engineer</string>
+</resources>

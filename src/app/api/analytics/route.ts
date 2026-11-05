@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import type { Session } from 'next-auth';
 import { createClient } from '@/lib/supabase-server';
 import { auth } from '@/lib/auth';
-import { isBenignBot, normalizeIp } from '@/lib/intrusion-detection';
+import { isAutomatedClient, isBenignBot, normalizeIp } from '@/lib/intrusion-detection';
 import { TRACKED_EVENTS, type TrackedEvent } from '@/lib/analytics';
 
 export const runtime = 'nodejs';
@@ -15,6 +15,15 @@ const RETENTION_DAYS = 365;
 const ALLOWLIST = (process.env.ANALYTICS_ALLOWLIST || '')
   .split(',')
   .map((value) => value.trim())
+  .filter(Boolean);
+
+/** Dominios de producción que sí pueden registrar analítica. */
+const ALLOWED_HOSTS = (
+  process.env.ANALYTICS_HOSTS ||
+  'mp-engineer.vercel.app,marlon-pecho.vercel.app,mp-engineer-mps-projects-9c97c06d.vercel.app,mp-engineer-git-main-mps-projects-9c97c06d.vercel.app,mp.engineer,www.mp.engineer'
+)
+  .split(',')
+  .map((value) => value.trim().toLowerCase())
   .filter(Boolean);
 
 function getIp(request: NextRequest): string {
@@ -46,8 +55,14 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ success: true, ignored: 'dnt' });
     }
 
+    // No contar previews de Vercel ni dominios de prueba.
+    const host = (request.headers.get('host') || '').split(':')[0].toLowerCase();
+    if (ALLOWED_HOSTS.length > 0 && !ALLOWED_HOSTS.includes(host)) {
+      return NextResponse.json({ success: true, ignored: 'non-production-host' });
+    }
+
     const userAgent = request.headers.get('user-agent') || '';
-    if (!userAgent || isBenignBot(userAgent)) {
+    if (!userAgent || isBenignBot(userAgent) || isAutomatedClient(userAgent)) {
       return NextResponse.json({ success: true, ignored: 'bot' });
     }
 
