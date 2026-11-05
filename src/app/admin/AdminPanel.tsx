@@ -326,6 +326,14 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
     setActiveTabState(section);
   }, [section]);
 
+  // Cada pestaña debe abrir desde arriba. Sin esto, al cambiar de sección se
+  // conserva el scroll anterior y la pantalla parece empezar a mitad de página.
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    if (window.location.hash === '#actividad') return;
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, [activeTab]);
+
   const loadNotifications = async () => {
     try {
       const res = await fetch('/api/notifications?limit=30');
@@ -471,6 +479,15 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
   const [pasteSuccessNotice, setPasteSuccessNotice] = useState<string | null>(null);
   const [pagePasteTarget, setPagePasteTarget] = useState<PagePasteTarget>('gallery');
   const projectFileInputRef = useRef<HTMLInputElement>(null);
+  const pageEditorRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (activeTab !== 'pages' || !editingId) return;
+    const frame = requestAnimationFrame(() => {
+      pageEditorRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [activeTab, editingId]);
 
   // Filter & Search states for Projects
   const [projectSearchQuery, setProjectSearchQuery] = useState('');
@@ -1154,13 +1171,72 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
     }
   };
 
-  // Pega imágenes o enlaces de imagen dentro del editor de Páginas. El destino
-  // se elige al hacer clic en la zona correspondiente; por defecto va a Galería.
-  const handlePasteIntoPages = (e: React.ClipboardEvent<HTMLDivElement>) => {
-    const clipboardData = e.clipboardData;
-    if (!clipboardData) return;
+  // Agrega archivos de imagen al destino seleccionado con previsualización inmediata
+  const addImagesToTarget = (imageFiles: File[], targetSection: PagePasteTarget) => {
+    if (!imageFiles || imageFiles.length === 0) return;
 
+    if (targetSection === 'landingDesktop') {
+      const file = imageFiles[0];
+      setLandingDesktopFile(file);
+      setLandingDesktopImage(URL.createObjectURL(file));
+      setPasteSuccessNotice('✓ Captura Desktop asignada desde el portafolio.');
+    } else if (targetSection === 'landingMobile') {
+      const file = imageFiles[0];
+      setLandingMobileFile(file);
+      setLandingMobileImage(URL.createObjectURL(file));
+      setPasteSuccessNotice('✓ Captura Mobile asignada desde el portafolio.');
+    } else if (targetSection === 'auth') {
+      setAuthSelectedFiles(prev => [...prev, ...imageFiles]);
+      setPasteSuccessNotice(`✓ ${imageFiles.length} imagen(es) agregada(s) a Autenticación.`);
+    } else if (targetSection.startsWith('role-')) {
+      const roleIndex = Number(targetSection.replace('role-', ''));
+      setRolesSelectedFiles(prev => {
+        const next = [...prev];
+        next[roleIndex] = [...(next[roleIndex] || []), ...imageFiles];
+        return next;
+      });
+      setPasteSuccessNotice(`✓ ${imageFiles.length} imagen(es) agregada(s) al rol seleccionado.`);
+    } else {
+      setPanelesSelectedFiles(prev => [...prev, ...imageFiles]);
+      setPasteSuccessNotice(`✓ ${imageFiles.length} imagen(es) agregada(s) a la Galería.`);
+    }
+
+    setTimeout(() => setPasteSuccessNotice(null), 3500);
+  };
+
+  // Agrega una URL de imagen al destino seleccionado
+  const addUrlToTarget = (url: string, targetSection: PagePasteTarget) => {
+    if (!url) return;
+    if (targetSection === 'landingDesktop') {
+      setLandingDesktopImage(url);
+    } else if (targetSection === 'landingMobile') {
+      setLandingMobileImage(url);
+    } else if (targetSection === 'auth') {
+      setAuthImages(prev => [...prev, url]);
+    } else if (targetSection.startsWith('role-')) {
+      const roleIndex = Number(targetSection.replace('role-', ''));
+      setRoles(prev => {
+        const next = [...prev];
+        if (next[roleIndex]) {
+          next[roleIndex] = {
+            ...next[roleIndex],
+            images: [...(next[roleIndex].images || []), url]
+          };
+        }
+        return next;
+      });
+    } else {
+      setPanelesImages(prev => [...prev, url]);
+    }
+    setPasteSuccessNotice('✓ Imagen agregada con éxito.');
+    setTimeout(() => setPasteSuccessNotice(null), 3500);
+  };
+
+  // Procesa un DataTransfer del portafolio o de drag & drop
+  const handleClipboardData = (clipboardData: DataTransfer, targetOverride?: PagePasteTarget): boolean => {
+    const target = targetOverride || pagePasteTarget;
     const imageFiles: File[] = [];
+
     if (clipboardData.items) {
       for (let i = 0; i < clipboardData.items.length; i++) {
         const item = clipboardData.items[i];
@@ -1176,74 +1252,116 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
           }
         }
       }
+    } else if (clipboardData.files && clipboardData.files.length > 0) {
+      for (let i = 0; i < clipboardData.files.length; i++) {
+        const file = clipboardData.files[i];
+        if (file.type?.startsWith('image/')) {
+          imageFiles.push(file);
+        }
+      }
     }
 
     if (imageFiles.length > 0) {
-      e.preventDefault();
+      addImagesToTarget(imageFiles, target);
+      return true;
+    }
 
-      if (pagePasteTarget === 'landingDesktop') {
-        setLandingDesktopFile(imageFiles[0]);
-        setPasteSuccessNotice('Imagen pegada como captura Desktop.');
-      } else if (pagePasteTarget === 'landingMobile') {
-        setLandingMobileFile(imageFiles[0]);
-        setPasteSuccessNotice('Imagen pegada como captura Mobile.');
-      } else if (pagePasteTarget === 'auth') {
-        setAuthSelectedFiles(prev => [...prev, ...imageFiles]);
-        setPasteSuccessNotice(`${imageFiles.length} imagen(es) pegada(s) en Autenticación.`);
-      } else if (pagePasteTarget.startsWith('role-')) {
-        const roleIndex = Number(pagePasteTarget.replace('role-', ''));
-        setRolesSelectedFiles(prev => {
-          const next = [...prev];
-          next[roleIndex] = [...(next[roleIndex] || []), ...imageFiles];
-          return next;
-        });
-        setPasteSuccessNotice(`${imageFiles.length} imagen(es) pegada(s) en el rol.`);
-      } else {
-        setPanelesSelectedFiles(prev => [...prev, ...imageFiles]);
-        setPasteSuccessNotice(`${imageFiles.length} imagen(es) pegada(s) en la galería.`);
+    const text = clipboardData.getData('text')?.trim();
+    if (text) {
+      const looksLikeImage = text.startsWith('data:image/') ||
+        (text.startsWith('http://') || text.startsWith('https://')) &&
+        (Boolean(text.match(/\.(jpeg|jpg|gif|png|webp|svg|bmp)($|\?)/i)) || text.includes('/storage/') || text.includes('supabase'));
+      if (looksLikeImage) {
+        addUrlToTarget(text, target);
+        return true;
+      }
+    }
+
+    return false;
+  };
+
+  const handlePasteIntoPages = (e: React.ClipboardEvent<HTMLDivElement>) => {
+    const handled = handleClipboardData(e.clipboardData);
+    if (handled) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  };
+
+  // Botón manual de portapapeles para móvil, APK y escritorio
+  const handlePasteButtonClick = async (targetOverride?: PagePasteTarget) => {
+    const target = targetOverride || pagePasteTarget;
+    setPagePasteTarget(target);
+
+    try {
+      if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.read) {
+        const items = await navigator.clipboard.read();
+        const imageFiles: File[] = [];
+        for (const item of items) {
+          const imageType = item.types.find(t => t.startsWith('image/'));
+          if (imageType) {
+            const blob = await item.getType(imageType);
+            const ext = imageType.split('/')[1] || 'png';
+            imageFiles.push(new File([blob], `portapapeles_${Date.now()}.${ext}`, { type: imageType }));
+          }
+        }
+        if (imageFiles.length > 0) {
+          addImagesToTarget(imageFiles, target);
+          return;
+        }
       }
 
-      setTimeout(() => setPasteSuccessNotice(null), 3500);
-      return;
+      if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.readText) {
+        const text = (await navigator.clipboard.readText())?.trim();
+        if (text && (text.startsWith('http') || text.startsWith('data:image/'))) {
+          addUrlToTarget(text, target);
+          return;
+        }
+      }
+
+      setPasteSuccessNotice('Listo para pegar. Presiona Ctrl+V o copia una imagen primero.');
+      setTimeout(() => setPasteSuccessNotice(null), 3000);
+    } catch {
+      setPasteSuccessNotice('Presiona Ctrl+V en tu teclado para pegar la imagen copiada.');
+      setTimeout(() => setPasteSuccessNotice(null), 3000);
     }
-
-    const target = e.target as HTMLElement;
-    const isTextInput = target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA');
-    if (isTextInput) return;
-
-    const text = clipboardData.getData('text').trim();
-    if (!text) return;
-
-    const looksLikeImage = text.startsWith('data:image/') ||
-      (text.startsWith('http://') || text.startsWith('https://'))
-        && (Boolean(text.match(/\.(jpeg|jpg|gif|png|webp|svg|bmp)($|\?)/i)) || text.includes('/storage/'));
-
-    if (!looksLikeImage) return;
-    e.preventDefault();
-
-    if (pagePasteTarget === 'landingDesktop') {
-      setLandingDesktopImage(text);
-    } else if (pagePasteTarget === 'landingMobile') {
-      setLandingMobileImage(text);
-    } else if (pagePasteTarget === 'auth') {
-      setAuthImages(prev => [...prev, text]);
-    } else if (pagePasteTarget.startsWith('role-')) {
-      const roleIndex = Number(pagePasteTarget.replace('role-', ''));
-      setRoles(prev => {
-        const next = [...prev];
-        next[roleIndex] = {
-          ...next[roleIndex],
-          images: [...next[roleIndex].images, text]
-        };
-        return next;
-      });
-    } else {
-      setPanelesImages(prev => [...prev, text]);
-    }
-
-    setPasteSuccessNotice('Enlace de imagen pegado.');
-    setTimeout(() => setPasteSuccessNotice(null), 3500);
   };
+
+  // Escucha global de Ctrl+V en toda la ventana cuando se está en la pestaña Páginas
+  useEffect(() => {
+    if (activeTab !== 'pages' || !editingId) return;
+
+    const onWindowPaste = (e: ClipboardEvent) => {
+      const clipboardData = e.clipboardData;
+      if (!clipboardData) return;
+
+      const hasImages = Array.from(clipboardData.items || []).some(
+        it => it.type && it.type.startsWith('image/')
+      ) || Array.from(clipboardData.files || []).some(
+        f => f.type && f.type.startsWith('image/')
+      );
+
+      if (hasImages) {
+        e.preventDefault();
+        e.stopPropagation();
+        handleClipboardData(clipboardData);
+        return;
+      }
+
+      const target = e.target as HTMLElement;
+      const isInput = target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA');
+      if (!isInput) {
+        const handled = handleClipboardData(clipboardData);
+        if (handled) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      }
+    };
+
+    window.addEventListener('paste', onWindowPaste, true);
+    return () => window.removeEventListener('paste', onWindowPaste, true);
+  }, [activeTab, editingId, pagePasteTarget]);
 
   // Filtros del listado de proyectos (cálculo simple: no usar hooks aquí,
   // porque este punto se ejecuta después de returns condicionales).
@@ -3430,453 +3548,849 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
         {/* Pages Tab */}
         {activeTab === 'pages' && (
           <div className="space-y-6" onPaste={handlePasteIntoPages}>
-            <div className={`p-4 rounded-xl border text-xs ${theme === 'dark' ? 'bg-cyan-500/5 border-cyan-500/20 text-zinc-300' : 'bg-cyan-50 border-cyan-200 text-zinc-700'}`}>
-              <p>
-                <strong>Pega imágenes con Ctrl+V</strong> (o Cmd+V). Haz clic primero en la zona que quieras usar:
-                Imagen Desktop, Imagen Mobile, Galería, un rol o Autenticación. Si no eliges, se agrega a la Galería.
-              </p>
-              <p className="mt-1 font-mono text-[11px] opacity-75">
-                Destino actual: {pagePasteTarget === 'gallery' ? 'Galería' : pagePasteTarget === 'landingDesktop' ? 'Imagen Desktop' : pagePasteTarget === 'landingMobile' ? 'Imagen Mobile' : pagePasteTarget === 'auth' ? 'Autenticación' : `Rol ${Number(pagePasteTarget.replace('role-', '')) + 1}`}
-              </p>
-            </div>
 
+            {/* Aviso de feedback flotante */}
             {pasteSuccessNotice && (
-              <div className="px-3.5 py-2 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-semibold flex items-center justify-between shadow-sm animate-fade-in">
+              <div className="sticky top-4 z-40 px-4 py-2.5 rounded-xl bg-emerald-500/95 text-white text-xs font-semibold flex items-center justify-between shadow-2xl backdrop-blur-md animate-fade-in border border-emerald-400/40">
                 <div className="flex items-center gap-2">
-                  <CheckCircle2 size={15} className="text-emerald-400 shrink-0" />
+                  <CheckCircle2 size={16} className="text-white shrink-0" />
                   <span>{pasteSuccessNotice}</span>
                 </div>
-                <button onClick={() => setPasteSuccessNotice(null)} className="text-emerald-400 hover:text-white p-1">
-                  <X size={12} />
+                <button onClick={() => setPasteSuccessNotice(null)} className="text-white/80 hover:text-white p-1">
+                  <X size={14} />
                 </button>
               </div>
             )}
 
             {editingId && (
-              <div className="mb-8">
-                <div className={`${theme === 'dark' ? 'bg-gradient-to-br from-[#1e2432] to-[#252b3d]' : 'bg-gradient-to-br from-blue-50/30 to-white'} p-8 rounded-2xl ${theme === 'dark' ? 'border border-primary/30' : 'border border-blue-200/60'} shadow-2xl`}>
-                  <div className="flex items-center gap-3 mb-6">
-                    <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-yellow-500 to-orange-500 flex items-center justify-center">
-                      <Edit2 size={20} className="text-white" />
+              <div ref={pageEditorRef} className="space-y-6 scroll-mt-24">
+                
+                {/* BARRA SUPERIOR STICKY: Selector de Destino de Pegado y Acciones */}
+                <div className={`sticky top-2 z-30 p-3 sm:p-4 rounded-2xl ${theme === 'dark' ? 'bg-[#151a24]/95 border border-white/10' : 'bg-white/95 border border-zinc-200'} shadow-2xl backdrop-blur-md transition-all`}>
+                  <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                    
+                    {/* Selector de objetivo para pegar imágenes */}
+                    <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                      <span className="text-[11px] sm:text-xs font-bold text-zinc-400 uppercase tracking-wider mr-1 flex items-center gap-1">
+                        <span>📌 Pegar en:</span>
+                      </span>
+
+                      <button
+                        type="button"
+                        onClick={() => setPagePasteTarget('gallery')}
+                        className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${
+                          pagePasteTarget === 'gallery'
+                            ? 'bg-cyan-500 text-black shadow-md shadow-cyan-500/30'
+                            : 'bg-white/5 hover:bg-white/10 text-zinc-300'
+                        }`}
+                      >
+                        <span>📸 Galería</span>
+                        <span className="text-[10px] opacity-75">({panelesImages.length + panelesSelectedFiles.length})</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => setPagePasteTarget('landingDesktop')}
+                        className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${
+                          pagePasteTarget === 'landingDesktop'
+                            ? 'bg-cyan-500 text-black shadow-md shadow-cyan-500/30'
+                            : 'bg-white/5 hover:bg-white/10 text-zinc-300'
+                        }`}
+                      >
+                        <span>🖥️ Desktop</span>
+                        {landingDesktopImage && <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>}
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => setPagePasteTarget('landingMobile')}
+                        className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${
+                          pagePasteTarget === 'landingMobile'
+                            ? 'bg-cyan-500 text-black shadow-md shadow-cyan-500/30'
+                            : 'bg-white/5 hover:bg-white/10 text-zinc-300'
+                        }`}
+                      >
+                        <span>📱 Mobile</span>
+                        {landingMobileImage && <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>}
+                      </button>
+
+                      {roles.map((r, i) => (
+                        <button
+                          key={i}
+                          type="button"
+                          onClick={() => setPagePasteTarget(`role-${i}`)}
+                          className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${
+                            pagePasteTarget === `role-${i}`
+                              ? 'bg-cyan-500 text-black shadow-md shadow-cyan-500/30'
+                              : 'bg-white/5 hover:bg-white/10 text-zinc-300'
+                          }`}
+                        >
+                          <span>👥 {r.name || `Rol ${i + 1}`}</span>
+                          <span className="text-[10px] opacity-75">({(r.images?.length || 0) + (rolesSelectedFiles[i]?.length || 0)})</span>
+                        </button>
+                      ))}
+
+                      <button
+                        type="button"
+                        onClick={() => setPagePasteTarget('auth')}
+                        className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${
+                          pagePasteTarget === 'auth'
+                            ? 'bg-cyan-500 text-black shadow-md shadow-cyan-500/30'
+                            : 'bg-white/5 hover:bg-white/10 text-zinc-300'
+                        }`}
+                      >
+                        <span>🔐 Login/Auth</span>
+                        <span className="text-[10px] opacity-75">({authImages.length + authSelectedFiles.length})</span>
+                      </button>
                     </div>
-                    <h2 className="text-2xl font-bold">Editar Página Completa</h2>
+
+                    {/* Botones de acción rápida en la barra sticky */}
+                    <div className="flex items-center gap-2 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => handlePasteButtonClick()}
+                        className="px-3 py-2 rounded-xl text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40 hover:bg-amber-500/30 transition-all flex items-center gap-1.5 active:scale-95 shadow-sm"
+                        title="Pegar imagen copiada del portapapeles"
+                      >
+                        <Copy size={14} />
+                        <span>📋 Pegar Imagen (Ctrl+V)</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={handleSubmit}
+                        className="px-4 py-2 rounded-xl text-xs font-bold shadow-lg transition-all active:scale-95 flex items-center gap-1.5"
+                        style={{
+                          backgroundColor: themeSettings.primary_color,
+                          color: themeSettings.primary_foreground,
+                          boxShadow: `0 4px 14px ${themeSettings.primary_color}40`
+                        }}
+                      >
+                        <Save size={14} />
+                        <span>Guardar Cambios</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditingId(null);
+                        }}
+                        className="p-2 rounded-xl bg-white/5 hover:bg-white/10 text-zinc-400 hover:text-white transition-colors"
+                        title="Cerrar editor"
+                      >
+                        <X size={16} />
+                      </button>
+                    </div>
+
+                  </div>
+                </div>
+
+                {/* CONTENEDOR PRINCIPAL DEL EDITOR */}
+                <div className={`p-4 sm:p-6 lg:p-8 rounded-2xl ${theme === 'dark' ? 'bg-[#151a24] border border-white/10' : 'bg-white border border-zinc-200'} shadow-2xl space-y-8`}>
+                  
+                  {/* Encabezado del Proyecto */}
+                  <div className="space-y-4 pb-6 border-b border-white/10">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <div>
+                        <span className="text-xs font-mono font-semibold text-primary uppercase tracking-wider">
+                          Editor de Página Completa
+                        </span>
+                        <h2 className="text-xl sm:text-2xl font-bold mt-1">Configuración General de {formData.title || 'Proyecto'}</h2>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div>
+                        <label className="block text-xs font-semibold mb-1.5 text-zinc-300">Título del Proyecto</label>
+                        <input
+                          type="text"
+                          value={formData.title}
+                          onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                          className={`w-full px-3.5 py-2.5 rounded-xl border text-sm font-semibold transition-all focus:outline-none focus:border-primary ${
+                            theme === 'dark' ? 'bg-black/30 border-white/10 text-white' : 'bg-zinc-50 border-zinc-200 text-zinc-900'
+                          }`}
+                          placeholder="Nombre del proyecto"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-semibold mb-1.5 text-zinc-300">Tecnologías (separadas por coma)</label>
+                        <input
+                          type="text"
+                          value={formData.technologies}
+                          onChange={(e) => setFormData({ ...formData, technologies: e.target.value })}
+                          className={`w-full px-3.5 py-2.5 rounded-xl border text-sm transition-all focus:outline-none focus:border-primary ${
+                            theme === 'dark' ? 'bg-black/30 border-white/10 text-white' : 'bg-zinc-50 border-zinc-200 text-zinc-900'
+                          }`}
+                          placeholder="Next.js, TypeScript, PostgreSQL, Tailwind..."
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-semibold mb-1.5 text-zinc-300">Descripción Resumida</label>
+                      <textarea
+                        value={formData.description}
+                        onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                        className={`w-full px-3.5 py-2.5 rounded-xl border text-sm transition-all focus:outline-none focus:border-primary leading-relaxed ${
+                          theme === 'dark' ? 'bg-black/30 border-white/10 text-white' : 'bg-zinc-50 border-zinc-200 text-zinc-900'
+                        }`}
+                        rows={2}
+                        placeholder="Breve descripción del valor de negocio o meta del proyecto..."
+                      />
+                    </div>
                   </div>
 
-                  {/* Editable Page Preview */}
-                  <div className={`min-h-screen ${theme === 'dark' ? 'bg-accent text-customWhite' : 'bg-blue-50/30 text-gray-900'}`}>
-                    <div className="flex items-center justify-between px-4 py-2 bg-black/20 border-b border-border-color text-xs font-mono text-text-muted">
-                      <span>Modo de edición en vivo</span>
-                      <span className="text-cyan-400">Página Completa</span>
+                  {/* SECCIÓN 1: INTRODUCCIÓN Y CAPTURAS HERO (Desktop y Mobile) */}
+                  <div className={`p-5 sm:p-6 rounded-2xl border transition-all ${
+                    pagePasteTarget === 'landingDesktop' || pagePasteTarget === 'landingMobile'
+                      ? 'border-cyan-500/50 bg-cyan-500/[0.03]'
+                      : theme === 'dark' ? 'bg-black/20 border-white/5' : 'bg-zinc-50 border-zinc-200'
+                  }`}>
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                      <div>
+                        <h3 className="text-base font-bold flex items-center gap-2">
+                          <span>1. Sección de Introducción</span>
+                          {(pagePasteTarget === 'landingDesktop' || pagePasteTarget === 'landingMobile') && (
+                            <span className="text-[10px] px-2 py-0.5 rounded-full bg-cyan-500 text-black font-mono font-bold">
+                              Objetivo Activo
+                            </span>
+                          )}
+                        </h3>
+                        <p className="text-xs text-zinc-400">Texto principal y capturas destacadas de la interfaz.</p>
+                      </div>
+
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => handlePasteButtonClick('landingDesktop')}
+                          className="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white/10 hover:bg-white/20 text-zinc-200 flex items-center gap-1 transition-colors"
+                        >
+                          <Copy size={12} />
+                          <span>Pegar Desktop</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handlePasteButtonClick('landingMobile')}
+                          className="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white/10 hover:bg-white/20 text-zinc-200 flex items-center gap-1 transition-colors"
+                        >
+                          <Copy size={12} />
+                          <span>Pegar Mobile</span>
+                        </button>
+                      </div>
                     </div>
 
-                    {/* Header */}
-                    <div className={`border-b ${theme === 'dark' ? 'border-primary/20 bg-[#0f1419]' : 'border-blue-100 bg-white'} mt-24 pt-10 pb-16`}>
-                      <div className="max-w-7xl mx-auto px-4">
-                        <div className="text-center">
-                          <div className="mb-6">
-                            <label className={`block mb-2 font-semibold ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>Título del Proyecto</label>
-                            <input
-                              type="text"
-                              value={formData.title}
-                              onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                              className={`w-full px-4 py-3 ${theme === 'dark' ? 'bg-[#0f1419]' : 'bg-white'} border-2 border-primary/30 rounded-xl focus:outline-none focus:border-primary transition-all duration-300 ${theme === 'dark' ? 'text-white placeholder-gray-500' : 'text-gray-900 placeholder-gray-400'} text-center text-5xl font-bold`}
-                              placeholder="Título del proyecto"
-                            />
-                          </div>
-                          <div className="mb-6">
-                            <label className={`block mb-2 font-semibold ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>Descripción del Proyecto</label>
-                            <textarea
-                              value={formData.description}
-                              onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                              className={`w-full px-4 py-3 ${theme === 'dark' ? 'bg-[#0f1419]' : 'bg-white'} border-2 border-primary/30 rounded-xl focus:outline-none focus:border-primary transition-all duration-300 ${theme === 'dark' ? 'text-white placeholder-gray-500' : 'text-gray-900 placeholder-gray-400'} text-center text-xl`}
-                              rows={3}
-                              placeholder="Describe tu proyecto..."
-                            />
-                          </div>
-                          <div className="flex flex-wrap gap-3 justify-center mb-8 max-w-3xl mx-auto leading-loose p-4">
-                            {formData.technologies.split(',').map((tech, i) => (
-                              <span key={i} className="inline-block m-1 bg-primary/10 text-primary border border-primary/20 px-4 py-2 rounded-full text-sm font-bold shadow-sm">
-                                {tech.trim()}
-                              </span>
-                            ))}
-                          </div>
-                          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                            {formData.link && (
-                              <a
-                                href={formData.link}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="flex items-center gap-2 px-8 py-4 rounded-xl font-bold hover:shadow-lg transition-all"
-                                style={{
-                                  backgroundColor: themeSettings.primary_color,
-                                  color: themeSettings.primary_foreground,
-                                  boxShadow: `0 4px 20px ${themeSettings.primary_color}40`
+                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                      <div className="lg:col-span-6">
+                        <label className="block text-xs font-semibold mb-1.5 text-zinc-300">Texto de Introducción</label>
+                        <textarea
+                          value={landingText}
+                          onChange={(e) => setLandingText(e.target.value)}
+                          className={`w-full px-3.5 py-2.5 rounded-xl border text-sm leading-relaxed transition-all focus:outline-none focus:border-primary ${
+                            theme === 'dark' ? 'bg-black/40 border-white/10 text-white' : 'bg-white border-zinc-200 text-zinc-900'
+                          }`}
+                          rows={6}
+                          placeholder="Escribe la introducción detallada del proyecto..."
+                        />
+                      </div>
+
+                      <div className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        {/* Captura Desktop */}
+                        <div
+                          onClick={() => setPagePasteTarget('landingDesktop')}
+                          className={`p-3 rounded-xl border-2 transition-all cursor-pointer ${
+                            pagePasteTarget === 'landingDesktop'
+                              ? 'border-cyan-500 bg-cyan-500/10'
+                              : 'border-white/10 hover:border-white/20 bg-black/30'
+                          }`}
+                        >
+                          <div className="flex items-center justify-between mb-2">
+                            <span className="text-xs font-bold text-zinc-300 flex items-center gap-1">
+                              <span>🖥️ Captura Desktop</span>
+                            </span>
+                            {landingDesktopImage && (
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setLandingDesktopImage('');
+                                  setLandingDesktopFile(null);
                                 }}
+                                className="text-red-400 hover:text-red-300 p-1 rounded"
+                                title="Eliminar"
                               >
-                                <ExternalLink size={20} />
-                                Ver Proyecto
-                              </a>
+                                <Trash2 size={13} />
+                              </button>
                             )}
-                            {formData.github_link && (
-                              <a
-                                href={formData.github_link}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="flex items-center gap-2 bg-primary/10 text-primary border border-primary/30 px-8 py-4 rounded-xl hover:bg-primary/20 transition-all"
+                          </div>
+
+                          {landingDesktopImage ? (
+                            <div className="aspect-video w-full rounded-lg overflow-hidden relative group bg-black/50 border border-white/10">
+                              <img src={landingDesktopImage} alt="Desktop" className="w-full h-full object-cover" />
+                            </div>
+                          ) : (
+                            <div className="aspect-video w-full rounded-lg border-2 border-dashed border-white/20 flex flex-col items-center justify-center p-2 text-center text-zinc-400 hover:text-white transition-colors">
+                              <Plus size={22} className="mb-1 text-primary" />
+                              <span className="text-[11px] font-semibold">Clic y pega (Ctrl+V)</span>
+                              <span className="text-[10px] text-zinc-500">o sube archivo</span>
+                            </div>
+                          )}
+
+                          <div className="mt-2.5 flex items-center justify-between gap-2">
+                            <input
+                              type="file"
+                              accept="image/*"
+                              onChange={(e) => {
+                                const f = e.target.files?.[0];
+                                if (f) {
+                                  setLandingDesktopFile(f);
+                                  setLandingDesktopImage(URL.createObjectURL(f));
+                                }
+                              }}
+                              className="hidden"
+                              id="desktop-file-upload"
+                            />
+                            <label
+                              htmlFor="desktop-file-upload"
+                              className="flex-1 py-1 px-2 text-center text-[11px] font-semibold rounded-lg bg-white/10 hover:bg-white/20 text-zinc-300 cursor-pointer transition-colors"
+                            >
+                              📁 Subir
+                            </label>
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handlePasteButtonClick('landingDesktop');
+                              }}
+                              className="flex-1 py-1 px-2 text-center text-[11px] font-semibold rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 border border-cyan-500/30 transition-colors"
+                            >
+                              📋 Pegar
+                            </button>
+                          </div>
+                        </div>
+
+                        {/* Captura Mobile */}
+                        <div
+                          onClick={() => setPagePasteTarget('landingMobile')}
+                          className={`p-3 rounded-xl border-2 transition-all cursor-pointer ${
+                            pagePasteTarget === 'landingMobile'
+                              ? 'border-cyan-500 bg-cyan-500/10'
+                              : 'border-white/10 hover:border-white/20 bg-black/30'
+                          }`}
+                        >
+                          <div className="flex items-center justify-between mb-2">
+                            <span className="text-xs font-bold text-zinc-300 flex items-center gap-1">
+                              <span>📱 Captura Mobile</span>
+                            </span>
+                            {landingMobileImage && (
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setLandingMobileImage('');
+                                  setLandingMobileFile(null);
+                                }}
+                                className="text-red-400 hover:text-red-300 p-1 rounded"
+                                title="Eliminar"
                               >
-                                <Github size={20} />
-                                Ver Código
-                              </a>
+                                <Trash2 size={13} />
+                              </button>
                             )}
+                          </div>
+
+                          {landingMobileImage ? (
+                            <div className="aspect-video w-full rounded-lg overflow-hidden relative group bg-black/50 border border-white/10">
+                              <img src={landingMobileImage} alt="Mobile" className="w-full h-full object-cover" />
+                            </div>
+                          ) : (
+                            <div className="aspect-video w-full rounded-lg border-2 border-dashed border-white/20 flex flex-col items-center justify-center p-2 text-center text-zinc-400 hover:text-white transition-colors">
+                              <Plus size={22} className="mb-1 text-primary" />
+                              <span className="text-[11px] font-semibold">Clic y pega (Ctrl+V)</span>
+                              <span className="text-[10px] text-zinc-500">o sube archivo</span>
+                            </div>
+                          )}
+
+                          <div className="mt-2.5 flex items-center justify-between gap-2">
+                            <input
+                              type="file"
+                              accept="image/*"
+                              onChange={(e) => {
+                                const f = e.target.files?.[0];
+                                if (f) {
+                                  setLandingMobileFile(f);
+                                  setLandingMobileImage(URL.createObjectURL(f));
+                                }
+                              }}
+                              className="hidden"
+                              id="mobile-file-upload"
+                            />
+                            <label
+                              htmlFor="mobile-file-upload"
+                              className="flex-1 py-1 px-2 text-center text-[11px] font-semibold rounded-lg bg-white/10 hover:bg-white/20 text-zinc-300 cursor-pointer transition-colors"
+                            >
+                              📁 Subir
+                            </label>
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handlePasteButtonClick('landingMobile');
+                              }}
+                              className="flex-1 py-1 px-2 text-center text-[11px] font-semibold rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 border border-cyan-500/30 transition-colors"
+                            >
+                              📋 Pegar
+                            </button>
                           </div>
                         </div>
                       </div>
                     </div>
+                  </div>
 
-                    {/* Sections */}
-                    <div className="py-16">
-                      {/* Sección de Introducción */}
-                      <section className={`py-20 px-4 ${theme === 'dark' ? 'bg-[#1e2432]' : 'bg-blue-50/30'}`}>
-                        <div className="max-w-7xl mx-auto">
-                          <div className="grid lg:grid-cols-2 gap-12 items-center">
-                            <div>
-                              <h2 className={`text-4xl font-bold mb-6 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>Sección de Introducción</h2>
-                              <textarea
-                                value={landingText}
-                                onChange={(e) => setLandingText(e.target.value)}
-                                className={`w-full px-4 py-3 ${theme === 'dark' ? 'bg-[#0f1419]' : 'bg-white'} border-2 border-primary/30 rounded-xl focus:outline-none focus:border-primary transition-all duration-300 ${theme === 'dark' ? 'text-white placeholder-gray-500' : 'text-gray-900 placeholder-gray-400'} text-lg leading-relaxed`}
-                                rows={6}
-                                placeholder="Escribe aquí la introducción o descripción principal del proyecto..."
-                              />
-                            </div>
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                              <div className="mb-6" onClick={() => setPagePasteTarget('landingDesktop')}>
-                                <label className={`block mb-2 font-semibold ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>Imagen Desktop</label>
-                                <input
-                                  type="file"
-                                  accept="image/*"
-                                  onChange={(e) => setLandingDesktopFile(e.target.files?.[0] || null)}
-                                  className={`w-full px-4 py-3 ${theme === 'dark' ? 'bg-[#0f1419]' : 'bg-white'} border-2 border-primary/30 rounded-xl focus:outline-none focus:border-primary transition-all duration-300 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}
-                                />
-                                {landingDesktopImage && <img src={landingDesktopImage} alt="Desktop" className="w-full h-32 object-cover rounded-lg mt-2" />}
-                                <p className="mt-1 text-[11px] opacity-60">Clic aquí y pega con Ctrl+V.</p>
-                              </div>
-                              <div className="mb-6" onClick={() => setPagePasteTarget('landingMobile')}>
-                                <label className={`block mb-2 font-semibold ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>Imagen Mobile</label>
-                                <input
-                                  type="file"
-                                  accept="image/*"
-                                  onChange={(e) => setLandingMobileFile(e.target.files?.[0] || null)}
-                                  className={`w-full px-4 py-3 ${theme === 'dark' ? 'bg-[#0f1419]' : 'bg-white'} border-2 border-primary/30 rounded-xl focus:outline-none focus:border-primary transition-all duration-300 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}
-                                />
-                                {landingMobileImage && <img src={landingMobileImage} alt="Mobile" className="w-full h-32 object-cover rounded-lg mt-2" />}
-                                <p className="mt-1 text-[11px] opacity-60">Clic aquí y pega con Ctrl+V.</p>
-                              </div>
-                            </div>
-                          </div>
+                  {/* SECCIÓN 2: GALERÍA DE PANELES */}
+                  <div
+                    onClick={() => setPagePasteTarget('gallery')}
+                    className={`p-5 sm:p-6 rounded-2xl border transition-all ${
+                      pagePasteTarget === 'gallery'
+                        ? 'border-cyan-500/50 bg-cyan-500/[0.03]'
+                        : theme === 'dark' ? 'bg-black/20 border-white/5' : 'bg-zinc-50 border-zinc-200'
+                    }`}
+                  >
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <h3 className="text-base font-bold">2. Sección de Galería de Pantallas</h3>
+                          <span className="text-xs px-2.5 py-0.5 rounded-full font-mono font-bold bg-white/10 text-cyan-400">
+                            {panelesImages.length + panelesSelectedFiles.length} capturas
+                          </span>
+                          {pagePasteTarget === 'gallery' && (
+                            <span className="text-[10px] px-2 py-0.5 rounded-full bg-cyan-500 text-black font-mono font-bold">
+                              Objetivo Activo
+                            </span>
+                          )}
                         </div>
-                      </section>
+                        <p className="text-xs text-zinc-400 mt-0.5">Capturas completas de las vistas, reportes y dashboards.</p>
+                      </div>
 
-                      {/* Sección de Galería */}
-                      <section className={`py-20 px-4 ${theme === 'dark' ? 'bg-[#0f1419]' : 'bg-white'}`} onClick={() => setPagePasteTarget('gallery')}>
-                        <div className="max-w-7xl mx-auto">
-                          <div className="text-center mb-16">
-                            <h2 className={`text-4xl font-bold mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>Sección de Galería</h2>
-                            <textarea
-                              value={panelesText}
-                              onChange={(e) => setPanelesText(e.target.value)}
-                              className={`w-full px-4 py-3 ${theme === 'dark' ? 'bg-[#0f1419]' : 'bg-white'} border-2 border-primary/30 rounded-xl focus:outline-none focus:border-primary transition-all duration-300 ${theme === 'dark' ? 'text-white placeholder-gray-500' : 'text-gray-900 placeholder-gray-400'} text-xl max-w-3xl mx-auto`}
-                              rows={4}
-                              placeholder="Describe la galería de imágenes del proyecto..."
-                            />
-                            <p className="mt-2 text-[11px] opacity-60">Haz clic en esta sección y pega imágenes con Ctrl+V.</p>
-                          </div>
-                          <div className="grid md:grid-cols-3 gap-8">
-                            {(() => {
-                              const allImages = [
-                                ...panelesImages.map((img, idx) => ({ src: img, isNew: false, originalIndex: idx })),
-                                ...panelesSelectedFiles.map((file, idx) => ({ src: URL.createObjectURL(file), isNew: true, originalIndex: idx }))
-                              ];
-                              return allImages.map((image, imgIndex) => (
-                                <div key={`${image.isNew ? 'new' : 'old'}-${imgIndex}`} className={`aspect-video rounded-xl overflow-hidden relative group ${image.isNew ? 'border-2 border-yellow-500/50' : ''}`}>
-                                  <img
-                                    src={image.src}
-                                    alt={`Galería ${imgIndex + 1}`}
-                                    className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
-                                  />
-                                  {image.isNew && (
-                                    <div className="absolute top-2 left-2 bg-yellow-500 text-black px-2 py-1 rounded text-xs font-bold">
-                                      NUEVO
-                                    </div>
-                                  )}
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      if (image.isNew) {
-                                        setPanelesSelectedFiles(panelesSelectedFiles.filter((_, i) => i !== image.originalIndex));
-                                      } else {
-                                        setPanelesImages(panelesImages.filter((_, i) => i !== image.originalIndex));
-                                      }
-                                    }}
-                                    className="absolute top-2 right-2 p-2 rounded-lg bg-red-500/80 hover:bg-red-500 text-white opacity-0 group-hover:opacity-100 transition-opacity"
-                                  >
-                                    <Trash2 size={16} />
-                                  </button>
-                                </div>
-                              ));
-                            })()}
-                            <div className="aspect-video rounded-xl border-2 border-dashed border-primary/30 flex items-center justify-center">
-                              <input
-                                type="file"
-                                multiple
-                                onChange={(e) => {
-                                  if (e.target.files) setPanelesSelectedFiles([...panelesSelectedFiles, ...Array.from(e.target.files)]);
-                                }}
-                                className="hidden"
-                                id="paneles-upload"
-                              />
-                              <label htmlFor="paneles-upload" className="cursor-pointer text-center">
-                                <Plus size={32} className="text-primary mx-auto mb-2" />
-                                <span className="text-sm text-primary">Agregar Imágenes</span>
-                              </label>
-                            </div>
-                          </div>
-                        </div>
-                      </section>
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handlePasteButtonClick('gallery');
+                          }}
+                          className="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30 hover:bg-amber-500/30 transition-colors flex items-center gap-1.5"
+                        >
+                          <Copy size={13} />
+                          <span>📋 Pegar aquí (Ctrl+V)</span>
+                        </button>
+                        <input
+                          type="file"
+                          multiple
+                          accept="image/*"
+                          onChange={(e) => {
+                            if (e.target.files) setPanelesSelectedFiles([...panelesSelectedFiles, ...Array.from(e.target.files)]);
+                          }}
+                          className="hidden"
+                          id="paneles-upload-btn"
+                        />
+                        <label
+                          htmlFor="paneles-upload-btn"
+                          className="px-3 py-1.5 rounded-lg text-xs font-bold bg-white/10 hover:bg-white/20 text-zinc-200 cursor-pointer transition-colors flex items-center gap-1.5"
+                        >
+                          <Plus size={13} />
+                          <span>📁 Subir Archivos</span>
+                        </label>
+                      </div>
+                    </div>
 
-                      {/* Sección de Equipo */}
-                      <section className={`py-20 px-4 ${theme === 'dark' ? 'bg-[#1e2432]' : 'bg-blue-50/30'}`}>
-                        <div className="max-w-7xl mx-auto">
-                          <div className="text-center mb-16">
-                            <h2 className={`text-4xl font-bold mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>Sección de Equipo</h2>
+                    <div className="mb-4">
+                      <label className="block text-xs font-semibold mb-1 text-zinc-300">Descripción de la Galería</label>
+                      <textarea
+                        value={panelesText}
+                        onChange={(e) => setPanelesText(e.target.value)}
+                        className={`w-full px-3.5 py-2 rounded-xl border text-sm transition-all focus:outline-none focus:border-primary ${
+                          theme === 'dark' ? 'bg-black/40 border-white/10 text-white' : 'bg-white border-zinc-200 text-zinc-900'
+                        }`}
+                        rows={2}
+                        placeholder="Explica qué muestran las pantallas principales de esta galería..."
+                      />
+                    </div>
+
+                    {/* Grid de imágenes de la galería */}
+                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
+                      {(() => {
+                        const allGallery = [
+                          ...panelesImages.map((img, idx) => ({ src: img, isNew: false, originalIndex: idx })),
+                          ...panelesSelectedFiles.map((file, idx) => ({ src: URL.createObjectURL(file), isNew: true, originalIndex: idx }))
+                        ];
+
+                        return allGallery.map((imgItem, idx) => (
+                          <div key={idx} className="aspect-video rounded-xl overflow-hidden relative group bg-black/40 border border-white/10 shadow-sm">
+                            <img src={imgItem.src} alt={`Galería ${idx + 1}`} className="w-full h-full object-cover" />
+                            {imgItem.isNew && (
+                              <span className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-400 text-black">
+                                NUEVA
+                              </span>
+                            )}
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                if (imgItem.isNew) {
+                                  setPanelesSelectedFiles(panelesSelectedFiles.filter((_, i) => i !== imgItem.originalIndex));
+                                } else {
+                                  setPanelesImages(panelesImages.filter((_, i) => i !== imgItem.originalIndex));
+                                }
+                              }}
+                              className="absolute top-1.5 right-1.5 p-1.5 rounded-lg bg-red-600/90 hover:bg-red-600 text-white shadow-md transition-all sm:opacity-0 sm:group-hover:opacity-100"
+                              title="Eliminar imagen"
+                            >
+                              <Trash2 size={13} />
+                            </button>
                           </div>
-                          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-                            {roles.map((role, roleIndex) => (
-                              <div key={roleIndex} onClick={() => setPagePasteTarget(`role-${roleIndex}`)} className={`p-6 rounded-2xl border ${theme === 'dark' ? 'border-primary/20 bg-[#0f1419]' : 'border-blue-100 bg-white'} shadow-lg hover:shadow-xl transition-all duration-300 relative group`}>
-                                <div className="flex items-center gap-4 mb-4">
-                                  <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center">
-                                    <Users size={24} className="text-primary" />
-                                  </div>
-                                  <input
-                                    type="text"
-                                    value={role.name}
-                                    onChange={(e) => {
-                                      const newRoles = [...roles];
-                                      newRoles[roleIndex].name = e.target.value;
-                                      setRoles(newRoles);
-                                    }}
-                                    className={`flex-1 px-3 py-2 ${theme === 'dark' ? 'bg-[#0f1419]' : 'bg-white'} border-2 border-primary/30 rounded-xl focus:outline-none focus:border-primary transition-all duration-300 ${theme === 'dark' ? 'text-white placeholder-gray-500' : 'text-gray-900 placeholder-gray-400'} text-xl font-bold`}
-                                    placeholder="Nombre del rol"
-                                  />
-                                </div>
-                                <textarea
-                                  value={role.description}
+                        ));
+                      })()}
+
+                      {/* Caja de subida directa */}
+                      <label
+                        htmlFor="paneles-upload-btn"
+                        className="aspect-video rounded-xl border-2 border-dashed border-white/20 hover:border-cyan-400/60 bg-black/20 flex flex-col items-center justify-center p-2 text-center text-zinc-400 hover:text-white cursor-pointer transition-all"
+                      >
+                        <Plus size={20} className="text-primary mb-1" />
+                        <span className="text-[11px] font-semibold">+ Agregar Imagen</span>
+                        <span className="text-[10px] text-zinc-500">o Ctrl+V</span>
+                      </label>
+                    </div>
+                  </div>
+
+                  {/* SECCIÓN 3: EQUIPO Y ROLES DEL SISTEMA (Cards ordenadas, adiós a las columnas infinitas) */}
+                  <div className="space-y-4">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <div>
+                        <h3 className="text-base font-bold flex items-center gap-2">
+                          <span>3. Sección de Roles / Módulos de Usuario</span>
+                          <span className="text-xs px-2.5 py-0.5 rounded-full font-mono font-bold bg-white/10 text-cyan-400">
+                            {roles.length} roles
+                          </span>
+                        </h3>
+                        <p className="text-xs text-zinc-400">Vistas según el perfil de usuario (ej. Administrador, Vendedor, Cliente).</p>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setRoles([...roles, { name: '', description: '', images: [] }]);
+                          setRolesNewImageUrls([...rolesNewImageUrls, '']);
+                          setRolesSelectedFiles([...rolesSelectedFiles, []]);
+                        }}
+                        className="px-3.5 py-2 rounded-xl text-xs font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 hover:bg-cyan-500/25 transition-all flex items-center gap-1.5 active:scale-95 self-start sm:self-auto"
+                      >
+                        <Plus size={14} />
+                        <span>+ Agregar Nuevo Rol</span>
+                      </button>
+                    </div>
+
+                    {/* Grid de Roles: 1 o 2 columnas balanceadas */}
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                      {roles.map((role, roleIndex) => {
+                        const isTarget = pagePasteTarget === `role-${roleIndex}`;
+                        const roleAllImages = [
+                          ...(role.images || []).map((img, idx) => ({ src: img, isNew: false, originalIndex: idx })),
+                          ...(rolesSelectedFiles[roleIndex] || []).map((file, idx) => ({ src: URL.createObjectURL(file), isNew: true, originalIndex: idx }))
+                        ];
+
+                        return (
+                          <div
+                            key={roleIndex}
+                            onClick={() => setPagePasteTarget(`role-${roleIndex}`)}
+                            className={`p-4 sm:p-5 rounded-2xl border transition-all ${
+                              isTarget
+                                ? 'border-cyan-500/60 bg-cyan-500/[0.04]'
+                                : theme === 'dark' ? 'bg-black/30 border-white/10' : 'bg-white border-zinc-200'
+                            } shadow-md space-y-3`}
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <div className="flex items-center gap-2 flex-1">
+                                <span className="text-base">👤</span>
+                                <input
+                                  type="text"
+                                  value={role.name}
                                   onChange={(e) => {
-                                    const newRoles = [...roles];
-                                    newRoles[roleIndex].description = e.target.value;
-                                    setRoles(newRoles);
+                                    const next = [...roles];
+                                    next[roleIndex].name = e.target.value;
+                                    setRoles(next);
                                   }}
-                                  className={`w-full px-3 py-2 mb-4 ${theme === 'dark' ? 'bg-[#0f1419]' : 'bg-white'} border-2 border-primary/30 rounded-xl focus:outline-none focus:border-primary transition-all duration-300 ${theme === 'dark' ? 'text-white placeholder-gray-500' : 'text-gray-900 placeholder-gray-400'}`}
-                                  rows={3}
-                                  placeholder="Descripción del rol en el proyecto..."
+                                  className={`flex-1 px-3 py-1.5 rounded-lg border text-sm font-bold transition-all focus:outline-none focus:border-primary ${
+                                    theme === 'dark' ? 'bg-black/40 border-white/10 text-white' : 'bg-zinc-50 border-zinc-200 text-zinc-900'
+                                  }`}
+                                  placeholder="Ej: DUEÑO, VENDEDOR, CLIENTE"
                                 />
-                                <p className="mb-2 text-[11px] opacity-60">Clic aquí y pega imágenes con Ctrl+V.</p>
-                                <div className="grid grid-cols-2 gap-2">
-                                  {(() => {
-                                    const roleImages = [
-                                      ...role.images.map((img, idx) => ({ src: img, isNew: false, originalIndex: idx })),
-                                      ...(rolesSelectedFiles[roleIndex] || []).map((file, idx) => ({ src: URL.createObjectURL(file), isNew: true, originalIndex: idx }))
-                                    ];
-                                    return roleImages.map((image, imgIndex) => (
-                                      <div key={`${image.isNew ? 'new' : 'old'}-${imgIndex}`} className={`aspect-square rounded-lg overflow-hidden relative group ${image.isNew ? 'border-2 border-yellow-500/50' : ''}`}>
-                                        <img
-                                          src={image.src}
-                                          alt={`${role.name} ${imgIndex + 1}`}
-                                          className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
-                                        />
-                                        {image.isNew && (
-                                          <div className="absolute top-1 left-1 bg-yellow-500 text-black px-1 py-0.5 rounded text-xs font-bold">
-                                            NUEVO
-                                          </div>
-                                        )}
-                                        <button
-                                          type="button"
-                                          onClick={() => {
-                                            if (image.isNew) {
-                                              const newFiles = [...rolesSelectedFiles];
-                                              newFiles[roleIndex] = (newFiles[roleIndex] || []).filter((_, i) => i !== image.originalIndex);
-                                              setRolesSelectedFiles(newFiles);
-                                            } else {
-                                              const newRoles = [...roles];
-                                              newRoles[roleIndex].images = newRoles[roleIndex].images.filter((_, i) => i !== image.originalIndex);
-                                              setRoles(newRoles);
-                                            }
-                                          }}
-                                          className="absolute top-1 right-1 p-1 rounded bg-red-500/80 hover:bg-red-500 text-white opacity-0 group-hover:opacity-100 transition-opacity"
-                                        >
-                                          <Trash2 size={12} />
-                                        </button>
-                                      </div>
-                                    ));
-                                  })()}
-                                  <div className="aspect-square rounded-lg border-2 border-dashed border-primary/30 flex items-center justify-center">
-                                    <input
-                                      type="file"
-                                      multiple
-                                      onChange={(e) => {
-                                        if (e.target.files) {
-                                          const newFiles = [...rolesSelectedFiles];
-                                          newFiles[roleIndex] = [...(newFiles[roleIndex] || []), ...Array.from(e.target.files)];
-                                          setRolesSelectedFiles(newFiles);
-                                        }
-                                      }}
-                                      className="hidden"
-                                      id={`role-upload-${roleIndex}`}
-                                    />
-                                    <label htmlFor={`role-upload-${roleIndex}`} className="cursor-pointer text-center">
-                                      <Plus size={20} className="text-primary mx-auto mb-1" />
-                                      <span className="text-xs text-primary">Agregar</span>
-                                    </label>
-                                  </div>
-                                </div>
+                              </div>
+
+                              <div className="flex items-center gap-1.5 shrink-0">
                                 <button
                                   type="button"
-                                  onClick={() => setRoles(roles.filter((_, i) => i !== roleIndex))}
-                                  className="absolute top-2 right-2 p-2 rounded-lg bg-red-500/80 hover:bg-red-500 text-white opacity-0 group-hover:opacity-100 transition-opacity"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    handlePasteButtonClick(`role-${roleIndex}`);
+                                  }}
+                                  className="px-2 py-1 rounded-lg text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30 hover:bg-amber-500/30 transition-colors flex items-center gap-1"
+                                  title="Pegar imagen en este rol"
                                 >
-                                  <Trash2 size={16} />
+                                  <Copy size={11} />
+                                  <span>Pegar</span>
                                 </button>
-                              </div>
-                            ))}
-                            <div className={`p-6 rounded-2xl border-2 border-dashed ${theme === 'dark' ? 'border-primary/20 bg-[#0f1419]/50' : 'border-blue-200/60 bg-blue-50'} flex items-center justify-center cursor-pointer hover:border-primary/50 transition-all duration-300`} onClick={() => {
-                              setRoles([...roles, { name: '', description: '', images: [] }]);
-                              setRolesNewImageUrls([...rolesNewImageUrls, '']);
-                              setRolesSelectedFiles([...rolesSelectedFiles, []]);
-                            }}>
-                              <div className="text-center">
-                                <Plus size={48} className="text-primary mx-auto mb-4" />
-                                <span className="text-primary font-medium">Agregar Miembro del Equipo</span>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      </section>
 
-                      {/* Sección de Autenticación */}
-                      <section className={`py-20 px-4 ${theme === 'dark' ? 'bg-[#0f1419]' : 'bg-white'}`} onClick={() => setPagePasteTarget('auth')}>
-                        <div className="max-w-7xl mx-auto">
-                          <div className="grid lg:grid-cols-2 gap-12 items-center">
-                            <div>
-                              <h2 className={`text-4xl font-bold mb-6 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>Sección de Autenticación</h2>
-                              <textarea
-                                value={authText}
-                                onChange={(e) => setAuthText(e.target.value)}
-                                className={`w-full px-4 py-3 ${theme === 'dark' ? 'bg-[#0f1419]' : 'bg-white'} border-2 border-primary/30 rounded-xl focus:outline-none focus:border-primary transition-all duration-300 ${theme === 'dark' ? 'text-white placeholder-gray-500' : 'text-gray-900 placeholder-gray-400'} text-lg leading-relaxed`}
-                                rows={6}
-                                placeholder="Describe el sistema de autenticación o login del proyecto..."
-                              />
-                              <p className="mt-2 text-[11px] opacity-60">Haz clic en esta sección y pega imágenes con Ctrl+V.</p>
-                            </div>
-                            <div className="grid grid-cols-2 gap-4">
-                              {(() => {
-                                const authAllImages = [
-                                  ...authImages.map((img, idx) => ({ src: img, isNew: false, originalIndex: idx })),
-                                  ...authSelectedFiles.map((file, idx) => ({ src: URL.createObjectURL(file), isNew: true, originalIndex: idx }))
-                                ];
-                                return authAllImages.map((image, imgIndex) => (
-                                  <div key={`${image.isNew ? 'new' : 'old'}-${imgIndex}`} className={`aspect-square rounded-xl overflow-hidden relative group ${image.isNew ? 'border-2 border-yellow-500/50' : ''}`}>
-                                    <img
-                                      src={image.src}
-                                      alt={`Autenticación ${imgIndex + 1}`}
-                                      className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
-                                    />
-                                    {image.isNew && (
-                                      <div className="absolute top-2 left-2 bg-yellow-500 text-black px-2 py-1 rounded text-xs font-bold">
-                                        NUEVO
-                                      </div>
-                                    )}
-                                    <button
-                                      type="button"
-                                      onClick={() => {
-                                        if (image.isNew) {
-                                          setAuthSelectedFiles(authSelectedFiles.filter((_, i) => i !== image.originalIndex));
-                                        } else {
-                                          setAuthImages(authImages.filter((_, i) => i !== image.originalIndex));
-                                        }
-                                      }}
-                                      className="absolute top-2 right-2 p-2 rounded-lg bg-red-500/80 hover:bg-red-500 text-white opacity-0 group-hover:opacity-100 transition-opacity"
-                                    >
-                                      <Trash2 size={16} />
-                                    </button>
-                                  </div>
-                                ));
-                              })()}
-                              <div className="aspect-square rounded-xl border-2 border-dashed border-primary/30 flex items-center justify-center">
                                 <input
                                   type="file"
                                   multiple
+                                  accept="image/*"
                                   onChange={(e) => {
-                                    if (e.target.files) setAuthSelectedFiles([...authSelectedFiles, ...Array.from(e.target.files)]);
+                                    if (e.target.files) {
+                                      const newFiles = [...rolesSelectedFiles];
+                                      newFiles[roleIndex] = [...(newFiles[roleIndex] || []), ...Array.from(e.target.files)];
+                                      setRolesSelectedFiles(newFiles);
+                                    }
                                   }}
                                   className="hidden"
-                                  id="auth-upload"
+                                  id={`role-upload-${roleIndex}`}
                                 />
-                                <label htmlFor="auth-upload" className="cursor-pointer text-center">
-                                  <Plus size={32} className="text-primary mx-auto mb-2" />
-                                  <span className="text-sm text-primary">Agregar Imágenes</span>
+                                <label
+                                  htmlFor={`role-upload-${roleIndex}`}
+                                  className="px-2 py-1 rounded-lg text-[11px] font-bold bg-white/10 hover:bg-white/20 text-zinc-300 cursor-pointer transition-colors"
+                                >
+                                  📁 Subir
+                                </label>
+
+                                {roles.length > 1 && (
+                                  <button
+                                    type="button"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      setRoles(roles.filter((_, i) => i !== roleIndex));
+                                    }}
+                                    className="p-1 rounded-lg text-red-400 hover:text-white hover:bg-red-500/20 transition-colors"
+                                    title="Eliminar rol"
+                                  >
+                                    <Trash2 size={14} />
+                                  </button>
+                                )}
+                              </div>
+                            </div>
+
+                            <textarea
+                              value={role.description}
+                              onChange={(e) => {
+                                const next = [...roles];
+                                next[roleIndex].description = e.target.value;
+                                setRoles(next);
+                              }}
+                              className={`w-full px-3 py-2 rounded-lg border text-xs transition-all focus:outline-none focus:border-primary leading-relaxed ${
+                                theme === 'dark' ? 'bg-black/30 border-white/10 text-white' : 'bg-zinc-50 border-zinc-200 text-zinc-900'
+                              }`}
+                              rows={2}
+                              placeholder="Responsabilidades y accesos de este rol..."
+                            />
+
+                            {/* Grid compacto de imágenes del rol */}
+                            <div className="space-y-1.5">
+                              <div className="flex items-center justify-between text-[11px] text-zinc-400 font-mono">
+                                <span>Capturas asignadas ({roleAllImages.length})</span>
+                                {isTarget && <span className="text-cyan-400 font-bold">Pegado activo aquí</span>}
+                              </div>
+
+                              <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2">
+                                {roleAllImages.map((img, imgIdx) => (
+                                  <div key={imgIdx} className="aspect-square rounded-lg overflow-hidden relative group bg-black/50 border border-white/10">
+                                    <img src={img.src} alt="" className="w-full h-full object-cover" />
+                                    {img.isNew && (
+                                      <span className="absolute top-1 left-1 px-1 py-0.2 rounded text-[8px] font-bold bg-amber-400 text-black">
+                                        NUEVA
+                                      </span>
+                                    )}
+                                    <button
+                                      type="button"
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        if (img.isNew) {
+                                          const next = [...rolesSelectedFiles];
+                                          next[roleIndex] = (next[roleIndex] || []).filter((_, i) => i !== img.originalIndex);
+                                          setRolesSelectedFiles(next);
+                                        } else {
+                                          const next = [...roles];
+                                          next[roleIndex].images = next[roleIndex].images.filter((_, i) => i !== img.originalIndex);
+                                          setRoles(next);
+                                        }
+                                      }}
+                                      className="absolute top-1 right-1 p-1 rounded bg-red-600 text-white shadow transition-all sm:opacity-0 sm:group-hover:opacity-100"
+                                      title="Eliminar"
+                                    >
+                                      <Trash2 size={11} />
+                                    </button>
+                                  </div>
+                                ))}
+
+                                <label
+                                  htmlFor={`role-upload-${roleIndex}`}
+                                  className="aspect-square rounded-lg border-2 border-dashed border-white/20 hover:border-cyan-400 bg-black/20 flex flex-col items-center justify-center text-center text-zinc-400 hover:text-white cursor-pointer transition-colors"
+                                >
+                                  <Plus size={16} className="text-primary mb-0.5" />
+                                  <span className="text-[10px] font-semibold">+ Foto</span>
                                 </label>
                               </div>
                             </div>
                           </div>
-                        </div>
-                      </section>
+                        );
+                      })}
                     </div>
                   </div>
 
-                  {/* Save Button */}
-                  <div className="flex items-center gap-3 mt-8">
+                  {/* SECCIÓN 4: AUTENTICACIÓN Y SEGURIDAD */}
+                  <div
+                    onClick={() => setPagePasteTarget('auth')}
+                    className={`p-5 sm:p-6 rounded-2xl border transition-all ${
+                      pagePasteTarget === 'auth'
+                        ? 'border-cyan-500/50 bg-cyan-500/[0.03]'
+                        : theme === 'dark' ? 'bg-black/20 border-white/5' : 'bg-zinc-50 border-zinc-200'
+                    }`}
+                  >
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <h3 className="text-base font-bold">4. Sección de Autenticación y Seguridad</h3>
+                          <span className="text-xs px-2.5 py-0.5 rounded-full font-mono font-bold bg-white/10 text-cyan-400">
+                            {authImages.length + authSelectedFiles.length} capturas
+                          </span>
+                          {pagePasteTarget === 'auth' && (
+                            <span className="text-[10px] px-2 py-0.5 rounded-full bg-cyan-500 text-black font-mono font-bold">
+                              Objetivo Activo
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-xs text-zinc-400 mt-0.5">Pantallas de login, registro, 2FA y control de permisos.</p>
+                      </div>
+
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handlePasteButtonClick('auth');
+                          }}
+                          className="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30 hover:bg-amber-500/30 transition-colors flex items-center gap-1.5"
+                        >
+                          <Copy size={13} />
+                          <span>📋 Pegar aquí (Ctrl+V)</span>
+                        </button>
+                        <input
+                          type="file"
+                          multiple
+                          accept="image/*"
+                          onChange={(e) => {
+                            if (e.target.files) setAuthSelectedFiles([...authSelectedFiles, ...Array.from(e.target.files)]);
+                          }}
+                          className="hidden"
+                          id="auth-upload-btn"
+                        />
+                        <label
+                          htmlFor="auth-upload-btn"
+                          className="px-3 py-1.5 rounded-lg text-xs font-bold bg-white/10 hover:bg-white/20 text-zinc-200 cursor-pointer transition-colors flex items-center gap-1.5"
+                        >
+                          <Plus size={13} />
+                          <span>📁 Subir Archivos</span>
+                        </label>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                      <div className="lg:col-span-5">
+                        <label className="block text-xs font-semibold mb-1 text-zinc-300">Descripción del Sistema de Autenticación</label>
+                        <textarea
+                          value={authText}
+                          onChange={(e) => setAuthText(e.target.value)}
+                          className={`w-full px-3.5 py-2.5 rounded-xl border text-sm leading-relaxed transition-all focus:outline-none focus:border-primary ${
+                            theme === 'dark' ? 'bg-black/40 border-white/10 text-white' : 'bg-white border-zinc-200 text-zinc-900'
+                          }`}
+                          rows={4}
+                          placeholder="Describe el flujo de autenticación, JWT, roles o políticas de acceso..."
+                        />
+                      </div>
+
+                      <div className="lg:col-span-7">
+                        <label className="block text-xs font-semibold mb-1 text-zinc-300">Capturas de Autenticación</label>
+                        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+                          {(() => {
+                            const allAuth = [
+                              ...authImages.map((img, idx) => ({ src: img, isNew: false, originalIndex: idx })),
+                              ...authSelectedFiles.map((file, idx) => ({ src: URL.createObjectURL(file), isNew: true, originalIndex: idx }))
+                            ];
+
+                            return allAuth.map((imgItem, idx) => (
+                              <div key={idx} className="aspect-square rounded-xl overflow-hidden relative group bg-black/40 border border-white/10 shadow-sm">
+                                <img src={imgItem.src} alt="" className="w-full h-full object-cover" />
+                                {imgItem.isNew && (
+                                  <span className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-400 text-black">
+                                    NUEVA
+                                  </span>
+                                )}
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    if (imgItem.isNew) {
+                                      setAuthSelectedFiles(authSelectedFiles.filter((_, i) => i !== imgItem.originalIndex));
+                                    } else {
+                                      setAuthImages(authImages.filter((_, i) => i !== imgItem.originalIndex));
+                                    }
+                                  }}
+                                  className="absolute top-1.5 right-1.5 p-1.5 rounded-lg bg-red-600/90 hover:bg-red-600 text-white shadow-md transition-all sm:opacity-0 sm:group-hover:opacity-100"
+                                  title="Eliminar"
+                                >
+                                  <Trash2 size={13} />
+                                </button>
+                              </div>
+                            ));
+                          })()}
+
+                          <label
+                            htmlFor="auth-upload-btn"
+                            className="aspect-square rounded-xl border-2 border-dashed border-white/20 hover:border-cyan-400/60 bg-black/20 flex flex-col items-center justify-center p-2 text-center text-zinc-400 hover:text-white cursor-pointer transition-all"
+                          >
+                            <Plus size={20} className="text-primary mb-1" />
+                            <span className="text-[11px] font-semibold">+ Agregar</span>
+                            <span className="text-[10px] text-zinc-500">o Ctrl+V</span>
+                          </label>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* BARRA INFERIOR DE GUARDADO */}
+                  <div className="flex flex-col sm:flex-row items-center gap-3 pt-6 border-t border-white/10">
                     <button
-                      type="submit"
+                      type="button"
                       onClick={handleSubmit}
-                      className="flex-1 px-6 py-3 rounded-xl font-semibold shadow-xl transition-all duration-300 cursor-pointer"
+                      className="w-full sm:flex-1 py-3.5 px-6 rounded-xl font-bold text-sm shadow-xl transition-all active:scale-95 cursor-pointer flex items-center justify-center gap-2"
                       style={{
                         backgroundColor: themeSettings.primary_color,
                         color: themeSettings.primary_foreground,
-                        boxShadow: `0 4px 20px ${themeSettings.primary_color}40`
+                        boxShadow: `0 4px 24px ${themeSettings.primary_color}40`
                       }}
                     >
-                      Guardar Cambios
+                      <Check size={18} />
+                      <span>Guardar Todos los Cambios en la Página</span>
                     </button>
+
                     <button
                       type="button"
                       onClick={() => {
-                        setFormData({ title: '', description: '', link: '', github_link: '', technologies: '', status: 'COMPLETADO', project_type: 'personal', company: '', is_full_page: false, featured: false, content_structure: {} });
-                        setImageUrls([]);
-                        setSelectedFiles([]);
                         setEditingId(null);
-                        // Reset section states
-                        setLandingText('');
-                        setLandingDesktopImage('');
-                        setLandingMobileImage('');
-                        setLandingDesktopFile(null);
-                        setLandingMobileFile(null);
-                        setPanelesText('');
-                        setPanelesImages([]);
-                        setPanelesNewImageUrl('');
-                        setPanelesSelectedFiles([]);
-                        setRoles([{ name: '', description: '', images: [] }]);
-                        setRolesNewImageUrls(['']);
-                        setRolesSelectedFiles([[]]);
-                        setAuthText('');
-                        setAuthImages([]);
-                        setAuthNewImageUrl('');
-                        setAuthSelectedFiles([]);
                       }}
-                      className="p-3 rounded-xl bg-red-500/10 hover:bg-red-500/20 border border-red-500/20 hover:border-red-500/50 transition-all duration-300"
+                      className="w-full sm:w-auto px-5 py-3.5 rounded-xl bg-white/10 hover:bg-white/15 text-zinc-300 font-semibold text-sm transition-all"
                     >
-                      <X size={16} className="text-red-400" />
+                      Cancelar
                     </button>
                   </div>
+
                 </div>
               </div>
             )}

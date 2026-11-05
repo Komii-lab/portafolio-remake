@@ -1,0 +1,522 @@
+{
+  "Dashboard": {
+    "innerWidth": 390,
+    "rootScrollWidth": 390,
+    "rootClientWidth": 390,
+    "bodyScrollWidth": 390,
+    "bodyScrollHeight": 844,
+    "offenders": []
+  },
+  "Proyectos": {
+    "innerWidth": 390,
+    "rootScrollWidth": 383,
+    "rootClientWidth": 383,
+    "bodyScrollWidth": 383,
+    "bodyScrollHeight": 4214,
+    "offenders": [
+      {
+        "tag": "DIV",
+        "id": "",
+        "cls": "absolute -top-40 -right-40 w-80 h-80 bg-primary/5 rounded-full blur-3xl animate-pulse",
+        "text": "",
+        "left": 223,
+        "right": 543,
+        "width": 320,
+        "overflowX": "visible",
+        "position": "absolute"
+      },
+      {
+        "tag": "DIV",
+        "id": "",
+        "cls": "absolute -bottom-40 -left-40 w-80 h-80 bg-secondary/5 rounded-full blur-3xl animate-pulse",
+        "text": "",
+        "left": -160,
+        "right": 160,
+        "width": 320,
+        "overflowX": "visible",
+        "position": "absolute"
+      }
+    ]
+  },
+  "Páginas": {
+    "innerWidth": 390,
+    "rootScrollWidth": 390,
+    "rootClientWidth": 390,
+    "bodyScrollWidth": 390,
+    "bodyScrollHeight": 844,
+    "offenders": [
+      {
+        "tag": "DIV",
+        "id": "",
+        "cls": "absolute -top-40 -right-40 w-80 h-80 bg-primary/5 rounded-full blur-3xl animate-pulse",
+        "text": "",
+        "left": 230,
+        "right": 550,
+        "width": 320,
+        "overflowX": "visible",
+        "position": "absolute"
+      },
+      {
+        "tag": "DIV",
+        "id": "",
+        "cls": "absolute -bottom-40 -left-40 w-80 h-80 bg-secondary/5 rounded-full blur-3xl animate-pulse",
+        "text": "",
+        "left": -160,
+        "right": 160,
+        "width": 320,
+        "overflowX": "visible",
+        "position": "absolute"
+      }
+    ]
+  },
+  "Mensajes": {
+    "innerWidth": 390,
+    "rootScrollWidth": 390,
+    "rootClientWidth": 390,
+    "bodyScrollWidth": 390,
+    "bodyScrollHeight": 844,
+    "offenders": [
+      {
+        "tag": "DIV",
+        "id": "",
+        "cls": "absolute -top-40 -right-40 w-80 h-80 bg-primary/5 rounded-full blur-3xl animate-pulse",
+        "text": "",
+        "left": 230,
+        "right": 550,
+        "width": 320,
+        "overflowX": "visible",
+        "position": "absolute"
+      },
+      {
+        "tag": "DIV",
+        "id": "",
+        "cls": "absolute -bottom-40 -left-40 w-80 h-80 bg-secondary/5 rounded-full blur-3xl animate-pulse",
+        "text": "",
+        "left": -160,
+        "right": 160,
+        "width": 320,
+        "overflowX": "visible",
+        "position": "absolute"
+      }
+    ]
+  },
+  "Habilidades": {
+    "innerWidth": 390,
+    "rootScrollWidth": 383,
+    "rootClientWidth": 383,
+    "bodyScrollWidth": 383,
+    "bodyScrollHeight": 2439,
+    "offenders": [
+      {
+        "tag": "DIV",
+        "id": "",
+        "cls": "absolute -top-40 -right-40 w-80 h-80 bg-primary/5 rounded-full blur-3xl animate-pulse",
+        "text": "",
+        "left": 223,
+        "right": 543,
+        "width": 320,
+        "overflowX": "visible",
+        "position": "absolute"
+      },
+      {
+        "tag": "DIV",
+        "id": "",
+        "cls": "absolute -bottom-40 -left-40 w-80 h-80 bg-secondary/5 rounded-full blur-3xl animate-pulse",
+        "text": "",
+        "left": -160,
+        "right": 160,
+        "width": 320,
+        "overflowX": "visible",
+        "position": "absolute"
+      }
+    ]
+  },
+  "Hero": {
+    "innerWidth": 390,
+    "rootScrollWidth": 383,
+    "rootClientWidth": 383,
+    "bodyScrollWidth": 383,
+    "bodyScrollHeight": 1589,
+    "offenders": [
+      {
+        "tag": "DIV",
+        "id": "",
+        "cls": "absolute -top-40 -right-40 w-80 h-80 bg-primary/5 rounded-full blur-3xl animate-pulse",
+        "text": "",
+        "left": 223,
+        "right": 543,
+        "width": 320,
+        "overflowX": "visible",
+        "position": "absolute"
+      },
+      {
+        "tag": "DIV",
+        "id": "",
+        "cls": "absolute -bottom-40 -left-40 w-80 h-80 bg-secondary/5 rounded-full blur-3xl animate-pulse",
+        "text": "",
+        "left": -160,
+        "right": 160,
+        "width": 320,
+        "overflowX": "visible",
+        "position": "absolute"
+      }
+    ]
+  },
+  "Experiencia": {
+    "innerWidth": 390,
+    "rootScrollWidth": 383,
+    "rootClientWidth": 383,
+    "bodyScrollWidth": 383,
+    "bodyScrollHeight": 2904,
+    "offenders": [
+      {
+        "tag": "DIV",
+        "id": "",
+        "cls": "absolute -top-40 -right-40 w-80 h-80 bg-primary/5 rounded-full blur-3xl animate-pulse",
+        "text": "",
+        "left": 223,
+        "right": 543,
+        "width": 320,
+        "overflowX": "visible",
+        "position": "absolute"
+      },
+      {
+        "tag": "DIV",
+        "id": "",
+        "cls": "absolute -bottom-40 -left-40 w-80 h-80 bg-secondary/5 rounded-full blur-3xl animate-pulse",
+        "text": "",
+        "left": -160,
+        "right": 160,
+        "width": 320,
+        "overflowX": "visible",
+        "position": "absolute"
+      }
+    ]
+  },
+  "Empresas": {
+    "innerWidth": 390,
+    "rootScrollWidth": 390,
+    "rootClientWidth": 390,
+    "bodyScrollWidth": 390,
+    "bodyScrollHeight": 844,
+    "offenders": [
+      {
+        "tag": "DIV",
+        "id": "",
+        "cls": "absolute -top-40 -right-40 w-80 h-80 bg-primary/5 rounded-full blur-3xl animate-pulse",
+        "text": "",
+        "left": 230,
+        "right": 550,
+        "width": 320,
+        "overflowX": "visible",
+        "position": "absolute"
+      },
+      {
+        "tag": "DIV",
+        "id": "",
+        "cls": "absolute -bottom-40 -left-40 w-80 h-80 bg-secondary/5 rounded-full blur-3xl animate-pulse",
+        "text": "",
+        "left": -160,
+        "right": 160,
+        "width": 320,
+        "overflowX": "visible",
+        "position": "absolute"
+      }
+    ]
+  },
+  "Recomendaciones": {
+    "innerWidth": 390,
+    "rootScrollWidth": 383,
+    "rootClientWidth": 383,
+    "bodyScrollWidth": 383,
+    "bodyScrollHeight": 1454,
+    "offenders": [
+      {
+        "tag": "DIV",
+        "id": "",
+        "cls": "absolute -top-40 -right-40 w-80 h-80 bg-primary/5 rounded-full blur-3xl animate-pulse",
+        "text": "",
+        "left": 223,
+        "right": 543,
+        "width": 320,
+        "overflowX": "visible",
+        "position": "absolute"
+      },
+      {
+        "tag": "DIV",
+        "id": "",
+        "cls": "absolute -bottom-40 -left-40 w-80 h-80 bg-secondary/5 rounded-full blur-3xl animate-pulse",
+        "text": "",
+        "left": -160,
+        "right": 160,
+        "width": 320,
+        "overflowX": "visible",
+        "position": "absolute"
+      }
+    ]
+  },
+  "CV": {
+    "innerWidth": 390,
+    "rootScrollWidth": 383,
+    "rootClientWidth": 383,
+    "bodyScrollWidth": 383,
+    "bodyScrollHeight": 1051,
+    "offenders": [
+      {
+        "tag": "DIV",
+        "id": "",
+        "cls": "absolute -top-40 -right-40 w-80 h-80 bg-primary/5 rounded-full blur-3xl animate-pulse",
+        "text": "",
+        "left": 223,
+        "right": 543,
+        "width": 320,
+        "overflowX": "visible",
+        "position": "absolute"
+      },
+      {
+        "tag": "DIV",
+        "id": "",
+        "cls": "absolute -bottom-40 -left-40 w-80 h-80 bg-secondary/5 rounded-full blur-3xl animate-pulse",
+        "text": "",
+        "left": -160,
+        "right": 160,
+        "width": 320,
+        "overflowX": "visible",
+        "position": "absolute"
+      }
+    ]
+  },
+  "Intrusiones": {
+    "innerWidth": 390,
+    "rootScrollWidth": 390,
+    "rootClientWidth": 390,
+    "bodyScrollWidth": 390,
+    "bodyScrollHeight": 844,
+    "offenders": [
+      {
+        "tag": "DIV",
+        "id": "",
+        "cls": "absolute -top-40 -right-40 w-80 h-80 bg-primary/5 rounded-full blur-3xl animate-pulse",
+        "text": "",
+        "left": 230,
+        "right": 550,
+        "width": 320,
+        "overflowX": "visible",
+        "position": "absolute"
+      },
+      {
+        "tag": "DIV",
+        "id": "",
+        "cls": "absolute -bottom-40 -left-40 w-80 h-80 bg-secondary/5 rounded-full blur-3xl animate-pulse",
+        "text": "",
+        "left": -160,
+        "right": 160,
+        "width": 320,
+        "overflowX": "visible",
+        "position": "absolute"
+      }
+    ]
+  },
+  "Colores y Tema": {
+    "innerWidth": 390,
+    "rootScrollWidth": 383,
+    "rootClientWidth": 383,
+    "bodyScrollWidth": 383,
+    "bodyScrollHeight": 2767,
+    "offenders": [
+      {
+        "tag": "DIV",
+        "id": "",
+        "cls": "absolute -top-40 -right-40 w-80 h-80 bg-primary/5 rounded-full blur-3xl animate-pulse",
+        "text": "",
+        "left": 223,
+        "right": 543,
+        "width": 320,
+        "overflowX": "visible",
+        "position": "absolute"
+      },
+      {
+        "tag": "DIV",
+        "id": "",
+        "cls": "absolute -bottom-40 -left-40 w-80 h-80 bg-secondary/5 rounded-full blur-3xl animate-pulse",
+        "text": "",
+        "left": -160,
+        "right": 160,
+        "width": 320,
+        "overflowX": "visible",
+        "position": "absolute"
+      },
+      {
+        "tag": "DIV",
+        "id": "",
+        "cls": "absolute -top-20 -right-20 w-64 h-64 rounded-full blur-[80px] pointer-events-none opacity-30",
+        "text": "",
+        "left": 190,
+        "right": 446,
+        "width": 256,
+        "overflowX": "visible",
+        "position": "absolute"
+      }
+    ]
+  },
+  "App Móvil (APK)": {
+    "innerWidth": 390,
+    "rootScrollWidth": 383,
+    "rootClientWidth": 383,
+    "bodyScrollWidth": 383,
+    "bodyScrollHeight": 2714,
+    "offenders": [
+      {
+        "tag": "DIV",
+        "id": "",
+        "cls": "absolute -top-40 -right-40 w-80 h-80 bg-primary/5 rounded-full blur-3xl animate-pulse",
+        "text": "",
+        "left": 223,
+        "right": 543,
+        "width": 320,
+        "overflowX": "visible",
+        "position": "absolute"
+      },
+      {
+        "tag": "DIV",
+        "id": "",
+        "cls": "absolute -bottom-40 -left-40 w-80 h-80 bg-secondary/5 rounded-full blur-3xl animate-pulse",
+        "text": "",
+        "left": -160,
+        "right": 160,
+        "width": 320,
+        "overflowX": "visible",
+        "position": "absolute"
+      }
+    ]
+  },
+  "Editor Ventify": {
+    "innerWidth": 390,
+    "rootScrollWidth": 383,
+    "rootClientWidth": 383,
+    "bodyScrollWidth": 510,
+    "bodyScrollHeight": 9945,
+    "offenders": [
+      {
+        "tag": "DIV",
+        "cls": "absolute -top-40 -right-40 w-80 h-80 bg-primary/5 rounded-full blur-3xl animate-pulse",
+        "text": "",
+        "left": 223,
+        "right": 543,
+        "width": 320
+      },
+      {
+        "tag": "DIV",
+        "cls": "absolute -bottom-40 -left-40 w-80 h-80 bg-secondary/5 rounded-full blur-3xl animate-pulse",
+        "text": "",
+        "left": -160,
+        "right": 160,
+        "width": 320
+      },
+      {
+        "tag": "ASIDE",
+        "cls": "fixed top-0 left-0 z-50 h-full w-72 transform transition-all duration-300 ease-in-out -translate-x-full lg:translate-x-0",
+        "text": "PanelAdmin4PrincipalDashboard0ContenidoProyectos8Páginas1Hero4CV1PerfilHabilidad",
+        "left": -288,
+        "right": 0,
+        "width": 288
+      },
+      {
+        "tag": "DIV",
+        "cls": "flex items-center justify-between p-5 border-b border-border-color",
+        "text": "PanelAdmin4",
+        "left": -288,
+        "right": -1,
+        "width": 287
+      },
+      {
+        "tag": "DIV",
+        "cls": "flex items-center gap-3",
+        "text": "PanelAdmin",
+        "left": -268,
+        "right": -162,
+        "width": 106
+      },
+      {
+        "tag": "DIV",
+        "cls": "relative",
+        "text": "",
+        "left": -268,
+        "right": -220,
+        "width": 48
+      },
+      {
+        "tag": "DIV",
+        "cls": "absolute inset-0 rounded-2xl blur-xl opacity-40 animate-pulse",
+        "text": "",
+        "left": -268,
+        "right": -220,
+        "width": 48
+      },
+      {
+        "tag": "DIV",
+        "cls": "relative w-12 h-12 rounded-2xl flex items-center justify-center shadow-lg transition-colors",
+        "text": "",
+        "left": -268,
+        "right": -220,
+        "width": 48
+      },
+      {
+        "tag": "svg",
+        "cls": "[object SVGAnimatedString]",
+        "text": "",
+        "left": -256,
+        "right": -232,
+        "width": 24
+      },
+      {
+        "tag": "path",
+        "cls": "[object SVGAnimatedString]",
+        "text": "",
+        "left": -254,
+        "right": -234,
+        "width": 20
+      },
+      {
+        "tag": "DIV",
+        "cls": "",
+        "text": "PanelAdmin",
+        "left": -208,
+        "right": -162,
+        "width": 46
+      },
+      {
+        "tag": "H1",
+        "cls": "text-lg font-bold transition-colors",
+        "text": "Panel",
+        "left": -208,
+        "right": -162,
+        "width": 46
+      },
+      {
+        "tag": "P",
+        "cls": "text-xs text-gray-400",
+        "text": "Admin",
+        "left": -208,
+        "right": -162,
+        "width": 46
+      },
+      {
+        "tag": "DIV",
+        "cls": "flex items-center gap-1",
+        "text": "4",
+        "left": -96,
+        "right": -21,
+        "width": 75
+      },
+      {
+        "tag": "BUTTON",
+        "cls": "relative p-2 rounded-lg transition-colors hover:bg-white/10",
+        "text": "4",
+        "left": -96,
+        "right": -61,
+        "width": 35
+      }
+    ]
+  }
+}
