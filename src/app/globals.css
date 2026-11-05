@@ -9,202 +9,95 @@
 @import "@fontsource/inter/800.css";
 @import "tailwindcss";
 
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
-
-/* Escala global: 100% en móvil, 150% en desktop */
-html {
-  font-size: 100%;
-}
-
-@media (min-width: 768px) {
-  html {
-    font-size: 125%;
-  }
-}
-
-@media (min-width: 1024px) {
-  html {
-    font-size: 150%;
-  }
-}
-
 /* =========================================
-   1. VARIABLES DE COLOR (PALETA SUAVE)
+   1. VARIABLES DE SISTEMA Y PALETA PROFESIONAL
    ========================================= */
 
-.gradient-title {
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  background-image: linear-gradient(to bottom right, var(--grad-title-from), var(--grad-title-via), var(--grad-title-to));
-}
-:root {
-  /* --- MODO CLARO (Optimizado para la vista) --- */
-  --background: #f8fafc;
-  --foreground: #0f172a;
-  --muted-foreground: #334155;
-  --primary: #22d3ee;
-  --primary-hover: #0ea5e9;
-  --secondary: #3b82f6;
-  --on-primary: #ffffff;
-  --border: #cbd5e1;
-  --input: #e2e8f0;
-  --card: #ffffff;
-  --card-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.06);
-
-  /* --- VARIABLES ADICIONALES PARA TODOS LOS COMPONENTES --- */
-  --surface: #f1f5f9;
-  --surface-alt: #f8fafc;
-  --text-primary: #0f172a;
-  --text-secondary: #1e293b;
-  --text-muted: #334155;
-  --border-color: #cbd5e1;
-  --border-subtle: #e2e8f0;
-  --card-bg: #ffffff;
-  --nav-bg: rgba(248, 250, 252, 0.8);
-  --nav-border: #cbd5e1;
-  --overlay: rgba(0, 0, 0, 0.05);
-  --code-bg: #f1f5f9;
-  --badge-bg: rgba(37, 99, 235, 0.1);
-  --tag-bg: rgba(0, 0, 0, 0.05);
-  --tag-border: rgba(0, 0, 0, 0.08);
-  --tag-text: #1e293b;
-  --glow-bg: rgba(34, 211, 238, 0.05);
-  --primary-dim: rgba(37, 99, 235, 0.15);
-  --hover-bg: rgba(0, 0, 0, 0.08);
-  --grad-title-from: #67e8f9;
-  --grad-title-via: #22d3ee;
-  --grad-title-to: #2563eb;
-}
-
+:root,
 .light {
-  /* --- MODO CLARO (Explícito) --- */
+  /* --- MODO CLARO (Limpio, moderno, alta legibilidad) --- */
   --background: #f8fafc;
   --foreground: #0f172a;
-  --muted-foreground: #334155;
-  --primary: #22d3ee;
-  --primary-hover: #0ea5e9;
-  --secondary: #3b82f6;
+  --muted-foreground: #475569;
+  --primary: #0284c7;
+  --primary-hover: #0369a1;
+  --secondary: #2563eb;
   --on-primary: #ffffff;
   --border: #cbd5e1;
   --input: #e2e8f0;
   --card: #ffffff;
-  --card-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.06);
-  --surface: #f1f5f9;
-  --surface-alt: #f8fafc;
+  --card-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.08);
+
+  --surface: #ffffff;
+  --surface-alt: #f1f5f9;
   --text-primary: #0f172a;
   --text-secondary: #1e293b;
-  --text-muted: #334155;
-  --border-color: #cbd5e1;
-  --border-subtle: #e2e8f0;
+  --text-muted: #64748b;
+  --border-color: #e2e8f0;
+  --border-subtle: #f1f5f9;
   --card-bg: #ffffff;
-  --nav-bg: rgba(248, 250, 252, 0.8);
-  --nav-border: #cbd5e1;
-  --overlay: rgba(0, 0, 0, 0.05);
+  --nav-bg: rgba(255, 255, 255, 0.85);
+  --nav-border: rgba(226, 232, 240, 0.8);
+  --overlay: rgba(15, 23, 42, 0.04);
   --code-bg: #f1f5f9;
-  --badge-bg: rgba(37, 99, 235, 0.1);
-  --tag-bg: rgba(0, 0, 0, 0.05);
-  --tag-border: rgba(0, 0, 0, 0.08);
-  --tag-text: #1e293b;
-  --glow-bg: rgba(34, 211, 238, 0.05);
-  --primary-dim: rgba(37, 99, 235, 0.15);
-  --hover-bg: rgba(0, 0, 0, 0.08);
-  --grad-title-from: #67e8f9;
-  --grad-title-via: #22d3ee;
+  --badge-bg: rgba(2, 132, 199, 0.08);
+  --tag-bg: rgba(241, 245, 249, 0.8);
+  --tag-border: #e2e8f0;
+  --tag-text: #0f172a;
+  --glow-bg: rgba(2, 132, 199, 0.08);
+  --primary-dim: rgba(2, 132, 199, 0.1);
+  --hover-bg: rgba(241, 245, 249, 0.9);
+  --grad-title-from: #0284c7;
+  --grad-title-via: #0ea5e9;
   --grad-title-to: #2563eb;
 }
 
 .dark {
-  /* --- MODO OSCURO (Profundo) --- */
-  --background: #020617;
-  --foreground: #f1f5f9;
+  /* --- MODO OSCURO (Profundo, de alto contraste de ingeniería) --- */
+  --background: #030712;
+  --foreground: #f8fafc;
   --muted-foreground: #94a3b8;
   --primary: #22d3ee;
-  --primary-hover: #0ea5e9;
-  --secondary: #60a5fa;
-  --on-primary: #ffffff;
+  --primary-hover: #06b6d4;
+  --secondary: #3b82f6;
+  --on-primary: #030712;
   --border: #1e293b;
   --input: #1e293b;
-  --card: #111827;
-  --card-shadow: none;
+  --card: #0b0f19;
+  --card-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
 
-  /* --- VARIABLES ADICIONALES PARA TODOS LOS COMPONENTES --- */
-  --surface: #0a0f18;
-  --surface-alt: #0f1419;
+  --surface: #070b14;
+  --surface-alt: #0d1322;
   --text-primary: #ffffff;
   --text-secondary: #f1f5f9;
   --text-muted: #94a3b8;
-  --border-color: #1e293b;
-  --border-subtle: rgba(255, 255, 255, 0.05);
-  --card-bg: #111827;
-  --nav-bg: rgba(2, 6, 23, 0.8);
-  --nav-border: #1e293b;
-  --overlay: rgba(0, 0, 0, 0.4);
-  --code-bg: #020617;
-  --badge-bg: rgba(59, 130, 246, 0.15);
-  --tag-bg: rgba(255, 255, 255, 0.05);
-  --tag-border: rgba(255, 255, 255, 0.1);
-  --tag-text: #94a3b8;
-  --glow-bg: rgba(34, 211, 238, 0.1);
-  --primary-dim: rgba(59, 130, 246, 0.15);
-  --hover-bg: #1e293b;
+  --border-color: rgba(255, 255, 255, 0.08);
+  --border-subtle: rgba(255, 255, 255, 0.04);
+  --card-bg: #0b0f19;
+  --nav-bg: rgba(3, 7, 18, 0.82);
+  --nav-border: rgba(255, 255, 255, 0.08);
+  --overlay: rgba(0, 0, 0, 0.45);
+  --code-bg: #030712;
+  --badge-bg: rgba(34, 211, 238, 0.12);
+  --tag-bg: rgba(255, 255, 255, 0.04);
+  --tag-border: rgba(255, 255, 255, 0.08);
+  --tag-text: #e2e8f0;
+  --glow-bg: rgba(34, 211, 238, 0.12);
+  --primary-dim: rgba(34, 211, 238, 0.15);
+  --hover-bg: rgba(255, 255, 255, 0.06);
   --grad-title-from: #67e8f9;
   --grad-title-via: #22d3ee;
-  --grad-title-to: #2563eb;
+  --grad-title-to: #60a5fa;
 }
 
-/* Override para MODO CLARO - corrige colores hardcodeados oscuros */
-.light .text-cyan-300,
-.light .text-cyan-400 {
-  color: #0f766e !important;
-}
-.light .text-cyan-200 {
-  color: #115e59 !important;
-}
-.light .text-emerald-400 {
-  color: #047857 !important;
-}
-.light .text-amber-400 {
-  color: #92400e !important;
-}
-.light .text-purple-400 {
-  color: #6b21a8 !important;
-}
-
-/* Forzar textos oscuros en modo claro */
-.light .text-gray-400,
-.light .text-gray-500,
-.light .text-gray-600,
-.light .text-slate-400,
-.light .text-slate-500 {
-  color: #334155 !important;
-}
-.light .text-gray-300 {
-  color: #1e293b !important;
-}
-
-
-
-/* Badges oscuros (bg-cyan-950/50) en modo claro */
-.light .bg-cyan-950\/50 {
-  background-color: rgba(0, 139, 139, 0.1) !important;
-  border-color: rgba(0, 139, 139, 0.25) !important;
-}
-
-/* Gradiente decorativo via-slate-800 en modo claro */
-.light .via-slate-800 {
-  --tw-gradient-via: #cbd5e1 !important;
-}
-
-/* Configuración de Tailwind v4 (Theme Inline) */
+/* Configuración de tema inline para Tailwind v4 */
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-muted-foreground: var(--muted-foreground);
   --color-primary: var(--primary);
   --color-primary-hover: var(--primary-hover);
+  --color-secondary: var(--secondary);
   --color-on-primary: var(--on-primary);
   --color-border: var(--border);
   --color-input: var(--input);
@@ -228,185 +121,136 @@ html {
   --color-glow-bg: var(--glow-bg);
   --color-primary-dim: var(--primary-dim);
   --color-hover-bg: var(--hover-bg);
-  --font-sans: 'Inter', sans-serif;
-  --font-heading: 'Space Grotesk', sans-serif;
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-heading: 'Space Grotesk', system-ui, sans-serif;
 }
 
 /* =========================================
-   2. ESTILOS BASE
+   2. ESTILOS BASE Y TIPOGRAFÍA
    ========================================= */
+
+html {
+  font-size: 100%;
+  scroll-behavior: smooth;
+  text-size-adjust: 100%;
+  -webkit-text-size-adjust: 100%;
+}
+
 body {
   background-color: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
-  transition: background-color 0.3s ease, color 0.3s ease;
-  -webkit-font-smoothing: antialiased; /* Suaviza las fuentes */
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow-x: hidden;
+  transition: background-color 0.25s ease, color 0.25s ease;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-/* --- LIMPIEZA DE INPUTS (Para que sean neutros) --- */
-@layer base {
-  input, textarea, select {
-    background-color: var(--card) !important; /* Fondo de tarjeta */
-    border: 1px solid var(--input) !important;
-    color: var(--foreground) !important;
-    border-radius: 0.5rem;
-  }
-  
-  input:focus, textarea:focus, select:focus {
-    outline: 2px solid var(--primary) !important;
-    border-color: transparent !important;
-    box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1) !important; /* Anillo suave azul */
-  }
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-heading);
+  letter-spacing: -0.02em;
 }
 
 /* =========================================
-   3. UTILIDADES DE TEXTO
+   3. CLASES UTILITARIAS Y EFECTOS
    ========================================= */
+
+.gradient-title {
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  background-image: linear-gradient(135deg, var(--grad-title-from), var(--grad-title-via), var(--grad-title-to));
+}
+
 .text-gradient-primary {
-  background: linear-gradient(to right, #22d3ee, #67e8f9);
+  background: linear-gradient(135deg, #0284c7, #2563eb);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
 }
+
 .dark .text-gradient-primary {
-  background: linear-gradient(to right, #67e8f9, #22d3ee);
+  background: linear-gradient(135deg, #22d3ee, #60a5fa);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
 }
 
-.text-balance {
-  text-wrap: balance;
+.glass-panel {
+  background-color: var(--nav-bg);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border-color);
 }
 
-/* =========================================
-   4. LA SOLUCIÓN BRUTA (ELIMINADOR DE DEGRADADOS)
-   ========================================= */
-
-/* A. BOTONES PRINCIPALES ("Disponible", "Ver Demo", "Enviar") */
-/* Esta regla es agresiva para sobreescribir cualquier clase de degradado en el HTML */
-.btn-primary,
-button[class*="from-"],
-a[class*="from-"],
-div[class*="from-green-500"],
-.bg-gradient-to-r { 
-  background-image: none !important; /* ADIÓS DEGRADADO */
-  background-color: var(--primary) !important; /* HOLA AZUL SÓLIDO */
-  color: var(--on-primary) !important;
-  border: none !important;
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
-  transition: all 0.2s ease;
+.glow-card {
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s ease;
 }
 
-/* Estado Hover */
-.btn-primary:hover,
-button[class*="from-"]:hover,
-a[class*="from-"]:hover,
-.bg-gradient-to-r:hover {
-  background-image: none !important;
-  background-color: var(--primary-hover) !important;
-  transform: translateY(-1px);
+.glow-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 30px -10px var(--glow-bg);
+  border-color: rgba(34, 211, 238, 0.35);
 }
 
-/* B. BOTONES SECUNDARIOS ("Conectemos") */
-.btn-outline,
-button[class*="border-"], 
-button.group {
-  background-image: none !important;
-  background-color: transparent !important;
-  border: 2px solid var(--border) !important; /* Borde gris suave por defecto */
-  color: var(--foreground) !important;
-  box-shadow: none !important;
+/* Scrollbar estilizada */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
 }
 
-.btn-outline:hover,
-button[class*="border-"]:hover,
-button.group:hover {
-  border-color: var(--primary) !important;
-  color: var(--primary) !important;
-  background-color: rgba(37, 99, 235, 0.05) !important; /* Fondo azul MUY sutil */
+::-webkit-scrollbar-track {
+  background: transparent;
 }
 
-/* C. CORRECCIONES PARA BADGES (Etiquetas pequeñas de tecnologías) */
-/* Evita que los badges se vean sólidos, los hace sutiles */
-span[class*="bg-emerald"], 
-span[class*="bg-green"] {
-  background-color: rgba(59, 130, 246, 0.15) !important; /* Azul transparente */
-  color: var(--primary) !important; /* Texto azul */
-  border: 1px solid rgba(59, 130, 246, 0.3) !important;
-  background-image: none !important;
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.3);
+  border-radius: 9999px;
 }
 
-/* D. GLOW EFFECTS (Opcional, suave) */
-.glow {
-  filter: drop-shadow(0 0 8px rgba(37, 99, 235, 0.3));
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.5);
 }
 
-/* =========================================
-   5. NO SCROLLBAR UTILITY
-   ========================================= */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
 .no-scrollbar {
-  -ms-overflow-style: none;  /* IE and Edge */
-  scrollbar-width: none;  /* Firefox */
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
-/* =========================================
-   6. ADMIN PANEL LIGHT MODE IMPROVEMENTS
-   ========================================= */
-.light .admin-bg-decorator {
-  opacity: 0.3;
-}
-
-.light .admin-sidebar {
-  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
-}
-
-.light .admin-card {
-  background: linear-gradient(135deg, #ffffff, #f0f5ff);
-  border-color: #bfdbfe;
-}
-
-.light .admin-input {
-  background-color: #ffffff;
-  border-color: #bfdbfe;
-}
-
-.light .admin-input:focus {
-  border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.15);
-}
-
-.light .admin-table-row:hover {
-  background-color: #f0f7ff;
-}
-
-/* Modal overlay improvement */
-.light .fixed.inset-0.z-\[60\] {
-  background-color: rgba(255, 255, 255, 0.7) !important;
-  backdrop-filter: blur(8px);
-}
-
-/* =========================================
-   7. SKELETON SHIMMER
-   ========================================= */
+/* Skeleton Shimmer */
 @keyframes shimmer {
   0% { transform: translateX(-100%); }
   100% { transform: translateX(100%); }
 }
+
 .animate-shimmer {
   position: relative;
   overflow: hidden;
 }
+
 .animate-shimmer::after {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.06), transparent);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.08), transparent);
   animation: shimmer 1.8s ease-in-out infinite;
 }
+
 .light .animate-shimmer::after {
-  background: linear-gradient(90deg, transparent, rgba(0,0,0,0.04), transparent);
+  background: linear-gradient(90deg, transparent, rgba(0, 0, 0, 0.05), transparent);
+}
+
+/* Modales y contención de scroll móvil */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
 }

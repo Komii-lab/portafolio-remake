@@ -3,8 +3,8 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Navbar from '@/components/Navbar';
+import Footer from '@/components/Footer';
 import Timeline from '@/components/Timeline';
-import ParticleBackground from '@/components/ParticleBackground';
 import TestimonialsCarousel from '@/components/TestimonialsCarousel';
 import { supabase } from '@/lib/supabase';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -70,8 +70,6 @@ export default function SobreMi() {
       
       {/* ================= ELEMENTOS DE FONDO TECNOLÓGICOS ================= */}
       <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
-        <ParticleBackground />
-        
         {/* Glow Principal (Cyan) */}
         <div className="absolute top-[-10%] left-[-10%] w-[50vw] h-[50vw] bg-cyan-900/10 blur-[150px] rounded-full mix-blend-screen" />
         
@@ -380,6 +378,8 @@ export default function SobreMi() {
         </motion.section>
 
       </main>
+
+      <Footer />
     </div>
   );
 }

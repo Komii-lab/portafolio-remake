@@ -8,7 +8,7 @@ import { Trash2, Edit2, Save, X, Plus, FolderOpen, MessageSquare, ExternalLink, 
 import { useTheme } from '@/contexts/ThemeContext';
 import { useSession, signOut } from 'next-auth/react';
 import Carousel from '@/components/Carousel';
-import Navbar from '@/components/Navbar';
+// Navbar removed
 
 interface Project {
   id: number;
@@ -943,19 +943,73 @@ export default function AdminPage() {
       </aside>
 
       {/* Main Content */}
-      <div className={`lg:pl-72 transition-all duration-300`}>
+      <div className={`lg:pl-72 transition-all duration-300 pb-24 lg:pb-8`}>
         {/* Mobile top bar */}
-        <div className={`lg:hidden sticky top-0 z-30 flex items-center justify-between px-4 py-3 ${
-          theme === 'dark' ? 'bg-[#0f1419]/90 backdrop-blur-xl border-b border-primary/20' : 'bg-white/90 backdrop-blur-xl border-b border-blue-100'
-        }`}>
-          <button
-            onClick={() => setSidebarOpen(true)}
-            className="p-2 rounded-lg hover:bg-white/10 transition-colors"
-          >
-            <Menu size={24} className={theme === 'dark' ? 'text-white' : 'text-gray-900'} />
-          </button>
-          <h1 className={`text-lg font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>Panel de Control</h1>
-          <div className="w-10" />
+        <div className={`lg:hidden sticky top-0 z-30 ${
+          theme === 'dark' ? 'bg-[#0f1419]/95 border-b border-primary/20' : 'bg-white/95 border-b border-blue-100'
+        } backdrop-blur-xl shadow-md`}>
+          <div className="flex items-center justify-between px-3 py-2.5">
+            <button
+              onClick={() => setSidebarOpen(true)}
+              className="p-2 -ml-1 rounded-xl bg-primary/10 text-primary hover:bg-primary/20 transition-colors"
+              aria-label="Menú"
+            >
+              <Menu size={20} />
+            </button>
+
+            <div className="text-center">
+              <h1 className={`text-sm sm:text-base font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+                {navItems.find(item => item.id === activeTab)?.label || 'Panel de Control'}
+              </h1>
+              <p className="text-[10px] text-gray-500 font-mono -mt-0.5">{session?.user?.name || 'Admin'}</p>
+            </div>
+
+            <div className="flex items-center gap-1.5">
+              <button
+                onClick={toggleTheme}
+                className="p-2 rounded-xl bg-primary/10 text-primary hover:bg-primary/20 transition-colors"
+                aria-label="Cambiar tema"
+              >
+                {theme === 'dark' ? <Sun size={17} className="text-amber-400" /> : <Moon size={17} className="text-blue-500" />}
+              </button>
+              <button
+                onClick={() => router.push('/')}
+                className="p-2 rounded-xl bg-primary/10 text-primary hover:bg-primary/20 transition-colors"
+                aria-label="Ver sitio"
+              >
+                <ExternalLink size={17} />
+              </button>
+            </div>
+          </div>
+
+          {/* Mobile Horizontal Quick-Tab Ribbon */}
+          <div className="flex items-center gap-1.5 px-3 py-2 overflow-x-auto no-scrollbar border-t border-border-subtle bg-black/10">
+            {navItems.map((item) => {
+              const active = activeTab === item.id;
+              const Icon = item.icon;
+              return (
+                <button
+                  key={item.id}
+                  onClick={() => setActiveTab(item.id as typeof activeTab)}
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap shrink-0 transition-all ${
+                    active
+                      ? 'bg-gradient-to-r from-primary to-secondary text-white shadow-md shadow-primary/25 scale-102'
+                      : `${theme === 'dark' ? 'bg-white/5 text-gray-400 hover:text-white' : 'bg-gray-100 text-gray-600 hover:text-gray-900'}`
+                  }`}
+                >
+                  <Icon size={13} />
+                  <span>{item.label}</span>
+                  {item.count > 0 && (
+                    <span className={`text-[10px] font-mono px-1.5 py-0.2 rounded-full ${
+                      active ? 'bg-white/25 text-white' : 'bg-primary/20 text-primary'
+                    }`}>
+                      {item.count}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         <div className="relative z-10 px-4 sm:px-6 lg:px-8 py-6 max-w-7xl mx-auto no-scrollbar">
@@ -1060,7 +1114,7 @@ export default function AdminPage() {
 
             {/* Modal */}
             {showModal && (
-              <div className="fixed inset-0 z-[60] flex items-start justify-center p-4 pt-16 sm:pt-20 overflow-y-auto bg-black/60 backdrop-blur-sm"
+              <div className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/70 backdrop-blur-sm"
                 onClick={(e) => {
                   if (e.target === e.currentTarget) {
                     setShowModal(false);
@@ -1068,42 +1122,44 @@ export default function AdminPage() {
                   }
                 }}
               >
-                <div className={`relative w-full max-w-2xl my-8 ${theme === 'dark' ? 'bg-gradient-to-br from-[#1e2432] to-[#252b3d]' : 'bg-gradient-to-br from-blue-50/30 to-white'} p-6 sm:p-8 rounded-2xl ${theme === 'dark' ? 'border border-primary/30' : 'border border-blue-200/60'} shadow-2xl`}
+                <div className={`relative w-full sm:max-w-2xl max-h-[92dvh] sm:max-h-[88vh] flex flex-col rounded-t-3xl sm:rounded-2xl ${theme === 'dark' ? 'bg-[#151c2c] border border-primary/30' : 'bg-white border border-blue-200'} shadow-2xl overflow-hidden`}
                   onClick={(e) => e.stopPropagation()}
                 >
-                  {/* Close button */}
-                  <button
-                    onClick={() => {
-                      setShowModal(false);
-                      setEditingId(null);
-                      setFormData({ title: '', description: '', link: '', github_link: '', technologies: '', status: 'COMPLETADO', project_type: 'personal', company: '', is_full_page: false, featured: false, content_structure: {} });
-                      setImageUrls([]);
-                      setSelectedFiles([]);
-                    }}
-                    className="absolute top-4 right-4 p-2 rounded-xl bg-red-500/10 hover:bg-red-500/20 border border-red-500/20 hover:border-red-500/50 transition-all duration-300"
-                  >
-                    <X size={20} className="text-red-400" />
-                  </button>
-
-                  <div className="flex items-center gap-3 mb-6 pr-12">
-                    {editingId ? (
-                      <>
+                  {/* Modal Header */}
+                  <div className="flex items-center justify-between p-5 sm:p-6 border-b border-border-color shrink-0">
+                    <div className="flex items-center gap-3">
+                      {editingId ? (
                         <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-yellow-500 to-orange-500 flex items-center justify-center shrink-0">
                           <Edit2 size={20} className="text-white" />
                         </div>
-                        <h2 className="text-2xl font-bold">Editar Proyecto</h2>
-                      </>
-                    ) : (
-                      <>
+                      ) : (
                         <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-secondary flex items-center justify-center shrink-0">
                           <Plus size={20} className="text-white" />
                         </div>
-                        <h2 className="text-2xl font-bold">Nuevo Proyecto</h2>
-                      </>
-                    )}
+                      )}
+                      <div>
+                        <h2 className="text-xl sm:text-2xl font-bold">{editingId ? 'Editar Proyecto' : 'Nuevo Proyecto'}</h2>
+                        <p className="text-xs text-text-muted">Detalles y configuración del proyecto</p>
+                      </div>
+                    </div>
+
+                    <button
+                      onClick={() => {
+                        setShowModal(false);
+                        setEditingId(null);
+                        setFormData({ title: '', description: '', link: '', github_link: '', technologies: '', status: 'COMPLETADO', project_type: 'personal', company: '', is_full_page: false, featured: false, content_structure: {} });
+                        setImageUrls([]);
+                        setSelectedFiles([]);
+                      }}
+                      className="p-2 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-400 transition-colors"
+                      aria-label="Cerrar"
+                    >
+                      <X size={20} />
+                    </button>
                   </div>
                   
-                  <form onSubmit={handleSubmit} className="space-y-5 max-h-[70vh] overflow-y-auto pr-2">
+                  <form onSubmit={handleSubmit} className="flex-1 flex flex-col min-h-0">
+                    <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-5">
                     <div>
                       <label className={`block mb-2 font-semibold ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'} flex items-center gap-2`}>
                         <Tag size={16} className="text-primary" />
@@ -1294,28 +1350,29 @@ export default function AdminPage() {
                       <label className={`font-semibold ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>Destacado</label>
                     </div>
 
-                    <div className="flex items-center gap-3">
+                    </div>
+
+                    {/* Fixed Action Footer */}
+                    <div className="p-4 sm:p-5 border-t border-border-color shrink-0 bg-surface/80 backdrop-blur-md flex items-center gap-3">
                       <button
                         type="submit"
-                        className="flex-1 px-6 py-3 rounded-xl bg-gradient-to-r from-primary to-secondary text-white font-semibold shadow-xl shadow-primary/30 hover:shadow-2xl hover:shadow-primary/50 transition-all duration-300"
+                        className="flex-1 px-6 py-3 rounded-xl bg-gradient-to-r from-primary to-secondary text-white font-semibold shadow-lg shadow-primary/30 hover:shadow-xl transition-all duration-300 active:scale-98"
                       >
                         {editingId ? 'Guardar Cambios' : 'Crear Proyecto'}
                       </button>
-                      {editingId && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setFormData({ title: '', description: '', link: '', github_link: '', technologies: '', status: 'COMPLETADO', project_type: 'personal', company: '', is_full_page: false, featured: false, content_structure: {} });
-                            setImageUrls([]);
-                            setSelectedFiles([]);
-                            setEditingId(null);
-                            setShowModal(false);
-                          }}
-                          className="p-3 rounded-xl bg-red-500/10 hover:bg-red-500/20 border border-red-500/20 hover:border-red-500/50 transition-all duration-300"
-                        >
-                          <X size={16} className="text-red-400" />
-                        </button>
-                      )}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setFormData({ title: '', description: '', link: '', github_link: '', technologies: '', status: 'COMPLETADO', project_type: 'personal', company: '', is_full_page: false, featured: false, content_structure: {} });
+                          setImageUrls([]);
+                          setSelectedFiles([]);
+                          setEditingId(null);
+                          setShowModal(false);
+                        }}
+                        className="px-5 py-3 rounded-xl bg-tag-bg border border-border-color text-text-secondary hover:bg-hover-bg transition-all text-sm font-medium"
+                      >
+                        Cancelar
+                      </button>
                     </div>
                   </form>
                 </div>
@@ -1702,7 +1759,10 @@ export default function AdminPage() {
 
                   {/* Editable Page Preview */}
                   <div className={`min-h-screen ${theme === 'dark' ? 'bg-accent text-customWhite' : 'bg-blue-50/30 text-gray-900'}`}>
-                    <Navbar />
+                    <div className="flex items-center justify-between px-4 py-2 bg-black/20 border-b border-border-color text-xs font-mono text-text-muted">
+                      <span>🛠️ Modo de Edición en Vivo</span>
+                      <span className="text-cyan-400">Página Completa</span>
+                    </div>
 
                     {/* Header */}
                     <div className={`border-b ${theme === 'dark' ? 'border-primary/20 bg-[#0f1419]' : 'border-blue-100 bg-white'} mt-24 pt-10 pb-16`}>
@@ -2227,7 +2287,7 @@ export default function AdminPage() {
             </div>
 
             {showTestimonialModal && (
-              <div className="fixed inset-0 z-[60] flex items-start justify-center p-4 pt-16 sm:pt-20 overflow-y-auto bg-black/60 backdrop-blur-sm"
+              <div className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/70 backdrop-blur-sm"
                 onClick={(e) => {
                   if (e.target === e.currentTarget) {
                     setShowTestimonialModal(false);
@@ -2235,21 +2295,24 @@ export default function AdminPage() {
                   }
                 }}
               >
-                <div className={`relative w-full max-w-2xl my-8 ${theme === 'dark' ? 'bg-gradient-to-br from-[#1e2432] to-[#252b3d]' : 'bg-gradient-to-br from-blue-50/30 to-white'} p-6 sm:p-8 rounded-2xl ${theme === 'dark' ? 'border border-primary/30' : 'border border-blue-200/60'} shadow-2xl`}
+                <div className={`relative w-full sm:max-w-2xl max-h-[92dvh] sm:max-h-[88vh] flex flex-col rounded-t-3xl sm:rounded-2xl ${theme === 'dark' ? 'bg-[#151c2c] border border-primary/30' : 'bg-white border border-blue-200'} shadow-2xl overflow-hidden`}
                   onClick={(e) => e.stopPropagation()}
                 >
-                  <button
-                    onClick={() => { setShowTestimonialModal(false); setEditingTestimonialId(null); }}
-                    className="absolute top-4 right-4 p-2 rounded-xl bg-red-500/10 hover:bg-red-500/20 border border-red-500/20 hover:border-red-500/50 transition-all duration-300"
-                  >
-                    <X size={20} className="text-red-400" />
-                  </button>
-
-                  <div className="flex items-center gap-3 mb-6 pr-12">
-                    <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-yellow-500 to-orange-500 flex items-center justify-center shrink-0">
-                      <MessageSquare size={20} className="text-white" />
+                  <div className="flex items-center justify-between p-5 sm:p-6 border-b border-border-color shrink-0">
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-yellow-500 to-orange-500 flex items-center justify-center shrink-0">
+                        <MessageSquare size={20} className="text-white" />
+                      </div>
+                      <h2 className="text-xl sm:text-2xl font-bold">{editingTestimonialId ? 'Editar Recomendación' : 'Nueva Recomendación'}</h2>
                     </div>
-                    <h2 className="text-2xl font-bold">{editingTestimonialId ? 'Editar Recomendación' : 'Nueva Recomendación'}</h2>
+
+                    <button
+                      onClick={() => { setShowTestimonialModal(false); setEditingTestimonialId(null); }}
+                      className="p-2 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-400 transition-colors"
+                      aria-label="Cerrar"
+                    >
+                      <X size={20} />
+                    </button>
                   </div>
 
                   <form onSubmit={async (e) => {
@@ -2405,7 +2468,7 @@ export default function AdminPage() {
             </div>
 
             {showTimelineModal && (
-              <div className="fixed inset-0 z-[60] flex items-start justify-center p-4 pt-16 sm:pt-20 overflow-y-auto bg-black/60 backdrop-blur-sm"
+              <div className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/70 backdrop-blur-sm"
                 onClick={(e) => {
                   if (e.target === e.currentTarget) {
                     setShowTimelineModal(false);
@@ -2413,21 +2476,24 @@ export default function AdminPage() {
                   }
                 }}
               >
-                <div className={`relative w-full max-w-2xl my-8 ${theme === 'dark' ? 'bg-gradient-to-br from-[#1e2432] to-[#252b3d]' : 'bg-gradient-to-br from-blue-50/30 to-white'} p-6 sm:p-8 rounded-2xl ${theme === 'dark' ? 'border border-primary/30' : 'border border-blue-200/60'} shadow-2xl`}
+                <div className={`relative w-full sm:max-w-2xl max-h-[92dvh] sm:max-h-[88vh] flex flex-col rounded-t-3xl sm:rounded-2xl ${theme === 'dark' ? 'bg-[#151c2c] border border-primary/30' : 'bg-white border border-blue-200'} shadow-2xl overflow-hidden`}
                   onClick={(e) => e.stopPropagation()}
                 >
-                  <button
-                    onClick={() => { setShowTimelineModal(false); setEditingTimelineId(null); }}
-                    className="absolute top-4 right-4 p-2 rounded-xl bg-red-500/10 hover:bg-red-500/20 border border-red-500/20 hover:border-red-500/50 transition-all duration-300"
-                  >
-                    <X size={20} className="text-red-400" />
-                  </button>
-
-                  <div className="flex items-center gap-3 mb-6 pr-12">
-                    <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${timelineForm.type === 'work' ? 'bg-gradient-to-br from-cyan-500 to-blue-600' : 'bg-gradient-to-br from-purple-500 to-pink-500'}`}>
-                      {timelineForm.type === 'work' ? <Briefcase size={20} className="text-white" /> : <GraduationCap size={20} className="text-white" />}
+                  <div className="flex items-center justify-between p-5 sm:p-6 border-b border-border-color shrink-0">
+                    <div className="flex items-center gap-3">
+                      <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${timelineForm.type === 'work' ? 'bg-gradient-to-br from-cyan-500 to-blue-600' : 'bg-gradient-to-br from-purple-500 to-pink-500'}`}>
+                        {timelineForm.type === 'work' ? <Briefcase size={20} className="text-white" /> : <GraduationCap size={20} className="text-white" />}
+                      </div>
+                      <h2 className="text-xl sm:text-2xl font-bold">{editingTimelineId ? 'Editar Entrada' : 'Nueva Entrada'}</h2>
                     </div>
-                    <h2 className="text-2xl font-bold">{editingTimelineId ? 'Editar Entrada' : 'Nueva Entrada'}</h2>
+
+                    <button
+                      onClick={() => { setShowTimelineModal(false); setEditingTimelineId(null); }}
+                      className="p-2 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-400 transition-colors"
+                      aria-label="Cerrar"
+                    >
+                      <X size={20} />
+                    </button>
                   </div>
 
                   <form onSubmit={async (e) => {
@@ -2583,8 +2649,68 @@ export default function AdminPage() {
                 <p className="text-lg font-light">No hay intrusiones registradas.</p>
               </div>
             ) : (
-              <div className="overflow-x-auto">
-                <table className={`w-full text-sm ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
+              <>
+                {/* Mobile Card View (< sm) */}
+                <div className="sm:hidden space-y-3">
+                  {intrusionLogs.map((log) => {
+                    const isExpanded = expandedIntrusion === log.id;
+                    return (
+                      <div
+                        key={log.id}
+                        className={`p-4 rounded-2xl border ${
+                          theme === 'dark' ? 'bg-[#151c2c] border-primary/20' : 'bg-white border-blue-100'
+                        } shadow-sm`}
+                      >
+                        <div className="flex items-center justify-between mb-2">
+                          <span className="font-mono text-xs font-bold text-cyan-400">{log.ip}</span>
+                          <span className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold ${
+                            log.path.includes('failed')
+                              ? 'bg-red-500/20 text-red-400 border border-red-500/30'
+                              : 'bg-yellow-500/20 text-yellow-400 border border-yellow-500/30'
+                          }`}>
+                            {log.path.replace('/admin', '') || '/'}
+                          </span>
+                        </div>
+
+                        <div className="flex items-center justify-between text-xs text-text-muted mb-2">
+                          <span className="truncate max-w-[180px]">
+                            {log.location
+                              ? [log.location.city, log.location.country].filter(Boolean).join(', ')
+                              : 'Ubicación desconocida'}
+                          </span>
+                          <span className="font-mono text-[11px]">
+                            {new Date(log.created_at).toLocaleDateString('es-ES', {
+                              day: '2-digit',
+                              month: 'short',
+                              hour: '2-digit',
+                              minute: '2-digit'
+                            })}
+                          </span>
+                        </div>
+
+                        <button
+                          onClick={() => setExpandedIntrusion(isExpanded ? null : log.id)}
+                          className="w-full py-1.5 text-[11px] font-medium text-primary hover:bg-primary/5 rounded-lg flex items-center justify-center gap-1 transition-colors"
+                        >
+                          <span>{isExpanded ? 'Ocultar detalles' : 'Ver detalles técnicos'}</span>
+                          <ChevronDown size={12} className={`transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''}`} />
+                        </button>
+
+                        {isExpanded && (
+                          <div className="mt-3 pt-3 border-t border-border-subtle text-[11px] space-y-1.5 font-mono text-text-muted">
+                            <p><strong className="text-text-primary">Ruta:</strong> {log.path}</p>
+                            <p><strong className="text-text-primary">ISP:</strong> {log.location?.isp || '—'}</p>
+                            <p className="break-all"><strong className="text-text-primary">User-Agent:</strong> {log.user_agent || '—'}</p>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* Desktop Table View (>= sm) */}
+                <div className="hidden sm:block overflow-x-auto">
+                  <table className={`w-full text-sm ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
                   <thead>
                     <tr className={`${theme === 'dark' ? 'bg-[#1e2432]' : 'bg-blue-50/30'} border-b ${theme === 'dark' ? 'border-primary/20' : 'border-blue-200/60'}`}>
                       <th className="px-4 py-3 text-left font-semibold">IP</th>
@@ -2706,7 +2832,8 @@ export default function AdminPage() {
                   </tbody>
                 </table>
               </div>
-            )}
+            </>
+          )}
           </div>
         )}
 
@@ -2829,7 +2956,66 @@ export default function AdminPage() {
             </div>
           </div>
         )}
-      </div>
+        </div>
+
+      {/* Mobile Bottom Navigation Bar */}
+      <nav className={`lg:hidden fixed bottom-0 left-0 right-0 z-40 px-2 py-2 ${
+        theme === 'dark' ? 'bg-[#0f1419]/95 border-t border-primary/20' : 'bg-white/95 border-t border-blue-100'
+      } backdrop-blur-xl flex items-center justify-around shadow-2xl safe-area-bottom`}>
+        <button
+          onClick={() => setActiveTab('dashboard')}
+          className={`flex flex-col items-center gap-1 px-3 py-1.5 rounded-xl transition-all ${
+            activeTab === 'dashboard' ? 'text-primary font-bold scale-105' : 'text-gray-400 hover:text-white'
+          }`}
+        >
+          <TrendingUp size={18} />
+          <span className="text-[10px]">Inicio</span>
+        </button>
+
+        <button
+          onClick={() => setActiveTab('projects')}
+          className={`flex flex-col items-center gap-1 px-3 py-1.5 rounded-xl transition-all ${
+            activeTab === 'projects' ? 'text-primary font-bold scale-105' : 'text-gray-400 hover:text-white'
+          }`}
+        >
+          <FolderOpen size={18} />
+          <span className="text-[10px]">Proyectos</span>
+        </button>
+
+        <button
+          onClick={() => setActiveTab('contacts')}
+          className={`relative flex flex-col items-center gap-1 px-3 py-1.5 rounded-xl transition-all ${
+            activeTab === 'contacts' ? 'text-primary font-bold scale-105' : 'text-gray-400 hover:text-white'
+          }`}
+        >
+          <MessageSquare size={18} />
+          <span className="text-[10px]">Mensajes</span>
+          {contacts.length > 0 && (
+            <span className="absolute top-1 right-2 w-2 h-2 rounded-full bg-cyan-400" />
+          )}
+        </button>
+
+        <button
+          onClick={() => setActiveTab('intrusiones')}
+          className={`relative flex flex-col items-center gap-1 px-3 py-1.5 rounded-xl transition-all ${
+            activeTab === 'intrusiones' ? 'text-primary font-bold scale-105' : 'text-gray-400 hover:text-white'
+          }`}
+        >
+          <ShieldAlert size={18} />
+          <span className="text-[10px]">Seguridad</span>
+          {intrusionLogs.length > 0 && (
+            <span className="absolute top-1 right-2 w-2 h-2 rounded-full bg-red-400" />
+          )}
+        </button>
+
+        <button
+          onClick={() => setSidebarOpen(true)}
+          className="flex flex-col items-center gap-1 px-3 py-1.5 rounded-xl text-gray-400 hover:text-white transition-colors"
+        >
+          <Menu size={18} />
+          <span className="text-[10px]">Más</span>
+        </button>
+      </nav>
       </div>
     </div>
   );
