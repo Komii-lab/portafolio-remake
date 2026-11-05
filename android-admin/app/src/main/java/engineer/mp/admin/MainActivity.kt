@@ -143,6 +143,16 @@ class MainActivity : AppCompatActivity() {
             showServerSettingsDialog()
         }
 
+        binding.swipeRefresh.setOnRefreshListener {
+            binding.webView.reload()
+        }
+
+        // Solo permitir el gesto de refrescar cuando el WebView está arriba;
+        // así el desplazamiento normal nunca queda secuestrado por SwipeRefresh.
+        binding.swipeRefresh.setOnChildScrollUpCallback { _, _ ->
+            binding.webView.scrollY > 0
+        }
+
         binding.btnRetry.setOnClickListener {
             binding.errorView.visibility = View.GONE
             loadTargetAdminUrl()
@@ -196,10 +206,11 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun unlockAndLoad() {
-        binding.lockOverlay.animate().alpha(0f).setDuration(250).withEndAction {
-            binding.lockOverlay.visibility = View.GONE
-        }.start()
-
+        // Ocultarlo de inmediato evita que un overlay transparente intercepte
+        // los gestos táctiles del WebView.
+        binding.lockOverlay.animate().cancel()
+        binding.lockOverlay.alpha = 1f
+        binding.lockOverlay.visibility = View.GONE
         loadTargetAdminUrl()
     }
 
@@ -230,9 +241,7 @@ class MainActivity : AppCompatActivity() {
 
     @SuppressLint("SetJavaScriptEnabled")
     private fun setupWebView() {
-        binding.webView.overScrollMode = View.OVER_SCROLL_NEVER
-        binding.webView.isVerticalScrollBarEnabled = false
-        binding.webView.isHorizontalScrollBarEnabled = false
+        binding.webView.isNestedScrollingEnabled = true
 
         val webSettings: WebSettings = binding.webView.settings
         webSettings.javaScriptEnabled = true
@@ -250,7 +259,8 @@ class MainActivity : AppCompatActivity() {
         cookieManager.setAcceptThirdPartyCookies(binding.webView, true)
 
         binding.webView.setDownloadListener { url, _, _, mimeType, _ ->
-            if (url.endsWith(".apk", ignoreCase = true) || mimeType == "application/vnd.android.package-archive") {
+            val cleanUrl = url.substringBefore('?')
+            if (cleanUrl.endsWith(".apk", ignoreCase = true) || mimeType == "application/vnd.android.package-archive") {
                 try {
                     startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
                 } catch (e: Exception) {
@@ -266,6 +276,7 @@ class MainActivity : AppCompatActivity() {
                     binding.progressBar.progress = newProgress
                 } else {
                     binding.progressBar.visibility = View.GONE
+                    binding.swipeRefresh.isRefreshing = false
                 }
             }
 
@@ -301,16 +312,7 @@ class MainActivity : AppCompatActivity() {
             override fun onPageFinished(view: WebView?, url: String?) {
                 super.onPageFinished(view, url)
                 binding.progressBar.visibility = View.GONE
-
-                // Inyectar estilos para garantizar comportamiento de app nativa
-                val js = """
-                    (function() {
-                        var style = document.createElement('style');
-                        style.innerHTML = '* { -webkit-tap-highlight-color: transparent !important; user-select: none !important; } input, textarea { user-select: text !important; } html, body { overscroll-behavior: none !important; }';
-                        document.head.appendChild(style);
-                    })();
-                """.trimIndent()
-                view?.evaluateJavascript(js, null)
+                binding.swipeRefresh.isRefreshing = false
             }
 
             override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
@@ -334,6 +336,7 @@ class MainActivity : AppCompatActivity() {
             override fun onReceivedError(view: WebView?, request: WebResourceRequest?, error: WebResourceError?) {
                 if (request?.isForMainFrame == true) {
                     binding.progressBar.visibility = View.GONE
+                    binding.swipeRefresh.isRefreshing = false
                     binding.errorView.visibility = View.VISIBLE
                     binding.txtErrorDetails.text = "No se pudo conectar a:\n${request.url}\n(${error?.description ?: "Servidor no disponible"})"
                 }

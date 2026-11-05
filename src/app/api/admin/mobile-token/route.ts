@@ -16,7 +16,7 @@ export async function GET() {
     token,
     download_url: '/downloads/mp-admin.apk',
     package_name: 'engineer.mp.admin',
-    version: '1.0.0',
+    version: '1.0.1',
     app_name: 'MP Admin'
   });
 }

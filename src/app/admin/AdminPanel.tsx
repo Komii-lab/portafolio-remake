@@ -5458,7 +5458,7 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
                     <div className="flex items-center gap-2">
                       <h2 className="text-2xl font-bold">App Móvil MP Admin (APK Nativo)</h2>
                       <span className="px-2.5 py-0.5 rounded-full text-xs font-mono font-semibold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
-                        v1.0.0 Lista
+                        v1.0.1 Lista
                       </span>
                     </div>
                     <p className={`text-xs sm:text-sm ${theme === 'dark' ? 'text-zinc-400' : 'text-zinc-500'}`}>
@@ -5473,7 +5473,7 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
                 </div>
 
                 <a
-                  href="/downloads/mp-admin.apk"
+                  href="/downloads/mp-admin.apk?v=1.0.1"
                   download="mp-admin.apk"
                   className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-bold text-sm shadow-lg transition-all active:scale-95 cursor-pointer"
                   style={{
@@ -5505,7 +5505,7 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
 
                   <div className="flex flex-col items-center justify-center p-6 rounded-xl bg-white text-zinc-900 border border-zinc-200 shadow-inner">
                     <img
-                      src={`https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=8&data=${encodeURIComponent(typeof window !== 'undefined' ? `${window.location.origin}/downloads/mp-admin.apk` : 'https://marlon-pecho.vercel.app/downloads/mp-admin.apk')}`}
+                      src={`https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=8&data=${encodeURIComponent(typeof window !== 'undefined' ? `${window.location.origin}/downloads/mp-admin.apk?v=1.0.1` : 'https://marlon-pecho.vercel.app/downloads/mp-admin.apk?v=1.0.1')}`}
                       alt="Código QR de Descarga MP Admin APK"
                       className="w-48 h-48 rounded-lg shadow-sm"
                     />
@@ -5516,7 +5516,7 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
 
                   <div className="pt-2">
                     <a
-                      href="/downloads/mp-admin.apk"
+                      href="/downloads/mp-admin.apk?v=1.0.1"
                       download="mp-admin.apk"
                       className="w-full flex items-center justify-center gap-2 px-5 py-3 rounded-xl font-semibold text-sm transition-all shadow-md active:scale-98"
                       style={{
