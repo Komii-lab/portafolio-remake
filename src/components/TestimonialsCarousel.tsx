@@ -59,25 +59,25 @@ export default function TestimonialsCarousel() {
           >
             {testimonials.map((t) => (
               <div key={t.id} className="min-w-full px-2 sm:px-8">
-                <div className="bg-card-bg border border-border-subtle rounded-2xl sm:rounded-3xl p-6 sm:p-10 text-center hover:border-cyan-500/30 transition-all duration-500">
+                <div className="bg-gradient-to-b from-neutral-900/80 via-neutral-900/60 to-neutral-950/90 border border-white/10 rounded-2xl sm:rounded-3xl p-6 sm:p-10 text-center hover:border-cyan-500/30 transition-all duration-500 shadow-xl backdrop-blur-md">
                   {t.image ? (
-                    <img src={t.image} alt={t.name} className="w-16 h-16 sm:w-20 sm:h-20 rounded-full object-cover mx-auto mb-4 border-2 border-cyan-500/30" />
+                    <img src={t.image} alt={t.name} className="w-16 h-16 sm:w-20 sm:h-20 rounded-full object-cover mx-auto mb-4 border-2 border-cyan-400/40 shadow-lg shadow-cyan-500/20" />
                   ) : (
-                    <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-primary-dim mx-auto mb-4 flex items-center justify-center border-2 border-cyan-500/30">
-                      <span className="text-2xl sm:text-3xl font-bold text-primary">{t.name.charAt(0)}</span>
+                    <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-cyan-500/10 mx-auto mb-4 flex items-center justify-center border-2 border-cyan-400/40">
+                      <span className="text-2xl sm:text-3xl font-bold text-cyan-400">{t.name.charAt(0)}</span>
                     </div>
                   )}
                   <div className="flex justify-center gap-0.5 mb-4">
                     {Array.from({ length: 5 }).map((_, i) => (
-                      <Star key={i} size={16} className={i < t.rating ? 'fill-yellow-400 text-yellow-400' : 'text-border-color'} />
+                      <Star key={i} size={16} className={i < t.rating ? 'fill-yellow-400 text-yellow-400' : 'text-slate-600'} />
                     ))}
                   </div>
-                  <p className="text-text-secondary text-base sm:text-lg leading-relaxed italic mb-6 max-w-2xl mx-auto">
+                  <p className="text-slate-300 text-sm sm:text-lg leading-relaxed italic mb-6 max-w-2xl mx-auto font-normal">
                     &ldquo;{t.message}&rdquo;
                   </p>
                   <div>
-                    <p className="text-text-primary font-bold text-lg">{t.name}</p>
-                    <p className="text-text-muted text-sm">{[t.role, t.company].filter(Boolean).join(' — ')}</p>
+                    <p className="font-heading text-white font-bold text-base sm:text-lg">{t.name}</p>
+                    <p className="text-slate-400 text-xs sm:text-sm font-mono mt-0.5">{[t.role, t.company].filter(Boolean).join(' — ')}</p>
                   </div>
                 </div>
               </div>
@@ -87,16 +87,31 @@ export default function TestimonialsCarousel() {
 
         {testimonials.length > 1 && (
           <>
-            <button onClick={prev} aria-label="Testimonio anterior" className="absolute left-1 sm:left-0 top-1/2 -translate-y-1/2 sm:-translate-x-6 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-card-bg/90 backdrop-blur-md border border-border-color flex items-center justify-center text-text-secondary hover:text-cyan-400 hover:border-cyan-500/50 transition-all z-10 shadow-lg cursor-pointer">
-              <ChevronLeft size={18} />
+            <button
+              onClick={prev}
+              aria-label="Testimonio anterior"
+              className="absolute -left-2 sm:-left-5 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-neutral-900/90 backdrop-blur-md border border-white/10 flex items-center justify-center text-slate-300 hover:text-cyan-400 hover:border-cyan-500/50 transition-all z-10 shadow-xl cursor-pointer active:scale-95"
+            >
+              <ChevronLeft size={20} />
             </button>
-            <button onClick={next} aria-label="Siguiente testimonio" className="absolute right-1 sm:right-0 top-1/2 -translate-y-1/2 sm:translate-x-6 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-card-bg/90 backdrop-blur-md border border-border-color flex items-center justify-center text-text-secondary hover:text-cyan-400 hover:border-cyan-500/50 transition-all z-10 shadow-lg cursor-pointer">
-              <ChevronRight size={18} />
+            <button
+              onClick={next}
+              aria-label="Siguiente testimonio"
+              className="absolute -right-2 sm:-right-5 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-neutral-900/90 backdrop-blur-md border border-white/10 flex items-center justify-center text-slate-300 hover:text-cyan-400 hover:border-cyan-500/50 transition-all z-10 shadow-xl cursor-pointer active:scale-95"
+            >
+              <ChevronRight size={20} />
             </button>
 
-            <div className="flex justify-center gap-2 mt-6">
+            <div className="flex justify-center gap-1.5 mt-6">
               {testimonials.map((_, i) => (
-                <button key={i} onClick={() => setCurrent(i)} className={`w-2.5 h-2.5 rounded-full transition-all duration-300 ${i === current ? 'bg-cyan-400 w-6' : 'bg-border-color hover:bg-cyan-400/50'}`} />
+                <button
+                  key={i}
+                  onClick={() => setCurrent(i)}
+                  aria-label={`Ir al testimonio ${i + 1}`}
+                  className="min-h-[28px] px-1 py-2 flex items-center cursor-pointer"
+                >
+                  <span className={`block h-2 rounded-full transition-all duration-300 ${i === current ? 'bg-cyan-400 w-6' : 'bg-white/20 w-2 hover:bg-cyan-400/50'}`} />
+                </button>
               ))}
             </div>
           </>

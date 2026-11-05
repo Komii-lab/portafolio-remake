@@ -162,12 +162,12 @@ export default function Contacto() {
                       </div>
 
                       {/* Botones de Acción: Copiar y Enlace Externo */}
-                      <div className="flex items-center gap-1.5 ml-3 shrink-0">
+                      <div className="flex items-center gap-1.5 ml-2 sm:ml-3 shrink-0">
                         <button
                           type="button"
                           onClick={(e) => handleCopy(channel.copyValue, channel.key, e)}
                           title="Copiar al portapapeles"
-                          className={`p-2 rounded-lg border transition-all text-xs flex items-center gap-1 font-mono cursor-pointer ${
+                          className={`min-h-[42px] px-2.5 sm:px-3 rounded-xl border transition-all text-xs flex items-center justify-center gap-1 font-mono cursor-pointer active:scale-95 ${
                             isCopied
                               ? 'bg-cyan-400 text-slate-950 border-cyan-400 font-bold scale-105'
                               : 'bg-white/[0.04] border-white/10 text-slate-300 hover:text-white hover:border-cyan-400/40'
@@ -175,12 +175,12 @@ export default function Contacto() {
                         >
                           {isCopied ? (
                             <>
-                              <Check size={14} />
+                              <Check size={15} />
                               <span className="hidden sm:inline">¡Copiado!</span>
                             </>
                           ) : (
                             <>
-                              <Copy size={14} />
+                              <Copy size={15} />
                               <span className="hidden sm:inline">Copiar</span>
                             </>
                           )}
@@ -192,9 +192,9 @@ export default function Contacto() {
                           rel="noopener noreferrer"
                           onClick={(e) => e.stopPropagation()}
                           title="Abrir enlace"
-                          className="p-2 rounded-lg bg-white/[0.04] border border-white/10 text-slate-400 hover:text-cyan-400 hover:border-cyan-400/40 transition-colors"
+                          className="min-w-[42px] min-h-[42px] flex items-center justify-center p-2 rounded-xl bg-white/[0.04] border border-white/10 text-slate-400 hover:text-cyan-400 hover:border-cyan-400/40 transition-colors active:scale-95"
                         >
-                          <ExternalLink size={14} />
+                          <ExternalLink size={16} />
                         </a>
                       </div>
                     </div>

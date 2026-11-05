@@ -139,17 +139,17 @@ export default function ProyectosPage() {
         </div>
 
         {/* BARRA DE HERRAMIENTAS UNIFICADA EN UNA SOLA FILA HORIZONTAL LIMPIA */}
-        <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 p-2 rounded-2xl bg-neutral-900/40 border border-white/10 backdrop-blur-md shadow-lg mb-10">
+        <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 p-2.5 sm:p-2 rounded-2xl bg-neutral-900/40 border border-white/10 backdrop-blur-md shadow-lg mb-10">
           
-          {/* Selector de categorías tipo pastilla a la izquierda */}
-          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar p-1">
+          {/* Selector de categorías tipo pastilla a la izquierda con scroll táctil suave */}
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 md:pb-0 -mx-1 px-1">
             {categories.map((cat) => {
               const active = activeCategory === cat.id;
               return (
                 <button
                   key={cat.id}
                   onClick={() => setActiveCategory(cat.id)}
-                  className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 transition-all duration-200 cursor-pointer ${
+                  className={`min-h-[38px] px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 transition-all duration-200 cursor-pointer active:scale-95 ${
                     active
                       ? 'bg-gradient-to-r from-cyan-400 to-blue-600 text-slate-950 font-bold shadow-md shadow-cyan-500/20'
                       : 'text-slate-400 hover:text-white hover:bg-white/[0.05]'
@@ -163,18 +163,19 @@ export default function ProyectosPage() {
 
           {/* Campo de búsqueda con icono a la derecha */}
           <div className="relative w-full md:w-80 shrink-0">
-            <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+            <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={language === 'es' ? 'Buscar por tecnología o título...' : 'Search by tech or title...'}
-              className="w-full pl-9 pr-8 py-2 rounded-xl bg-white/[0.04] border border-white/10 text-xs sm:text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-cyan-400/50 focus:bg-white/[0.07] transition-all"
+              className="w-full min-h-[42px] pl-10 pr-9 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-base sm:text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-cyan-400/50 focus:bg-white/[0.07] transition-all"
             />
             {searchQuery && (
               <button
                 onClick={() => setSearchQuery('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400 hover:text-cyan-400"
+                className="min-w-[36px] min-h-[36px] flex items-center justify-center absolute right-1 top-1/2 -translate-y-1/2 text-xs text-slate-400 hover:text-cyan-400"
+                aria-label="Limpiar búsqueda"
               >
                 ✕
               </button>
@@ -231,9 +232,9 @@ export default function ProyectosPage() {
                           target="_blank"
                           rel="noopener noreferrer"
                           aria-label="Demo en vivo"
-                          className="p-1.5 rounded-lg bg-black/60 backdrop-blur-md border border-white/15 text-slate-300 hover:text-cyan-400 hover:border-cyan-400/50 transition-colors"
+                          className="min-w-[36px] min-h-[36px] flex items-center justify-center p-2 rounded-xl bg-black/70 backdrop-blur-md border border-white/15 text-slate-300 hover:text-cyan-400 hover:border-cyan-400/50 transition-colors active:scale-95"
                         >
-                          <ExternalLink size={14} />
+                          <ExternalLink size={15} />
                         </a>
                       )}
                       {project.github_link && (
@@ -242,9 +243,9 @@ export default function ProyectosPage() {
                           target="_blank"
                           rel="noopener noreferrer"
                           aria-label="Código GitHub"
-                          className="p-1.5 rounded-lg bg-black/60 backdrop-blur-md border border-white/15 text-slate-300 hover:text-cyan-400 hover:border-cyan-400/50 transition-colors"
+                          className="min-w-[36px] min-h-[36px] flex items-center justify-center p-2 rounded-xl bg-black/70 backdrop-blur-md border border-white/15 text-slate-300 hover:text-cyan-400 hover:border-cyan-400/50 transition-colors active:scale-95"
                         >
-                          <Github size={14} />
+                          <Github size={15} />
                         </a>
                       )}
                     </div>
@@ -292,7 +293,7 @@ export default function ProyectosPage() {
                   <div className="pt-3 border-t border-white/10">
                     <Link
                       href={`/proyectos/${project.id}`}
-                      className="block w-full text-center py-2.5 px-4 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 hover:border-cyan-500/30 text-xs font-semibold text-slate-200 hover:text-cyan-300 transition-all duration-200"
+                      className="w-full min-h-[44px] flex items-center justify-center text-center py-2.5 px-4 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 hover:border-cyan-500/30 text-xs sm:text-sm font-semibold text-slate-200 hover:text-cyan-300 transition-all duration-200 active:scale-98"
                     >
                       {language === 'es' ? 'Ver detalles' : 'View case study'}
                     </Link>

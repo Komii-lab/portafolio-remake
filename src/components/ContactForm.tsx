@@ -90,7 +90,7 @@ const ContactForm = () => {
             value={formData.name}
             onChange={handleChange}
             placeholder={language === 'es' ? 'Tu nombre o empresa' : 'Your name or organization'}
-            className="w-full px-4 py-3 bg-white/[0.03] border border-white/10 text-white placeholder:text-slate-500 rounded-xl focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20 focus:bg-white/[0.06] transition-all outline-none text-sm"
+            className="w-full min-h-[46px] px-4 py-3 bg-white/[0.03] border border-white/10 text-white placeholder:text-slate-500 rounded-xl focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20 focus:bg-white/[0.06] transition-all outline-none text-base sm:text-sm"
             required
           />
         </div>
@@ -107,7 +107,7 @@ const ContactForm = () => {
             value={formData.email}
             onChange={handleChange}
             placeholder={language === 'es' ? 'tu@correo.com' : 'you@example.com'}
-            className="w-full px-4 py-3 bg-white/[0.03] border border-white/10 text-white placeholder:text-slate-500 rounded-xl focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20 focus:bg-white/[0.06] transition-all outline-none text-sm"
+            className="w-full min-h-[46px] px-4 py-3 bg-white/[0.03] border border-white/10 text-white placeholder:text-slate-500 rounded-xl focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20 focus:bg-white/[0.06] transition-all outline-none text-base sm:text-sm"
             required
           />
         </div>
@@ -124,7 +124,7 @@ const ContactForm = () => {
             value={formData.subject}
             onChange={handleChange}
             placeholder={language === 'es' ? 'Ej: Desarrollo Full-Stack / Consultoría' : 'e.g., Full-Stack Development / Consulting'}
-            className="w-full px-4 py-3 bg-white/[0.03] border border-white/10 text-white placeholder:text-slate-500 rounded-xl focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20 focus:bg-white/[0.06] transition-all outline-none text-sm"
+            className="w-full min-h-[46px] px-4 py-3 bg-white/[0.03] border border-white/10 text-white placeholder:text-slate-500 rounded-xl focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20 focus:bg-white/[0.06] transition-all outline-none text-base sm:text-sm"
           />
         </div>
 
@@ -140,7 +140,7 @@ const ContactForm = () => {
             value={formData.message}
             onChange={handleChange}
             placeholder={language === 'es' ? 'Cuéntame sobre los requerimientos técnicos, stack o metas del proyecto...' : 'Tell me about the technical requirements, stack, or goals...'}
-            className="w-full px-4 py-3 bg-white/[0.03] border border-white/10 text-white placeholder:text-slate-500 rounded-xl focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20 focus:bg-white/[0.06] transition-all outline-none resize-none text-sm"
+            className="w-full px-4 py-3 bg-white/[0.03] border border-white/10 text-white placeholder:text-slate-500 rounded-xl focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20 focus:bg-white/[0.06] transition-all outline-none resize-none text-base sm:text-sm"
             required
           />
         </div>
@@ -149,7 +149,7 @@ const ContactForm = () => {
         <button
           type="submit"
           disabled={isSubmitting}
-          className="w-full inline-flex items-center justify-center gap-2 bg-gradient-to-r from-cyan-400 via-sky-500 to-blue-600 text-slate-950 font-bold px-8 py-3.5 rounded-xl hover:shadow-[0_0_25px_rgba(34,211,238,0.35)] hover:scale-[1.01] active:scale-98 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer text-sm sm:text-base"
+          className="w-full min-h-[48px] inline-flex items-center justify-center gap-2 bg-gradient-to-r from-cyan-400 via-sky-500 to-blue-600 text-slate-950 font-bold px-8 py-3.5 rounded-xl hover:shadow-[0_0_25px_rgba(34,211,238,0.35)] hover:scale-[1.01] active:scale-98 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer text-sm sm:text-base"
         >
           {isSubmitting ? (
             <>

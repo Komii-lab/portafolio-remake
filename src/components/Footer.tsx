@@ -50,24 +50,24 @@ export default function Footer() {
             <h4 className="text-xs font-mono uppercase tracking-wider text-slate-400 font-semibold">
               {language === 'es' ? 'Navegación' : 'Navigation'}
             </h4>
-            <ul className="space-y-2 text-xs font-medium">
+            <ul className="space-y-1 text-xs font-medium">
               <li>
-                <Link href="/" className="text-slate-400 hover:text-cyan-400 transition-colors">
+                <Link href="/" className="block py-1 text-slate-400 hover:text-cyan-400 transition-colors">
                   {t.nav?.home || 'Inicio'}
                 </Link>
               </li>
               <li>
-                <Link href="/sobre-mi" className="text-slate-400 hover:text-cyan-400 transition-colors">
+                <Link href="/sobre-mi" className="block py-1 text-slate-400 hover:text-cyan-400 transition-colors">
                   {t.nav?.about || 'Sobre Mí'}
                 </Link>
               </li>
               <li>
-                <Link href="/proyectos" className="text-slate-400 hover:text-cyan-400 transition-colors">
+                <Link href="/proyectos" className="block py-1 text-slate-400 hover:text-cyan-400 transition-colors">
                   {t.nav?.projects || 'Proyectos'}
                 </Link>
               </li>
               <li>
-                <Link href="/contacto" className="text-slate-400 hover:text-cyan-400 transition-colors">
+                <Link href="/contacto" className="block py-1 text-slate-400 hover:text-cyan-400 transition-colors">
                   {t.nav?.contact || 'Contacto'}
                 </Link>
               </li>
@@ -86,34 +86,34 @@ export default function Footer() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="WhatsApp"
-                className="w-9 h-9 rounded-xl bg-white/[0.04] border border-white/10 flex items-center justify-center text-slate-400 hover:text-emerald-400 hover:border-emerald-400/40 hover:bg-emerald-500/10 transition-all"
+                className="w-10 h-10 sm:w-9 sm:h-9 rounded-xl bg-white/[0.04] border border-white/10 flex items-center justify-center text-slate-400 hover:text-cyan-300 hover:border-cyan-400/40 hover:bg-cyan-500/10 transition-all active:scale-95"
               >
-                <FaWhatsapp size={16} />
+                <FaWhatsapp size={17} />
               </a>
               <a
                 href="https://github.com/MP-make"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="GitHub"
-                className="w-9 h-9 rounded-xl bg-white/[0.04] border border-white/10 flex items-center justify-center text-slate-400 hover:text-cyan-400 hover:border-cyan-400/40 hover:bg-white/[0.08] transition-all"
+                className="w-10 h-10 sm:w-9 sm:h-9 rounded-xl bg-white/[0.04] border border-white/10 flex items-center justify-center text-slate-400 hover:text-cyan-400 hover:border-cyan-400/40 hover:bg-white/[0.08] transition-all active:scale-95"
               >
-                <Github size={16} />
+                <Github size={17} />
               </a>
               <a
                 href="https://www.linkedin.com/in/marlon-pecho-530443385/"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="LinkedIn"
-                className="w-9 h-9 rounded-xl bg-white/[0.04] border border-white/10 flex items-center justify-center text-slate-400 hover:text-cyan-400 hover:border-cyan-400/40 hover:bg-white/[0.08] transition-all"
+                className="w-10 h-10 sm:w-9 sm:h-9 rounded-xl bg-white/[0.04] border border-white/10 flex items-center justify-center text-slate-400 hover:text-cyan-400 hover:border-cyan-400/40 hover:bg-white/[0.08] transition-all active:scale-95"
               >
-                <Linkedin size={16} />
+                <Linkedin size={17} />
               </a>
               <a
                 href="mailto:marlonpecho264@gmail.com"
                 aria-label="Email"
-                className="w-9 h-9 rounded-xl bg-white/[0.04] border border-white/10 flex items-center justify-center text-slate-400 hover:text-cyan-400 hover:border-cyan-400/40 hover:bg-white/[0.08] transition-all"
+                className="w-10 h-10 sm:w-9 sm:h-9 rounded-xl bg-white/[0.04] border border-white/10 flex items-center justify-center text-slate-400 hover:text-cyan-400 hover:border-cyan-400/40 hover:bg-white/[0.08] transition-all active:scale-95"
               >
-                <Mail size={16} />
+                <Mail size={17} />
               </a>
             </div>
 
@@ -130,7 +130,7 @@ export default function Footer() {
           
           <button
             onClick={scrollToTop}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/[0.03] border border-white/10 hover:border-cyan-400/40 hover:text-cyan-300 transition-all text-xs font-mono cursor-pointer active:scale-95"
+            className="min-h-[38px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white/[0.03] border border-white/10 hover:border-cyan-400/40 hover:text-cyan-300 transition-all text-xs font-mono cursor-pointer active:scale-95"
           >
             <span>{language === 'es' ? 'Volver arriba' : 'Back to top'}</span>
             <ArrowUp size={13} />

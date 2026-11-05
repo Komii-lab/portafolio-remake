@@ -193,17 +193,17 @@ export default function Navbar() {
           <div className="flex md:hidden items-center gap-2">
             <button
               onClick={toggleTheme}
-              className="p-2 rounded-xl bg-white/[0.04] border border-white/10 text-slate-300 hover:text-cyan-400"
+              className="p-2.5 min-w-[42px] min-h-[42px] flex items-center justify-center rounded-xl bg-white/[0.04] border border-white/10 text-slate-300 hover:text-cyan-400 active:scale-95 transition-all"
               aria-label="Tema"
             >
-              {theme === 'dark' ? <Sun size={15} /> : <Moon size={15} />}
+              {theme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}
             </button>
             <button
               onClick={() => setIsMenuOpen(!isMenuOpen)}
-              className="p-2 rounded-xl bg-white/[0.04] border border-white/10 text-slate-200 hover:text-white"
+              className="p-2.5 min-w-[42px] min-h-[42px] flex items-center justify-center rounded-xl bg-white/[0.04] border border-white/10 text-slate-200 hover:text-white active:scale-95 transition-all"
               aria-label="Abrir menú"
             >
-              {isMenuOpen ? <X size={18} /> : <Menu size={18} />}
+              {isMenuOpen ? <X size={20} /> : <Menu size={20} />}
             </button>
           </div>
 
@@ -229,7 +229,7 @@ export default function Navbar() {
                     key={link.href}
                     href={link.href}
                     onClick={() => setIsMenuOpen(false)}
-                    className={`flex items-center justify-between px-4 py-3 rounded-2xl text-sm font-semibold transition-all ${
+                    className={`flex items-center justify-between min-h-[44px] px-4 py-3 rounded-2xl text-sm font-semibold transition-all ${
                       active
                         ? 'bg-gradient-to-r from-cyan-400/20 to-blue-600/20 text-cyan-300 border border-cyan-400/30'
                         : 'text-slate-300 hover:bg-white/[0.05]'
@@ -249,10 +249,10 @@ export default function Navbar() {
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => setIsMenuOpen(false)}
-                className="flex items-center justify-center gap-2 w-full px-4 py-3 rounded-2xl bg-gradient-to-r from-emerald-500 via-green-500 to-emerald-600 text-white font-bold text-sm shadow-lg shadow-emerald-500/25 active:scale-98 transition-all"
+                className="flex items-center justify-center gap-2 w-full min-h-[44px] px-4 py-3 rounded-2xl bg-gradient-to-r from-cyan-400 via-sky-500 to-blue-600 text-slate-950 font-bold text-sm shadow-lg shadow-cyan-500/20 active:scale-98 transition-all"
               >
                 <FaWhatsapp size={18} />
-                <span>WhatsApp (907 326 121)</span>
+                <span>WhatsApp (+51 907 326 121)</span>
               </a>
             </div>
 
@@ -261,7 +261,7 @@ export default function Navbar() {
               <div className="flex gap-1.5">
                 <button
                   onClick={() => setLanguage('es')}
-                  className={`px-3 py-1 rounded-xl text-xs font-mono font-bold cursor-pointer ${
+                  className={`min-h-[36px] px-3.5 py-1.5 rounded-xl text-xs font-mono font-bold cursor-pointer transition-all ${
                     language === 'es' ? 'bg-cyan-400 text-slate-950' : 'bg-white/[0.05] text-slate-300'
                   }`}
                 >
@@ -269,7 +269,7 @@ export default function Navbar() {
                 </button>
                 <button
                   onClick={() => setLanguage('en')}
-                  className={`px-3 py-1 rounded-xl text-xs font-mono font-bold cursor-pointer ${
+                  className={`min-h-[36px] px-3.5 py-1.5 rounded-xl text-xs font-mono font-bold cursor-pointer transition-all ${
                     language === 'en' ? 'bg-cyan-400 text-slate-950' : 'bg-white/[0.05] text-slate-300'
                   }`}
                 >
