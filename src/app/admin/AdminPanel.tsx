@@ -213,6 +213,67 @@ function LocalFileThumbnail({ file, onRemove }: { file: File; onRemove: () => vo
   );
 }
 
+const filePreviewMap = new WeakMap<File, string>();
+
+const getSafeFilePreview = (file: File | Blob | null | undefined): string => {
+  if (!file || typeof window === 'undefined') return '';
+  if (file instanceof File && filePreviewMap.has(file)) {
+    return filePreviewMap.get(file)!;
+  }
+  try {
+    if (window.URL && typeof window.URL.createObjectURL === 'function') {
+      const url = window.URL.createObjectURL(file);
+      if (file instanceof File) filePreviewMap.set(file, url);
+      return url;
+    }
+  } catch {
+    // Si falla createObjectURL, retorno seguro
+  }
+  return '';
+};
+
+const uploadSingleFile = async (file: File): Promise<string> => {
+  if (!file) return '';
+  try {
+    const fd = new FormData();
+    fd.append('file', file);
+    const res = await fetch('/api/upload', {
+      method: 'POST',
+      body: fd
+    });
+    if (res.ok) {
+      const data = await res.json();
+      if (data?.url) return data.url;
+    }
+  } catch (err) {
+    console.warn('Fallback local por error en /api/upload:', err);
+  }
+
+  // Fallback de cliente con FileReader: garantiza persistencia incluso si el servidor falla
+  return new Promise<string>((resolve) => {
+    try {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        resolve(typeof reader.result === 'string' ? reader.result : '');
+      };
+      reader.onerror = () => resolve('');
+      reader.readAsDataURL(file);
+    } catch {
+      resolve('');
+    }
+  });
+};
+
+const uploadFiles = async (files: (File | null | undefined)[]): Promise<string[]> => {
+  const urls: string[] = [];
+  for (const file of files) {
+    if (!file) continue;
+    const url = await uploadSingleFile(file);
+    if (url) urls.push(url);
+  }
+  return urls;
+};
+
 export default function AdminPanel({ section }: { section: AdminTab }) {
   const { data: session, status } = useSession();
   const router = useRouter();
@@ -343,7 +404,10 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
       setSiteNotifications(incoming);
       setNotificationsLatestId((prev) => Math.max(prev, Number(data.latestId) || 0));
 
-      const stored = Number(localStorage.getItem('admin:lastNotifId') || '0');
+      let stored = 0;
+      try {
+        stored = Number(localStorage.getItem('admin:lastNotifId') || '0');
+      } catch {}
       setNotificationsUnread(incoming.filter((item) => item.id > stored).length);
     } catch {
       // La campana nunca debe romper el panel.
@@ -358,7 +422,11 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
 
   const markNotificationsRead = () => {
     const latest = notificationsLatestId || siteNotifications[0]?.id || 0;
-    if (latest > 0) localStorage.setItem('admin:lastNotifId', String(latest));
+    if (latest > 0) {
+      try {
+        localStorage.setItem('admin:lastNotifId', String(latest));
+      } catch {}
+    }
     setNotificationsUnread(0);
   };
 
@@ -553,24 +621,66 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
   const loadData = async () => {
     setLoading(true);
     
-    const { data: projectsData } = await supabase
-      .from('portfolio_project')
-      .select('*')
-      .order('created_at', { ascending: false });
+    let projectsList: Project[] = [];
+    try {
+      const res = await fetch('/api/projects');
+      if (res.ok) {
+        const json = await res.json();
+        if (Array.isArray(json?.data)) projectsList = json.data;
+      }
+    } catch {}
 
-    const { data: skillsData } = await supabase
-      .from('portfolio_skill')
-      .select('*')
-      .order('category', { ascending: true });
+    if (projectsList.length === 0) {
+      try {
+        const { data } = await supabase
+          .from('portfolio_project')
+          .select('*')
+          .order('created_at', { ascending: false });
+        if (data) projectsList = data;
+      } catch {}
+    }
 
-    const { data: heroData } = await supabase
-      .from('portfolio_heroimage')
-      .select('*')
-      .order('order', { ascending: true });
+    let skillsList: Skill[] = [];
+    try {
+      const res = await fetch('/api/skills');
+      if (res.ok) {
+        const json = await res.json();
+        if (Array.isArray(json)) skillsList = json;
+      }
+    } catch {}
 
-    setProjects(projectsData || []);
-    setSkills(skillsData || []);
-    setHeroImages(heroData || []);
+    if (skillsList.length === 0) {
+      try {
+        const { data } = await supabase
+          .from('portfolio_skill')
+          .select('*')
+          .order('category', { ascending: true });
+        if (data) skillsList = data;
+      } catch {}
+    }
+
+    let heroList: HeroImage[] = [];
+    try {
+      const res = await fetch('/api/hero-images');
+      if (res.ok) {
+        const json = await res.json();
+        if (Array.isArray(json)) heroList = json;
+      }
+    } catch {}
+
+    if (heroList.length === 0) {
+      try {
+        const { data } = await supabase
+          .from('portfolio_heroimage')
+          .select('*')
+          .order('order', { ascending: true });
+        if (data) heroList = data;
+      } catch {}
+    }
+
+    setProjects(projectsList);
+    setSkills(skillsList);
+    setHeroImages(heroList);
     
     try {
       const contactsRes = await fetch('/api/contact');
@@ -691,8 +801,8 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
     return null;
   }
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSubmit = async (e?: React.FormEvent | React.MouseEvent) => {
+    e?.preventDefault?.();
     
     const techArray = (formData.technologies || '').trim() 
       ? (formData.technologies || '').split(',').map(t => t.trim()).filter(t => t.length > 0)
@@ -702,108 +812,48 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
       const uploadedUrls: string[] = [];
       
       if (selectedFiles.length > 0) {
-        for (const file of selectedFiles) {
-          if (file.size > 5 * 1024 * 1024) {
-            alert(`El archivo ${file.name} es demasiado grande. Máximo 5MB por archivo.`);
-            return;
-          }
-          
-          const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp'];
-          if (!allowedTypes.includes(file.type)) {
-            alert(`El archivo ${file.name} no es un tipo de imagen válido.`);
-            return;
-          }
-          
-          const fileExt = file.name.split('.').pop();
-          const fileName = `${Date.now()}-${Math.random().toString(36).substring(2)}.${fileExt}`;
-          
-          const { data, error } = await supabase.storage
-            .from('portfolio-images')
-            .upload(fileName, file);
-          
-          if (error) {
-            alert(`Error al subir ${file.name}: ${error.message}`);
-            return;
-          }
-          
-          const { data: { publicUrl } } = supabase.storage
-            .from('portfolio-images')
-            .getPublicUrl(fileName);
-          
-          uploadedUrls.push(publicUrl);
-        }
+        const uploaded = await uploadFiles(selectedFiles);
+        uploadedUrls.push(...uploaded);
       }
       
       const allImageUrls = [...uploadedUrls, ...imageUrls];
       let projectId = editingId;
 
+      const isPage = activeTab === 'pages' || Boolean(formData.is_full_page);
       let contentStructure = formData.content_structure;
 
-      if (formData.is_full_page) {
-        // Helper function to upload files
-        const uploadFiles = async (files: File[]): Promise<string[]> => {
-          const urls: string[] = [];
-          for (const file of files) {
-            if (file.size > 5 * 1024 * 1024) {
-              alert(`El archivo ${file.name} es demasiado grande. Máximo 5MB por archivo.`);
-              return [];
-            }
-            const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image.webp'];
-            if (!allowedTypes.includes(file.type)) {
-              alert(`El archivo ${file.name} no es un tipo de imagen válido.`);
-              return [];
-            }
-            const fileExt = file.name.split('.').pop();
-            const fileName = `${Date.now()}-${Math.random().toString(36).substring(2)}.${fileExt}`;
-            const { data, error } = await supabase.storage
-              .from('portfolio-images')
-              .upload(fileName, file);
-            if (error) {
-              alert(`Error al subir ${file.name}: ${error.message}`);
-              return [];
-            }
-            const { data: { publicUrl } } = supabase.storage
-              .from('portfolio-images')
-              .getPublicUrl(fileName);
-            urls.push(publicUrl);
-          }
-          return urls;
-        };
-
-        // Upload section images
+      if (isPage) {
+        // Subida resiliente de capturas de secciones: nunca aborta el guardado
         let landingDesktopUrl = landingDesktopImage;
         let landingMobileUrl = landingMobileImage;
         if (landingDesktopFile) {
           const uploaded = await uploadFiles([landingDesktopFile]);
-          if (uploaded.length > 0) landingDesktopUrl = uploaded[0];
+          if (uploaded[0]) landingDesktopUrl = uploaded[0];
         }
         if (landingMobileFile) {
           const uploaded = await uploadFiles([landingMobileFile]);
-          if (uploaded.length > 0) landingMobileUrl = uploaded[0];
+          if (uploaded[0]) landingMobileUrl = uploaded[0];
         }
 
         const panelesUploaded = await uploadFiles(panelesSelectedFiles);
-        if (panelesUploaded.length === 0 && panelesSelectedFiles.length > 0) return;
         const panelesAllImages = [...panelesImages, ...panelesUploaded];
 
         const authUploaded = await uploadFiles(authSelectedFiles);
-        if (authUploaded.length === 0 && authSelectedFiles.length > 0) return;
         const authAllImages = [...authImages, ...authUploaded];
 
-        // For roles
+        // Roles con mapeo seguro para evitar que undefined rompa el spread
         const rolesWithImages = await Promise.all(roles.map(async (role, index) => {
-          const uploaded = await uploadFiles(rolesSelectedFiles[index] || []);
-          if (uploaded.length === 0 && (rolesSelectedFiles[index] || []).length > 0) return null;
+          const roleFiles = rolesSelectedFiles[index] || [];
+          const uploaded = await uploadFiles(roleFiles);
           return {
-            name: role.name,
-            description: role.description,
-            images: [...role.images, ...uploaded]
+            name: role?.name || `Rol ${index + 1}`,
+            description: role?.description || '',
+            images: [...(role?.images || []), ...uploaded]
           };
         }));
-        if (rolesWithImages.includes(null)) return;
-        const validRoles = rolesWithImages.filter(r => r !== null);
+        const validRoles = rolesWithImages.filter(Boolean);
 
-        // Build content structure
+        // Construir la estructura de la página
         contentStructure = {
           sections: [
             { type: 'landing', text: landingText, desktopImage: landingDesktopUrl, mobileImage: landingMobileUrl },
@@ -828,7 +878,7 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
             status: formData.status,
             project_type: formData.project_type,
             company: formData.project_type === 'company' ? formData.company : null,
-            is_full_page: formData.is_full_page,
+            is_full_page: isPage,
             featured: formData.featured,
             content_structure: contentStructure
           })
@@ -850,7 +900,7 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
             status: formData.status,
             project_type: formData.project_type,
             company: formData.project_type === 'company' ? formData.company : null,
-            is_full_page: formData.is_full_page,
+            is_full_page: isPage,
             featured: formData.featured,
             content_structure: contentStructure,
             created_at: new Date().toISOString()
@@ -1178,13 +1228,13 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
     if (targetSection === 'landingDesktop') {
       const file = imageFiles[0];
       setLandingDesktopFile(file);
-      setLandingDesktopImage(URL.createObjectURL(file));
-      setPasteSuccessNotice('✓ Captura Desktop asignada desde el portafolio.');
+      setLandingDesktopImage(getSafeFilePreview(file));
+      setPasteSuccessNotice('✓ Captura Desktop asignada desde el portapapeles.');
     } else if (targetSection === 'landingMobile') {
       const file = imageFiles[0];
       setLandingMobileFile(file);
-      setLandingMobileImage(URL.createObjectURL(file));
-      setPasteSuccessNotice('✓ Captura Mobile asignada desde el portafolio.');
+      setLandingMobileImage(getSafeFilePreview(file));
+      setPasteSuccessNotice('✓ Captura Mobile asignada desde el portapapeles.');
     } else if (targetSection === 'auth') {
       setAuthSelectedFiles(prev => [...prev, ...imageFiles]);
       setPasteSuccessNotice(`✓ ${imageFiles.length} imagen(es) agregada(s) a Autenticación.`);
@@ -1232,60 +1282,72 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
     setTimeout(() => setPasteSuccessNotice(null), 3500);
   };
 
-  // Procesa un DataTransfer del portafolio o de drag & drop
+  // Procesa un DataTransfer del portapapeles o de drag & drop
   const handleClipboardData = (clipboardData: DataTransfer, targetOverride?: PagePasteTarget): boolean => {
-    const target = targetOverride || pagePasteTarget;
-    const imageFiles: File[] = [];
+    try {
+      const target = targetOverride || pagePasteTarget;
+      const imageFiles: File[] = [];
 
-    if (clipboardData.items) {
-      for (let i = 0; i < clipboardData.items.length; i++) {
-        const item = clipboardData.items[i];
-        if (item.type?.startsWith('image/')) {
-          const blob = item.getAsFile();
-          if (blob) {
-            const ext = blob.type.split('/')[1] || 'png';
-            imageFiles.push(new File(
-              [blob],
-              `pegado_${Date.now()}_${i + 1}.${ext}`,
-              { type: blob.type }
-            ));
+      if (clipboardData.items) {
+        for (let i = 0; i < clipboardData.items.length; i++) {
+          const item = clipboardData.items[i];
+          if (item.type?.startsWith('image/')) {
+            const blob = item.getAsFile();
+            if (blob) {
+              const ext = blob.type.split('/')[1] || 'png';
+              let fileObj: File;
+              try {
+                fileObj = new File([blob], `pegado_${Date.now()}_${i + 1}.${ext}`, { type: blob.type });
+              } catch {
+                fileObj = Object.assign(blob, {
+                  name: `pegado_${Date.now()}_${i + 1}.${ext}`,
+                  lastModified: Date.now()
+                }) as unknown as File;
+              }
+              imageFiles.push(fileObj);
+            }
+          }
+        }
+      } else if (clipboardData.files && clipboardData.files.length > 0) {
+        for (let i = 0; i < clipboardData.files.length; i++) {
+          const file = clipboardData.files[i];
+          if (file.type?.startsWith('image/')) {
+            imageFiles.push(file);
           }
         }
       }
-    } else if (clipboardData.files && clipboardData.files.length > 0) {
-      for (let i = 0; i < clipboardData.files.length; i++) {
-        const file = clipboardData.files[i];
-        if (file.type?.startsWith('image/')) {
-          imageFiles.push(file);
-        }
-      }
-    }
 
-    if (imageFiles.length > 0) {
-      addImagesToTarget(imageFiles, target);
-      return true;
-    }
-
-    const text = clipboardData.getData('text')?.trim();
-    if (text) {
-      const looksLikeImage = text.startsWith('data:image/') ||
-        (text.startsWith('http://') || text.startsWith('https://')) &&
-        (Boolean(text.match(/\.(jpeg|jpg|gif|png|webp|svg|bmp)($|\?)/i)) || text.includes('/storage/') || text.includes('supabase'));
-      if (looksLikeImage) {
-        addUrlToTarget(text, target);
+      if (imageFiles.length > 0) {
+        addImagesToTarget(imageFiles, target);
         return true;
       }
-    }
 
-    return false;
+      const text = clipboardData.getData('text')?.trim();
+      if (text) {
+        const looksLikeImage = text.startsWith('data:image/') ||
+          ((text.startsWith('http://') || text.startsWith('https://')) &&
+          (Boolean(text.match(/\.(jpeg|jpg|gif|png|webp|svg|bmp)($|\?)/i)) || text.includes('/storage/') || text.includes('supabase')));
+        if (looksLikeImage) {
+          addUrlToTarget(text, target);
+          return true;
+        }
+      }
+
+      return false;
+    } catch (err) {
+      console.warn('Error en handleClipboardData:', err);
+      return false;
+    }
   };
 
   const handlePasteIntoPages = (e: React.ClipboardEvent<HTMLDivElement>) => {
-    const handled = handleClipboardData(e.clipboardData);
-    if (handled) {
-      e.preventDefault();
-      e.stopPropagation();
-    }
+    try {
+      const handled = handleClipboardData(e.clipboardData);
+      if (handled) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    } catch {}
   };
 
   // Botón manual de portapapeles para móvil, APK y escritorio
@@ -1302,7 +1364,16 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
           if (imageType) {
             const blob = await item.getType(imageType);
             const ext = imageType.split('/')[1] || 'png';
-            imageFiles.push(new File([blob], `portapapeles_${Date.now()}.${ext}`, { type: imageType }));
+            let fileObj: File;
+            try {
+              fileObj = new File([blob], `portapapeles_${Date.now()}.${ext}`, { type: imageType });
+            } catch {
+              fileObj = Object.assign(blob, {
+                name: `portapapeles_${Date.now()}.${ext}`,
+                lastModified: Date.now()
+              }) as unknown as File;
+            }
+            imageFiles.push(fileObj);
           }
         }
         if (imageFiles.length > 0) {
@@ -1457,28 +1528,12 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
       
       // Upload file if selected
       if (heroSelectedFile) {
-        if (heroSelectedFile.size > 5 * 1024 * 1024) {
-          alert('El archivo es demasiado grande. Máximo 5MB.');
+        const uploadedUrl = await uploadSingleFile(heroSelectedFile);
+        if (!uploadedUrl) {
+          alert('Error al procesar la imagen.');
           return;
         }
-        
-        const fileExt = heroSelectedFile.name.split('.').pop();
-        const fileName = `hero-${Date.now()}-${Math.random().toString(36).substring(2)}.${fileExt}`;
-        
-        const { error } = await supabase.storage
-          .from('portfolio-images')
-          .upload(fileName, heroSelectedFile);
-        
-        if (error) {
-          alert(`Error al subir imagen: ${error.message}`);
-          return;
-        }
-        
-        const { data: { publicUrl } } = supabase.storage  
-          .from('portfolio-images')
-          .getPublicUrl(fileName);
-        
-        imageUrl = publicUrl;
+        imageUrl = uploadedUrl;
       }
       
       if (!imageUrl) {
@@ -3456,7 +3511,7 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
                         <div className="p-2 rounded-xl bg-white/5 border border-white/10">
                           <p className="text-xs text-gray-400 mb-1 font-mono">Vista previa:</p>
                           <img 
-                            src={heroSelectedFile ? URL.createObjectURL(heroSelectedFile) : heroImageUrl} 
+                            src={heroSelectedFile ? getSafeFilePreview(heroSelectedFile) : heroImageUrl} 
                             alt="Vista previa" 
                             className="w-full h-36 object-contain rounded-lg bg-black/20"
                           />
@@ -3843,7 +3898,7 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
                                 const f = e.target.files?.[0];
                                 if (f) {
                                   setLandingDesktopFile(f);
-                                  setLandingDesktopImage(URL.createObjectURL(f));
+                                  setLandingDesktopImage(getSafeFilePreview(f));
                                 }
                               }}
                               className="hidden"
@@ -3917,7 +3972,7 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
                                 const f = e.target.files?.[0];
                                 if (f) {
                                   setLandingMobileFile(f);
-                                  setLandingMobileImage(URL.createObjectURL(f));
+                                  setLandingMobileImage(getSafeFilePreview(f));
                                 }
                               }}
                               className="hidden"
@@ -4020,7 +4075,7 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
                       {(() => {
                         const allGallery = [
                           ...panelesImages.map((img, idx) => ({ src: img, isNew: false, originalIndex: idx })),
-                          ...panelesSelectedFiles.map((file, idx) => ({ src: URL.createObjectURL(file), isNew: true, originalIndex: idx }))
+                          ...panelesSelectedFiles.map((file, idx) => ({ src: getSafeFilePreview(file), isNew: true, originalIndex: idx }))
                         ];
 
                         return allGallery.map((imgItem, idx) => (
@@ -4095,7 +4150,7 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
                         const isTarget = pagePasteTarget === `role-${roleIndex}`;
                         const roleAllImages = [
                           ...(role.images || []).map((img, idx) => ({ src: img, isNew: false, originalIndex: idx })),
-                          ...(rolesSelectedFiles[roleIndex] || []).map((file, idx) => ({ src: URL.createObjectURL(file), isNew: true, originalIndex: idx }))
+                          ...(rolesSelectedFiles[roleIndex] || []).map((file, idx) => ({ src: getSafeFilePreview(file), isNew: true, originalIndex: idx }))
                         ];
 
                         return (
@@ -4167,6 +4222,8 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
                                     onClick={(e) => {
                                       e.stopPropagation();
                                       setRoles(roles.filter((_, i) => i !== roleIndex));
+                                      setRolesSelectedFiles(prev => prev.filter((_, i) => i !== roleIndex));
+                                      setRolesNewImageUrls(prev => prev.filter((_, i) => i !== roleIndex));
                                     }}
                                     className="p-1 rounded-lg text-red-400 hover:text-white hover:bg-red-500/20 transition-colors"
                                     title="Eliminar rol"
@@ -4321,7 +4378,7 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
                           {(() => {
                             const allAuth = [
                               ...authImages.map((img, idx) => ({ src: img, isNew: false, originalIndex: idx })),
-                              ...authSelectedFiles.map((file, idx) => ({ src: URL.createObjectURL(file), isNew: true, originalIndex: idx }))
+                              ...authSelectedFiles.map((file, idx) => ({ src: getSafeFilePreview(file), isNew: true, originalIndex: idx }))
                             ];
 
                             return allAuth.map((imgItem, idx) => (
