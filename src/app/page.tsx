@@ -195,23 +195,23 @@ export default function HomePage() {
             </div>
           </motion.div>
 
-          {/* Columna Derecha: Retrato 4:5 con acabado grayscale sobrio y badge interior */}
+          {/* Columna Derecha: Retrato en Color Natural */}
           <motion.div 
             className="lg:col-span-5 flex justify-center items-center"
             initial={{ opacity: 0, scale: 0.96 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.6, ease: "easeOut", delay: 0.15 }}
           >
-            <div className="relative w-full max-w-[320px] sm:max-w-[360px] aspect-[4/5] rounded-2xl overflow-hidden border border-white/[0.08] bg-zinc-900 group shadow-2xl shadow-black/80">
-              {/* Retrato con tratamiento en escala de grises y viñeta suave que neutraliza la luz de farola nocturna */}
+            <div className="relative w-full max-w-[320px] sm:max-w-[360px] aspect-[4/5] rounded-2xl overflow-hidden border border-white/[0.12] bg-zinc-900 group shadow-2xl shadow-black/80 ring-1 ring-white/10">
+              {/* Retrato nítido a todo color */}
               <img 
                 src="/principalmarlonpecho.webp" 
                 alt="Marlon Pecho · Software Engineer" 
-                className="w-full h-full object-cover object-top grayscale contrast-[1.08] brightness-[0.92] transition-transform duration-700 group-hover:scale-[1.02]"
+                className="w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-[1.03]"
               />
               
-              {/* Viñeta suave en bordes e inferior */}
-              <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/90 via-zinc-950/20 to-transparent pointer-events-none" />
+              {/* Degradado sutil solo en la base para dar legibilidad a la insignia */}
+              <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/70 via-transparent to-transparent pointer-events-none" />
 
               {/* Insignia de vidrio pequeña DENTRO del marco en la parte inferior */}
               <div className="absolute bottom-3 left-3 right-3 p-3 rounded-xl bg-zinc-950/75 backdrop-blur-md border border-white/[0.1] flex items-center justify-between gap-3 shadow-lg">
@@ -299,14 +299,14 @@ export default function HomePage() {
                         <img
                           src={featuredProjects[0].images[0].image}
                           alt={featuredProjects[0].title}
-                          className="w-full h-full object-cover object-top filter grayscale contrast-[1.03] group-hover:grayscale-0 group-hover:scale-[1.02] transition-all duration-700"
+                          className="w-full h-full object-cover object-top group-hover:scale-[1.03] transition-transform duration-500"
                         />
                       ) : (
                         <div className="w-full h-full flex items-center justify-center text-zinc-600">
                           <Code2 size={40} className="opacity-40" />
                         </div>
                       )}
-                      <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/80 via-transparent to-transparent pointer-events-none" />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent pointer-events-none" />
                     </div>
                   </div>
 
@@ -362,14 +362,14 @@ export default function HomePage() {
                           <img
                             src={project.images[0].image}
                             alt={project.title}
-                            className="w-full h-full object-cover object-top filter grayscale contrast-[1.03] group-hover:grayscale-0 group-hover:scale-[1.02] transition-all duration-700"
+                            className="w-full h-full object-cover object-top group-hover:scale-[1.03] transition-transform duration-500"
                           />
                         ) : (
                           <div className="w-full h-full flex items-center justify-center text-zinc-600">
                             <Code2 size={32} className="opacity-40" />
                           </div>
                         )}
-                        <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/70 via-transparent to-transparent pointer-events-none" />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent pointer-events-none" />
                       </div>
                     </div>
 
