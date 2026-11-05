@@ -93,7 +93,7 @@ export default function SobreMi() {
   const skillGroups = [
     {
       category: 'Frontend',
-      badge: 'Client & UI Architecture',
+      badge: 'Client and UI Architecture',
       icon: SiReact,
       color: '#61DAFB',
       skills: [
@@ -102,12 +102,12 @@ export default function SobreMi() {
         { name: 'TypeScript', level: '2+ años', badge: 'Avanzado', icon: SiTypescript, color: '#3178C6' },
         { name: 'Tailwind CSS', level: '3 años', badge: 'Experto', icon: SiTailwindcss, color: '#06B6D4' },
         { name: 'Framer Motion', level: '2 años', badge: 'Intermedio', icon: SiFramer, color: '#0055FF' },
-        { name: 'HTML5 & SCSS', level: '4 años', badge: 'Experto', icon: SiHtml5, color: '#E34F26' }
+        { name: 'HTML5 and SCSS', level: '4 años', badge: 'Experto', icon: SiHtml5, color: '#E34F26' }
       ]
     },
     {
       category: 'Backend',
-      badge: 'APIs & Hexagonal Systems',
+      badge: 'APIs and Hexagonal Systems',
       icon: FaJava,
       color: '#ED8B00',
       skills: [
@@ -122,7 +122,7 @@ export default function SobreMi() {
     },
     {
       category: 'Cloud',
-      badge: 'DevOps & Infrastructure',
+      badge: 'DevOps and Infrastructure',
       icon: SiDocker,
       color: '#2496ED',
       skills: [
@@ -136,7 +136,7 @@ export default function SobreMi() {
     },
     {
       category: 'DB',
-      badge: 'Databases & Storage',
+      badge: 'Databases and Storage',
       icon: SiPostgresql,
       color: '#4169E1',
       skills: [
@@ -259,7 +259,7 @@ export default function SobreMi() {
         >
           <div className="text-center mb-12">
             <h2 className="font-heading text-3xl sm:text-4xl font-bold text-zinc-900 dark:text-zinc-50 tracking-tight mb-2">
-              {language === 'es' ? 'Trayectoria & Formación' : 'Experience & Education'}
+              {language === 'es' ? 'Trayectoria y Formación' : 'Experience and Education'}
             </h2>
             <p className="text-sm text-zinc-600 dark:text-zinc-400 font-normal max-w-xl mx-auto">
               {language === 'es'
@@ -328,7 +328,7 @@ export default function SobreMi() {
                   {volunteerEvents.length > 0 && (
                     <div className="pt-4 border-t border-zinc-200 dark:border-white/[0.08] mt-6">
                       <h4 className="text-xs font-mono uppercase tracking-wider text-zinc-500 font-semibold mb-3">
-                        {language === 'es' ? 'Otras Experiencias & Voluntariado' : 'Other Experience & Volunteer'}
+                        {language === 'es' ? 'Otras Experiencias y Voluntariado' : 'Other Experience and Volunteer'}
                       </h4>
                       {volunteerEvents.map((event) => (
                         <article
@@ -354,7 +354,7 @@ export default function SobreMi() {
                     <GraduationCap size={16} />
                   </div>
                   <h3 className="font-heading text-lg font-bold text-zinc-900 dark:text-zinc-50">
-                    {language === 'es' ? 'Educación & Certificaciones' : 'Education & Certifications'}
+                    {language === 'es' ? 'Educación y Certificaciones' : 'Education and Certifications'}
                   </h3>
                   <span className="ml-auto text-xs font-mono text-zinc-500 font-medium">
                     {educationEvents.length} registros
@@ -415,7 +415,7 @@ export default function SobreMi() {
         >
           <div className="text-center mb-12">
             <h2 className="font-heading text-3xl sm:text-4xl font-bold text-zinc-900 dark:text-zinc-50 tracking-tight mb-2">
-              {t.aboutPage?.technologiesSkills || 'Habilidades & Tecnologías'}
+              {t.aboutPage?.technologiesSkills || 'Habilidades y Tecnologías'}
             </h2>
             <p className="text-sm text-zinc-600 dark:text-zinc-400 font-normal max-w-xl mx-auto">
               {language === 'es'

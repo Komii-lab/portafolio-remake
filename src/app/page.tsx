@@ -39,8 +39,8 @@ export default function HomePage() {
   
   const roles = [
     'Software Engineer · Cofundador de Ventify',
-    'Sistemas & Automatización de Negocios',
-    'Java, Python & React Specialist'
+    'Sistemas y Automatización de Negocios',
+    'Java, Python y React Specialist'
   ];
   const [roleIndex, setRoleIndex] = useState(0);
 
@@ -218,7 +218,7 @@ export default function HomePage() {
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
                     <p className="text-xs font-semibold text-zinc-100 truncate">Ventify</p>
                   </div>
-                  <p className="text-[11px] text-zinc-400 truncate mt-0.5">SaaS de Ventas &amp; Inventario en prod.</p>
+                  <p className="text-[11px] text-zinc-400 truncate mt-0.5">SaaS de Ventas y Inventario en prod.</p>
                 </div>
                 <span className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-white/[0.08] text-zinc-300 border border-white/[0.08] shrink-0">
                   Cofundador
@@ -400,7 +400,7 @@ export default function HomePage() {
               {language === 'es' ? 'Stack Tecnológico' : 'Technology Stack'}
             </h2>
             <p className="text-sm text-zinc-600 dark:text-zinc-400">
-              {language === 'es' ? 'Lenguajes, frameworks y bases de datos en producción' : 'Core tools & production technologies'}
+              {language === 'es' ? 'Lenguajes, frameworks y bases de datos en producción' : 'Core tools and production technologies'}
             </p>
           </div>
         </div>
@@ -457,10 +457,10 @@ export default function HomePage() {
               <span>WhatsApp: 907 326 121</span>
             </a>
             <a
-              href="mailto:pechomarlon18@gmail.com"
+              href="mailto:marlonpecho264@gmail.com"
               className="inline-flex items-center gap-2 bg-zinc-100 dark:bg-transparent text-zinc-800 dark:text-zinc-300 border border-zinc-300 dark:border-white/[0.12] hover:bg-zinc-200 dark:hover:bg-white/[0.05] hover:border-zinc-400 dark:hover:border-white/20 font-medium px-5 py-2.5 rounded-full transition-colors text-xs sm:text-sm active:scale-95"
             >
-              <span>pechomarlon18@gmail.com</span>
+              <span>marlonpecho264@gmail.com</span>
             </a>
           </div>
         </div>

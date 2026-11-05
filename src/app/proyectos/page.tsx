@@ -75,7 +75,7 @@ export default function ProyectosPage() {
   const categories = [
     { id: 'all', label: language === 'es' ? 'Todos los Proyectos' : 'All Projects' },
     { id: 'saas', label: language === 'es' ? 'Productos SaaS' : 'SaaS Products' },
-    { id: 'custom', label: language === 'es' ? 'Plataformas & E-commerce' : 'Platforms & E-commerce' },
+    { id: 'custom', label: language === 'es' ? 'Plataformas y E-commerce' : 'Platforms and E-commerce' },
     { id: 'corporate', label: language === 'es' ? 'Sitios Corporativos' : 'Corporate Sites' },
   ] as const;
 
@@ -289,7 +289,7 @@ export default function ProyectosPage() {
                 <div className="flex items-baseline justify-between mb-6 pb-3 border-b border-zinc-200 dark:border-white/[0.08]">
                   <div>
                     <h2 className="font-heading text-xl sm:text-2xl font-bold text-zinc-900 dark:text-zinc-50">
-                      {language === 'es' ? 'Plataformas a Medida & E-commerce' : 'Custom Platforms & E-commerce'}
+                      {language === 'es' ? 'Plataformas a Medida y E-commerce' : 'Custom Platforms and E-commerce'}
                     </h2>
                     <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400">
                       {language === 'es' ? 'Sistemas con arquitectura específica desarrollados para empresas y clientes.' : 'Engineered business systems and platforms for clients.'}
@@ -398,7 +398,7 @@ export default function ProyectosPage() {
                 <div className="flex items-baseline justify-between mb-6 pb-3 border-b border-zinc-200 dark:border-white/[0.08]">
                   <div>
                     <h2 className="font-heading text-xl sm:text-2xl font-bold text-zinc-900 dark:text-zinc-50">
-                      {language === 'es' ? 'Sitios Corporativos & Otros Desarrollos' : 'Corporate Sites & Other Work'}
+                      {language === 'es' ? 'Sitios Corporativos y Otros Desarrollos' : 'Corporate Sites and Other Work'}
                     </h2>
                     <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400">
                       {language === 'es' ? 'Ecosistemas web corporativos, optimización de conversión y servicios digitales.' : 'Corporate web ecosystems, conversion optimization, and digital services.'}

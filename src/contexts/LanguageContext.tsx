@@ -157,7 +157,7 @@ const translations: Record<Language, Translations> = {
       slides: [
         { title: 'Software Engineer · Cofundador de Ventify', subtitle: 'Construyo software que automatiza la operación de tu negocio' },
         { title: 'Ventify en Producción', subtitle: 'SaaS de ventas e inventario para comercios' },
-        { title: 'Komi · Plataforma Web & Móvil', subtitle: 'Ecosistema de lectura y monetización de cómics' },
+        { title: 'Komi · Plataforma Web y Móvil', subtitle: 'Ecosistema de lectura y monetización de cómics' },
         { title: '+10 Soluciones Entregadas', subtitle: 'De la arquitectura técnica al despliegue productivo' },
       ]
     },
@@ -167,7 +167,7 @@ const translations: Record<Language, Translations> = {
       professionalDescription: 'Software Engineer y cofundador de Ventify. Me especializo en diseñar e implementar software transaccional, automatización de operaciones comerciales y plataformas web modernas con Java, Python, React y PostgreSQL. Convierto requerimientos de negocio en sistemas confiables en producción.',
       experience: 'Experiencia',
       skills: 'Habilidades',
-      fullStack: 'Sistemas & Automatización',
+      fullStack: 'Sistemas y Automatización',
       fullStackDesc: 'Desarrollo de software transaccional, puntos de venta, pasarelas de pago y lógica de negocio.',
       dataManagement: 'Arquitectura de Datos',
       dataManagementDesc: 'Bases de datos relacionales robustas, modelado PostgreSQL, RLS y optimización de flujos.',
@@ -178,9 +178,9 @@ const translations: Record<Language, Translations> = {
       title: 'Servicios',
       subtitle: 'Lo que construyo',
       services: [
-        { title: 'Puntos de Venta & SaaS', description: 'Automatización de inventario, cajas y ventas para pymes.' },
-        { title: 'Plataformas Web & E-commerce', description: 'Arquitecturas reactivas, rápidas y orientadas a conversión.' },
-        { title: 'APIs & Microservicios', description: 'Servicios backend robustos y seguros en Java y Python.' },
+        { title: 'Puntos de Venta y SaaS', description: 'Automatización de inventario, cajas y ventas para pymes.' },
+        { title: 'Plataformas Web y E-commerce', description: 'Arquitecturas reactivas, rápidas y orientadas a conversión.' },
+        { title: 'APIs y Microservicios', description: 'Servicios backend robustos y seguros en Java y Python.' },
       ]
     },
     projects: {
@@ -218,8 +218,8 @@ const translations: Record<Language, Translations> = {
       title: 'Sobre Mí',
       description: 'Soy Marlon Pecho, Software Engineer y cofundador de Ventify. Me enfoco en construir plataformas digitales que automatizan procesos operativos, optimizan inventarios y generan tracción real para negocios y pymes.',
       downloadCV: 'Descargar CV',
-      experienceEducation: 'Trayectoria & Formación',
-      technologiesSkills: 'Capacidades & Tecnologías',
+      experienceEducation: 'Trayectoria y Formación',
+      technologiesSkills: 'Capacidades y Tecnologías',
       ctaTitle: '¿Tienes un proyecto o proceso que automatizar?',
       ctaDesc: 'Conversemos sobre cómo estructurar la solución técnica adecuada para tu negocio, desde la arquitectura hasta el despliegue.',
       contactNow: 'Hablemos por WhatsApp',
@@ -297,8 +297,8 @@ const translations: Record<Language, Translations> = {
       viewProjects: 'View Projects',
       slides: [
         { title: 'Software Engineer · Co-founder of Ventify', subtitle: 'I build software that automates your business operations' },
-        { title: 'Ventify in Production', subtitle: 'Sales and inventory SaaS for retail & local businesses' },
-        { title: 'Komi · Web & Mobile App', subtitle: 'Comic reading and monetization ecosystem' },
+        { title: 'Ventify in Production', subtitle: 'Sales and inventory SaaS for retail and local businesses' },
+        { title: 'Komi · Web and Mobile App', subtitle: 'Comic reading and monetization ecosystem' },
         { title: '+10 Delivered Solutions', subtitle: 'From technical architecture to production deployment' },
       ]
     },
@@ -308,7 +308,7 @@ const translations: Record<Language, Translations> = {
       professionalDescription: 'Software Engineer and co-founder of Ventify. I specialize in designing and engineering transactional software, business process automation, and modern web platforms with Java, Python, React, and PostgreSQL. I turn business operations into reliable production systems.',
       experience: 'Experience',
       skills: 'Skills',
-      fullStack: 'Systems & Automation',
+      fullStack: 'Systems and Automation',
       fullStackDesc: 'Transactional software development, POS, payment integrations, and business logic.',
       dataManagement: 'Data Architecture',
       dataManagementDesc: 'Robust relational databases, PostgreSQL modeling, RLS policies, and query optimization.',
@@ -319,9 +319,9 @@ const translations: Record<Language, Translations> = {
       title: 'Services',
       subtitle: 'What I build',
       services: [
-        { title: 'Point of Sale & SaaS', description: 'Automating inventory, billing, and retail sales.' },
-        { title: 'Web Platforms & E-commerce', description: 'Fast, reactive, conversion-oriented architectures.' },
-        { title: 'APIs & Microservices', description: 'Robust, secure backend services in Java and Python.' },
+        { title: 'Point of Sale and SaaS', description: 'Automating inventory, billing, and retail sales.' },
+        { title: 'Web Platforms and E-commerce', description: 'Fast, reactive, conversion-oriented architectures.' },
+        { title: 'APIs and Microservices', description: 'Robust, secure backend services in Java and Python.' },
       ]
     },
     projects: {
@@ -359,8 +359,8 @@ const translations: Record<Language, Translations> = {
       title: 'About Me',
       description: "I'm Marlon Pecho, Software Engineer and co-founder of Ventify. I build digital platforms that automate operational workflows, streamline inventories, and drive real traction for small and medium businesses.",
       downloadCV: 'Download CV',
-      experienceEducation: 'Experience & Education',
-      technologiesSkills: 'Core Skills & Tech',
+      experienceEducation: 'Experience and Education',
+      technologiesSkills: 'Core Skills and Tech',
       ctaTitle: 'Have an operation or project to automate?',
       ctaDesc: 'Let’s discuss the right technical architecture and execution roadmap for your business.',
       contactNow: 'Chat on WhatsApp',

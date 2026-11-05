@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { motion } from 'framer-motion';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { trackEvent } from '@/lib/analytics';
 import { Send, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react';
@@ -16,6 +17,7 @@ const ContactForm = () => {
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [status, setStatus] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
+  const [lastSubmittedName, setLastSubmittedName] = useState('');
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setFormData({
@@ -45,6 +47,7 @@ const ContactForm = () => {
         throw new Error(data.error || 'Error al enviar el mensaje');
       }
 
+      setLastSubmittedName(formData.name.trim());
       setStatus({
         type: 'success',
         message: t.contact?.submitSuccess || '¡Mensaje enviado con éxito! Te responderé en breve.'
@@ -68,15 +71,97 @@ const ContactForm = () => {
   return (
     <div className="p-6 sm:p-8 rounded-2xl bg-white dark:bg-zinc-900/50 border border-zinc-200 dark:border-white/[0.08] relative overflow-hidden">
       
-      <h3 className="font-heading text-xl sm:text-2xl font-bold text-zinc-900 dark:text-zinc-50 mb-2">
-        {language === 'es' ? 'Envíame un mensaje' : 'Send me a message'}
-      </h3>
-      <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 mb-6 font-normal">
-        {language === 'es'
-          ? 'Completa los campos y recibirás una respuesta técnica en menos de 24 horas.'
-          : 'Fill out the form below and you will receive a response within 24 hours.'}
-      </p>
+      {status?.type !== 'success' && (
+        <>
+          <h3 className="font-heading text-xl sm:text-2xl font-bold text-zinc-900 dark:text-zinc-50 mb-2">
+            {language === 'es' ? 'Envíame un mensaje' : 'Send me a message'}
+          </h3>
+          <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 mb-6 font-normal">
+            {language === 'es'
+              ? 'Completa los campos y recibirás una respuesta técnica en menos de 24 horas.'
+              : 'Fill out the form below and you will receive a response within 24 hours.'}
+          </p>
+        </>
+      )}
 
+      {status?.type === 'success' ? (
+        <motion.div
+          key="contact-success"
+          role="status"
+          aria-live="polite"
+          initial={{ opacity: 0, y: 18, scale: 0.98 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={{ duration: 0.5, ease: 'easeOut' }}
+          className="relative overflow-hidden py-8 sm:py-10 text-center"
+        >
+          <div className="pointer-events-none absolute inset-0" aria-hidden="true">
+            <div className="absolute left-1/2 top-0 h-48 w-48 -translate-x-1/2 rounded-full bg-primary/15 blur-3xl" />
+            <div className="absolute -bottom-12 -right-8 h-44 w-44 rounded-full bg-emerald-500/10 blur-3xl" />
+          </div>
+
+          <div className="relative">
+            <motion.div
+              initial={{ scale: 0.6, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={{ delay: 0.08, type: 'spring', stiffness: 170, damping: 14 }}
+              className="relative mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full border border-emerald-500/30 bg-emerald-500/10 shadow-[0_0_50px_-12px_rgba(16,185,129,0.55)]"
+            >
+              <motion.span
+                aria-hidden="true"
+                className="absolute inset-0 rounded-full border border-emerald-500/30"
+                initial={{ scale: 0.85, opacity: 0.75 }}
+                animate={{ scale: 1.55, opacity: 0 }}
+                transition={{ duration: 1.4, ease: 'easeOut' }}
+              />
+              <CheckCircle2 size={36} className="text-emerald-500 dark:text-emerald-400" />
+            </motion.div>
+
+            <motion.p
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.16, duration: 0.4 }}
+              className="mb-3 font-mono text-[11px] uppercase tracking-[0.3em] text-emerald-600 dark:text-emerald-400"
+            >
+              {language === 'es' ? 'Mensaje recibido' : 'Message received'}
+            </motion.p>
+
+            <motion.h4
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.22, duration: 0.45 }}
+              className="font-heading text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-50 sm:text-3xl"
+            >
+              {language === 'es' ? 'Mensaje enviado' : 'Message sent'}
+              {lastSubmittedName ? `, ${lastSubmittedName}` : ''}.
+            </motion.h4>
+
+            <motion.p
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.28, duration: 0.45 }}
+              className="mx-auto mt-3 max-w-sm text-sm leading-relaxed text-zinc-600 dark:text-zinc-400"
+            >
+              {language === 'es'
+                ? 'Tu mensaje llegó correctamente. Te responderé por WhatsApp en menos de 24 horas.'
+                : 'Your message was received. I will reply on WhatsApp within 24 hours.'}
+            </motion.p>
+
+            <motion.button
+              type="button"
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.34, duration: 0.45 }}
+              onClick={() => {
+                setStatus(null);
+                setLastSubmittedName('');
+              }}
+              className="mt-7 inline-flex min-h-[46px] w-full items-center justify-center rounded-lg border border-zinc-200 bg-white px-7 py-3 text-sm font-semibold text-zinc-800 shadow-sm transition-all duration-300 hover:border-zinc-300 hover:bg-zinc-50 active:scale-[0.99] dark:border-white/10 dark:bg-white/[0.04] dark:text-zinc-100 dark:hover:bg-white/[0.08] sm:w-auto"
+            >
+              {language === 'es' ? 'Enviar otro mensaje' : 'Send another message'}
+            </motion.button>
+          </div>
+        </motion.div>
+      ) : (
       <form onSubmit={handleSubmit} className="space-y-4">
         {/* Nombre */}
         <div>
@@ -191,22 +276,15 @@ const ContactForm = () => {
           )}
         </button>
 
-        {/* Feedback visual inline */}
-        {status && (
-          <div className={`flex items-center gap-2 p-3 rounded-lg text-xs font-medium border ${
-            status.type === 'success'
-              ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-700 dark:text-emerald-300'
-              : 'bg-red-500/10 border-red-500/20 text-red-700 dark:text-red-300'
-          }`}>
-            {status.type === 'success' ? (
-              <CheckCircle2 size={15} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
-            ) : (
-              <AlertCircle size={15} className="text-red-500 shrink-0" />
-            )}
+        {/* Feedback visual inline (solo errores; el éxito tiene su propia vista) */}
+        {status?.type === 'error' && (
+          <div className="flex items-center gap-2 p-3 rounded-lg text-xs font-medium border bg-red-500/10 border-red-500/20 text-red-700 dark:text-red-300">
+            <AlertCircle size={15} className="text-red-500 shrink-0" />
             <span>{status.message}</span>
           </div>
         )}
       </form>
+      )}
     </div>
   );
 };

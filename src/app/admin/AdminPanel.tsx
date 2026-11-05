@@ -366,6 +366,21 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
   const [cvFile, setCvFile] = useState<File | null>(null);
   const [cvUploading, setCvUploading] = useState(false);
   const [currentCvUrl, setCurrentCvUrl] = useState('/cv-marlon-pecho.pdf');
+  const [cvPreviewUrl, setCvPreviewUrl] = useState('');
+
+  useEffect(() => {
+    if (!cvFile) {
+      setCvPreviewUrl('');
+      return;
+    }
+
+    const objectUrl = URL.createObjectURL(cvFile);
+    setCvPreviewUrl(objectUrl);
+
+    return () => URL.revokeObjectURL(objectUrl);
+  }, [cvFile]);
+
+  const cvPreviewSrc = cvPreviewUrl || currentCvUrl;
 
   // Form states
   const [formData, setFormData] = useState({
@@ -2834,7 +2849,7 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
                         />
                         {/* Quick Category Suggestions */}
                         <div className="flex flex-wrap items-center gap-1.5">
-                          {['Frontend', 'Backend', 'Database', 'DevOps & Cloud', 'Herramientas', 'Mobile'].map((cat) => (
+                          {['Frontend', 'Backend', 'Database', 'DevOps y Cloud', 'Herramientas', 'Mobile'].map((cat) => (
                             <button
                               key={cat}
                               type="button"
@@ -4005,7 +4020,7 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
             {/* Experience Section Header */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <h2 className={`text-2xl font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>Experiencia & Trayectoria</h2>
+                <h2 className={`text-2xl font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>Experiencia y Trayectoria</h2>
                 <p className={`text-sm mt-1 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
                   Gestiona tu historial laboral, académico y certificaciones
                 </p>
@@ -4658,20 +4673,63 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
                 </div>
               </div>
 
-              {currentCvUrl && (
-                <div className="mb-6">
-                  <p className={`text-sm mb-2 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>CV actual:</p>
-                  <a
-                    href={currentCvUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-primary/10 hover:bg-primary/20 border border-primary/20 hover:border-primary/50 transition-all duration-300 text-primary font-medium text-sm"
-                  >
-                    <FileText size={16} />
-                    Ver CV actual
-                  </a>
+              <div className={`mb-6 overflow-hidden rounded-2xl border shadow-inner ${
+                theme === 'dark' ? 'border-white/10 bg-[#0f1419]' : 'border-zinc-200 bg-white'
+              }`}>
+                <div className={`flex items-center justify-between gap-3 border-b px-4 py-3 ${
+                  theme === 'dark' ? 'border-white/10' : 'border-zinc-200'
+                }`}>
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                      <FileText size={15} />
+                    </div>
+                    <div className="min-w-0">
+                      <p className={`truncate text-xs font-semibold ${
+                        theme === 'dark' ? 'text-gray-200' : 'text-gray-800'
+                      }`}>
+                        {cvFile ? cvFile.name : 'CV actual'}
+                      </p>
+                      <p className={`text-[11px] ${theme === 'dark' ? 'text-gray-500' : 'text-gray-500'}`}>
+                        {cvFile
+                          ? `${(cvFile.size / 1024 / 1024).toFixed(2)} MB · Vista previa antes de subir`
+                          : 'Vista previa del documento publicado'}
+                      </p>
+                    </div>
+                  </div>
+                  <span className={`shrink-0 rounded-full px-2.5 py-1 text-[10px] font-mono font-semibold uppercase tracking-wider ${
+                    cvFile
+                      ? 'bg-primary/10 text-primary'
+                      : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
+                  }`}>
+                    {cvFile ? 'Nuevo' : 'Publicado'}
+                  </span>
                 </div>
-              )}
+
+                <div className={`h-[420px] sm:h-[560px] ${theme === 'dark' ? 'bg-[#0b0f14]' : 'bg-zinc-100'}`}>
+                  <object
+                    key={cvPreviewSrc}
+                    data={cvPreviewSrc ? `${cvPreviewSrc}#toolbar=0&navpanes=0&view=FitH` : ''}
+                    type="application/pdf"
+                    aria-label="Vista previa del CV"
+                    className="h-full w-full"
+                  >
+                    <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center">
+                      <FileText size={32} className="text-gray-400" />
+                      <p className={`text-sm ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+                        No se pudo mostrar la vista previa en este navegador.
+                      </p>
+                      <a
+                        href={cvPreviewSrc}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex min-h-[40px] items-center justify-center rounded-lg bg-primary/10 px-4 py-2 text-sm font-medium text-primary transition-colors hover:bg-primary/20"
+                      >
+                        Abrir PDF
+                      </a>
+                    </div>
+                  </object>
+                </div>
+              </div>
 
               <div className="space-y-5">
                 <div>
@@ -5050,7 +5108,7 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
             {/* Bloque 3: Resplandores y Atmósfera */}
             <div className={`p-6 sm:p-8 rounded-2xl ${theme === 'dark' ? 'bg-[#151a24] border border-white/10' : 'bg-white border border-zinc-200'} shadow-xl space-y-4`}>
               <div>
-                <h3 className="font-heading text-lg font-bold">3. Atmósfera & Resplandores (Glows)</h3>
+                <h3 className="font-heading text-lg font-bold">3. Atmósfera y Resplandores (Glows)</h3>
                 <p className={`text-xs ${theme === 'dark' ? 'text-zinc-400' : 'text-zinc-500'}`}>
                   Controla si deseas que el fondo tenga halos difusos suaves con tu color elegido o prefieres un fondo 100% plano.
                 </p>

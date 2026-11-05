@@ -340,7 +340,7 @@ export default function ProjectDetailPage() {
             <div className="mb-6">
               <h2 className="font-heading text-xl sm:text-2xl font-bold text-zinc-900 dark:text-zinc-50 flex items-center gap-2">
                 <Layers size={18} />
-                <span>{panelsSection.title || (language === 'es' ? 'Paneles y Vistas' : 'Panels & Views')}</span>
+                <span>{panelsSection.title || (language === 'es' ? 'Paneles y Vistas' : 'Panels and Views')}</span>
               </h2>
               {panelsSection.description && (
                 <p className="text-sm text-zinc-600 dark:text-zinc-400 mt-1 font-normal">{panelsSection.description}</p>
@@ -431,7 +431,7 @@ export default function ProjectDetailPage() {
           <div className="mb-16 rounded-2xl bg-white dark:bg-zinc-900/50 border border-zinc-200 dark:border-white/[0.08] p-6 sm:p-10">
             <h2 className="font-heading text-xl sm:text-2xl font-bold text-zinc-900 dark:text-zinc-50 flex items-center gap-2 mb-3">
               <ShieldCheck size={18} />
-              <span>{authSection.title || (language === 'es' ? 'Autenticación y Seguridad' : 'Auth & Security')}</span>
+              <span>{authSection.title || (language === 'es' ? 'Autenticación y Seguridad' : 'Auth and Security')}</span>
             </h2>
             <p className="text-sm sm:text-base text-zinc-600 dark:text-zinc-400 font-normal leading-relaxed mb-6">
               {authSection.description || (language === 'es'
