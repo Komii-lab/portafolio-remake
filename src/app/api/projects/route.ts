@@ -13,6 +13,7 @@ export async function POST(request: NextRequest) {
 
     const body = await request.json();
     const { title, description, short_description, link, github_link, technologies, status, is_full_page, content_structure, project_type, company, featured, created_at } = body;
+    const hasPageSections = Array.isArray(content_structure?.sections) && content_structure.sections.length > 0;
 
     if (featured) {
       const { count } = await supabase
@@ -38,7 +39,7 @@ export async function POST(request: NextRequest) {
         github_link: github_link || null,
         technologies,
         status,
-        is_full_page,
+        is_full_page: Boolean(is_full_page || hasPageSections),
         content_structure,
         project_type: project_type || 'personal',
         company: company || null,
@@ -65,6 +66,7 @@ export async function PUT(request: NextRequest) {
 
     const body = await request.json();
     const { id, title, description, short_description, link, github_link, technologies, status, is_full_page, content_structure, project_type, company, featured } = body;
+    const hasPageSections = Array.isArray(content_structure?.sections) && content_structure.sections.length > 0;
 
     if (featured) {
       const { count } = await supabase
@@ -91,7 +93,7 @@ export async function PUT(request: NextRequest) {
         github_link: github_link || null,
         technologies,
         status,
-        is_full_page,
+        is_full_page: Boolean(is_full_page || hasPageSections),
         featured: featured || false,
         content_structure,
         project_type: project_type || 'personal',

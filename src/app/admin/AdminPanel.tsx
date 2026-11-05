@@ -57,6 +57,13 @@ function getWhatsAppHref(phone?: string | null) {
   return digits.length >= 7 ? `https://wa.me/${digits}` : '';
 }
 
+function hasPageContent(project: Project): boolean {
+  return Boolean(project.is_full_page) ||
+    (Array.isArray(project.content_structure?.sections) && project.content_structure.sections.length > 0);
+}
+
+type PagePasteTarget = 'gallery' | 'landingDesktop' | 'landingMobile' | 'auth' | `role-${number}`;
+
 interface Skill {
   id: number;
   name: string;
@@ -418,6 +425,7 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const [isDraggingProjectImg, setIsDraggingProjectImg] = useState(false);
   const [pasteSuccessNotice, setPasteSuccessNotice] = useState<string | null>(null);
+  const [pagePasteTarget, setPagePasteTarget] = useState<PagePasteTarget>('gallery');
   const projectFileInputRef = useRef<HTMLInputElement>(null);
 
   // Filter & Search states for Projects
@@ -862,6 +870,7 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
       if (s === 'in-progress' || s === 'in_progress') return 'EN DESARROLLO';
       return 'EN DESARROLLO';
     };
+    const isPage = hasPageContent(project);
     setFormData({
       title: project.title,
       description: project.description,
@@ -871,7 +880,7 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
       status: normalizeStatus(project.status),
       project_type: project.project_type || 'personal',
       company: project.company || '',
-      is_full_page: project.is_full_page || false,
+      is_full_page: isPage,
       featured: project.featured || false,
       content_structure: project.content_structure || {}
     });
@@ -887,8 +896,8 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
       setImageUrls(images.map(img => img.image));
     }
 
-    // Populate section states if full_page
-    if (project.is_full_page && project.content_structure?.sections) {
+    // Populate section states if the project has page content
+    if (isPage && project.content_structure?.sections) {
       const sections = project.content_structure.sections;
       const landing = sections.find((s: any) => s.type === 'landing');
       if (landing) {
@@ -914,7 +923,7 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
       }
     }
 
-    setActiveTab(project.is_full_page ? 'pages' : 'projects');
+    setActiveTab(isPage ? 'pages' : 'projects');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -1099,6 +1108,97 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
     } catch {
       alert('Presiona Ctrl+V (o Cmd+V) para pegar la imagen copiada en este modal.');
     }
+  };
+
+  // Pega imágenes o enlaces de imagen dentro del editor de Páginas. El destino
+  // se elige al hacer clic en la zona correspondiente; por defecto va a Galería.
+  const handlePasteIntoPages = (e: React.ClipboardEvent<HTMLDivElement>) => {
+    const clipboardData = e.clipboardData;
+    if (!clipboardData) return;
+
+    const imageFiles: File[] = [];
+    if (clipboardData.items) {
+      for (let i = 0; i < clipboardData.items.length; i++) {
+        const item = clipboardData.items[i];
+        if (item.type?.startsWith('image/')) {
+          const blob = item.getAsFile();
+          if (blob) {
+            const ext = blob.type.split('/')[1] || 'png';
+            imageFiles.push(new File(
+              [blob],
+              `pegado_${Date.now()}_${i + 1}.${ext}`,
+              { type: blob.type }
+            ));
+          }
+        }
+      }
+    }
+
+    if (imageFiles.length > 0) {
+      e.preventDefault();
+
+      if (pagePasteTarget === 'landingDesktop') {
+        setLandingDesktopFile(imageFiles[0]);
+        setPasteSuccessNotice('Imagen pegada como captura Desktop.');
+      } else if (pagePasteTarget === 'landingMobile') {
+        setLandingMobileFile(imageFiles[0]);
+        setPasteSuccessNotice('Imagen pegada como captura Mobile.');
+      } else if (pagePasteTarget === 'auth') {
+        setAuthSelectedFiles(prev => [...prev, ...imageFiles]);
+        setPasteSuccessNotice(`${imageFiles.length} imagen(es) pegada(s) en Autenticación.`);
+      } else if (pagePasteTarget.startsWith('role-')) {
+        const roleIndex = Number(pagePasteTarget.replace('role-', ''));
+        setRolesSelectedFiles(prev => {
+          const next = [...prev];
+          next[roleIndex] = [...(next[roleIndex] || []), ...imageFiles];
+          return next;
+        });
+        setPasteSuccessNotice(`${imageFiles.length} imagen(es) pegada(s) en el rol.`);
+      } else {
+        setPanelesSelectedFiles(prev => [...prev, ...imageFiles]);
+        setPasteSuccessNotice(`${imageFiles.length} imagen(es) pegada(s) en la galería.`);
+      }
+
+      setTimeout(() => setPasteSuccessNotice(null), 3500);
+      return;
+    }
+
+    const target = e.target as HTMLElement;
+    const isTextInput = target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA');
+    if (isTextInput) return;
+
+    const text = clipboardData.getData('text').trim();
+    if (!text) return;
+
+    const looksLikeImage = text.startsWith('data:image/') ||
+      (text.startsWith('http://') || text.startsWith('https://'))
+        && (Boolean(text.match(/\.(jpeg|jpg|gif|png|webp|svg|bmp)($|\?)/i)) || text.includes('/storage/'));
+
+    if (!looksLikeImage) return;
+    e.preventDefault();
+
+    if (pagePasteTarget === 'landingDesktop') {
+      setLandingDesktopImage(text);
+    } else if (pagePasteTarget === 'landingMobile') {
+      setLandingMobileImage(text);
+    } else if (pagePasteTarget === 'auth') {
+      setAuthImages(prev => [...prev, text]);
+    } else if (pagePasteTarget.startsWith('role-')) {
+      const roleIndex = Number(pagePasteTarget.replace('role-', ''));
+      setRoles(prev => {
+        const next = [...prev];
+        next[roleIndex] = {
+          ...next[roleIndex],
+          images: [...next[roleIndex].images, text]
+        };
+        return next;
+      });
+    } else {
+      setPanelesImages(prev => [...prev, text]);
+    }
+
+    setPasteSuccessNotice('Enlace de imagen pegado.');
+    setTimeout(() => setPasteSuccessNotice(null), 3500);
   };
 
   // Filtros del listado de proyectos (cálculo simple: no usar hooks aquí,
@@ -1360,7 +1460,7 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
   const navItems = [
     { id: 'dashboard', icon: TrendingUp, label: 'Dashboard', count: activityToday },
     { id: 'projects', icon: FolderOpen, label: 'Proyectos', count: projects.length },
-    { id: 'pages', icon: FileText, label: 'Páginas', count: projects.filter(p => p.is_full_page).length },
+    { id: 'pages', icon: FileText, label: 'Páginas', count: projects.filter(hasPageContent).length },
     { id: 'contacts', icon: MessageSquare, label: 'Mensajes', count: contacts.length },
     { id: 'skills', icon: Wrench, label: 'Habilidades', count: skills.length },
     { id: 'hero', icon: Home, label: 'Hero', count: heroImages.length },
@@ -3285,7 +3385,29 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
 
         {/* Pages Tab */}
         {activeTab === 'pages' && (
-          <div className="space-y-6">
+          <div className="space-y-6" onPaste={handlePasteIntoPages}>
+            <div className={`p-4 rounded-xl border text-xs ${theme === 'dark' ? 'bg-cyan-500/5 border-cyan-500/20 text-zinc-300' : 'bg-cyan-50 border-cyan-200 text-zinc-700'}`}>
+              <p>
+                <strong>Pega imágenes con Ctrl+V</strong> (o Cmd+V). Haz clic primero en la zona que quieras usar:
+                Imagen Desktop, Imagen Mobile, Galería, un rol o Autenticación. Si no eliges, se agrega a la Galería.
+              </p>
+              <p className="mt-1 font-mono text-[11px] opacity-75">
+                Destino actual: {pagePasteTarget === 'gallery' ? 'Galería' : pagePasteTarget === 'landingDesktop' ? 'Imagen Desktop' : pagePasteTarget === 'landingMobile' ? 'Imagen Mobile' : pagePasteTarget === 'auth' ? 'Autenticación' : `Rol ${Number(pagePasteTarget.replace('role-', '')) + 1}`}
+              </p>
+            </div>
+
+            {pasteSuccessNotice && (
+              <div className="px-3.5 py-2 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-semibold flex items-center justify-between shadow-sm animate-fade-in">
+                <div className="flex items-center gap-2">
+                  <CheckCircle2 size={15} className="text-emerald-400 shrink-0" />
+                  <span>{pasteSuccessNotice}</span>
+                </div>
+                <button onClick={() => setPasteSuccessNotice(null)} className="text-emerald-400 hover:text-white p-1">
+                  <X size={12} />
+                </button>
+              </div>
+            )}
+
             {editingId && (
               <div className="mb-8">
                 <div className={`${theme === 'dark' ? 'bg-gradient-to-br from-[#1e2432] to-[#252b3d]' : 'bg-gradient-to-br from-blue-50/30 to-white'} p-8 rounded-2xl ${theme === 'dark' ? 'border border-primary/30' : 'border border-blue-200/60'} shadow-2xl`}>
@@ -3384,7 +3506,7 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
                               />
                             </div>
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                              <div className="mb-6">
+                              <div className="mb-6" onClick={() => setPagePasteTarget('landingDesktop')}>
                                 <label className={`block mb-2 font-semibold ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>Imagen Desktop</label>
                                 <input
                                   type="file"
@@ -3393,8 +3515,9 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
                                   className={`w-full px-4 py-3 ${theme === 'dark' ? 'bg-[#0f1419]' : 'bg-white'} border-2 border-primary/30 rounded-xl focus:outline-none focus:border-primary transition-all duration-300 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}
                                 />
                                 {landingDesktopImage && <img src={landingDesktopImage} alt="Desktop" className="w-full h-32 object-cover rounded-lg mt-2" />}
+                                <p className="mt-1 text-[11px] opacity-60">Clic aquí y pega con Ctrl+V.</p>
                               </div>
-                              <div className="mb-6">
+                              <div className="mb-6" onClick={() => setPagePasteTarget('landingMobile')}>
                                 <label className={`block mb-2 font-semibold ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>Imagen Mobile</label>
                                 <input
                                   type="file"
@@ -3403,6 +3526,7 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
                                   className={`w-full px-4 py-3 ${theme === 'dark' ? 'bg-[#0f1419]' : 'bg-white'} border-2 border-primary/30 rounded-xl focus:outline-none focus:border-primary transition-all duration-300 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}
                                 />
                                 {landingMobileImage && <img src={landingMobileImage} alt="Mobile" className="w-full h-32 object-cover rounded-lg mt-2" />}
+                                <p className="mt-1 text-[11px] opacity-60">Clic aquí y pega con Ctrl+V.</p>
                               </div>
                             </div>
                           </div>
@@ -3410,7 +3534,7 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
                       </section>
 
                       {/* Sección de Galería */}
-                      <section className={`py-20 px-4 ${theme === 'dark' ? 'bg-[#0f1419]' : 'bg-white'}`}>
+                      <section className={`py-20 px-4 ${theme === 'dark' ? 'bg-[#0f1419]' : 'bg-white'}`} onClick={() => setPagePasteTarget('gallery')}>
                         <div className="max-w-7xl mx-auto">
                           <div className="text-center mb-16">
                             <h2 className={`text-4xl font-bold mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>Sección de Galería</h2>
@@ -3421,6 +3545,7 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
                               rows={4}
                               placeholder="Describe la galería de imágenes del proyecto..."
                             />
+                            <p className="mt-2 text-[11px] opacity-60">Haz clic en esta sección y pega imágenes con Ctrl+V.</p>
                           </div>
                           <div className="grid md:grid-cols-3 gap-8">
                             {(() => {
@@ -3483,7 +3608,7 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
                           </div>
                           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
                             {roles.map((role, roleIndex) => (
-                              <div key={roleIndex} className={`p-6 rounded-2xl border ${theme === 'dark' ? 'border-primary/20 bg-[#0f1419]' : 'border-blue-100 bg-white'} shadow-lg hover:shadow-xl transition-all duration-300 relative group`}>
+                              <div key={roleIndex} onClick={() => setPagePasteTarget(`role-${roleIndex}`)} className={`p-6 rounded-2xl border ${theme === 'dark' ? 'border-primary/20 bg-[#0f1419]' : 'border-blue-100 bg-white'} shadow-lg hover:shadow-xl transition-all duration-300 relative group`}>
                                 <div className="flex items-center gap-4 mb-4">
                                   <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center">
                                     <Users size={24} className="text-primary" />
@@ -3511,6 +3636,7 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
                                   rows={3}
                                   placeholder="Descripción del rol en el proyecto..."
                                 />
+                                <p className="mb-2 text-[11px] opacity-60">Clic aquí y pega imágenes con Ctrl+V.</p>
                                 <div className="grid grid-cols-2 gap-2">
                                   {(() => {
                                     const roleImages = [
@@ -3593,7 +3719,7 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
                       </section>
 
                       {/* Sección de Autenticación */}
-                      <section className={`py-20 px-4 ${theme === 'dark' ? 'bg-[#0f1419]' : 'bg-white'}`}>
+                      <section className={`py-20 px-4 ${theme === 'dark' ? 'bg-[#0f1419]' : 'bg-white'}`} onClick={() => setPagePasteTarget('auth')}>
                         <div className="max-w-7xl mx-auto">
                           <div className="grid lg:grid-cols-2 gap-12 items-center">
                             <div>
@@ -3605,6 +3731,7 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
                                 rows={6}
                                 placeholder="Describe el sistema de autenticación o login del proyecto..."
                               />
+                              <p className="mt-2 text-[11px] opacity-60">Haz clic en esta sección y pega imágenes con Ctrl+V.</p>
                             </div>
                             <div className="grid grid-cols-2 gap-4">
                               {(() => {
@@ -3711,7 +3838,7 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
             )}
 
             {/* Projects List */}
-            {projects.filter(p => p.is_full_page).map((project) => (
+            {projects.filter(hasPageContent).map((project) => (
               <div key={project.id} className={`${theme === 'dark' ? 'bg-gradient-to-br from-[#1e2432] to-[#252b3d]' : 'bg-gradient-to-br from-white to-blue-50/20'} p-6 rounded-2xl ${theme === 'dark' ? 'border border-primary/30' : 'border border-blue-200/60'} shadow-2xl`}>
                 <div className="flex items-center justify-between mb-4">
                   <h3 className={`text-xl font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{project.title}</h3>
