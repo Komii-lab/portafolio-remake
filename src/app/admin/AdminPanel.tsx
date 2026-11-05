@@ -4022,7 +4022,7 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
                         </button>
                       </div>
                     </div>
-                    <p className={`text-sm ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'} italic leading-relaxed break-words`}>"{t.message}"</p>
+                    <p className={`text-sm ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'} italic leading-relaxed break-words`}>&quot;{t.message}&quot;</p>
                   </div>
                 ))
               )}

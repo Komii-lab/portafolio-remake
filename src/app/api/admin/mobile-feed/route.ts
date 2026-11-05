@@ -106,7 +106,7 @@ export async function GET(request: NextRequest) {
       let message = '';
       let channel: MobileNotificationItem['channel'] = 'channel_business';
       let deepLink = '/admin/dashboard';
-      let priority: MobileNotificationItem['priority'] = 'default';
+      const priority: MobileNotificationItem['priority'] = 'default';
 
       switch (sn.event) {
         case 'whatsapp_click':
