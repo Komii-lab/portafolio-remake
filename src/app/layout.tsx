@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Script from "next/script";
-import { Plus_Jakarta_Sans, Inter } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import ClientProviders from "@/components/ClientProviders";
 import ParticleBackground from "@/components/ParticleBackground";
@@ -8,18 +8,23 @@ import LockoutGuard from "@/components/LockoutGuard";
 import RouteLoadingBar from "@/components/RouteLoadingBar";
 import FloatingWhatsApp from "@/components/FloatingWhatsApp";
 
-const plusJakartaSans = Plus_Jakarta_Sans({
-  subsets: ["latin"],
+// Fuentes self-hosted: evitamos que el build de Vercel dependa de
+// fonts.googleapis.com, que a veces devuelve URLs sin extensión y rompe
+// next/font/google de forma aleatoria.
+const plusJakartaSans = localFont({
+  src: "./fonts/PlusJakartaSans-Variable.woff2",
   variable: "--font-heading",
   display: "swap",
-  weight: ["500", "600", "700", "800"],
+  weight: "200 800",
+  style: "normal",
 });
 
-const inter = Inter({
-  subsets: ["latin"],
+const inter = localFont({
+  src: "./fonts/Inter-Variable.woff2",
   variable: "--font-sans",
   display: "swap",
-  weight: ["400", "500", "600", "700"],
+  weight: "100 900",
+  style: "normal",
 });
 
 export const metadata: Metadata = {
