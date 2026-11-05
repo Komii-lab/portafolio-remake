@@ -182,6 +182,14 @@ CREATE INDEX IF NOT EXISTS idx_portfolio_timeline_sort_order
 CREATE INDEX IF NOT EXISTS idx_portfolio_skill_category
   ON public.portfolio_skill (category);
 
+-- ----------------------------------------------------------------------------
+-- 5) Limpieza de registros viejos con rutas que el código actual ya no acepta
+-- ----------------------------------------------------------------------------
+-- El middleware solo registra rutas /admin/*. Filas como /dashboard vienen de
+-- versiones anteriores o de POSTs directos al endpoint y ya no son válidas.
+DELETE FROM public.admin_intrusion_log
+WHERE path IS NULL OR path NOT LIKE '/admin%';
+
 -- ============================================================================
 -- Requisito: la app debe tener SUPABASE_SERVICE_ROLE_KEY configurado en
 -- Vercel. Sin esa clave, las API routes caen al anon key y, con RLS activo,

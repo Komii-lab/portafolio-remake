@@ -4,8 +4,9 @@ import { useState, useEffect, useRef } from 'react';
 import React from 'react';
 import { supabase } from '@/lib/supabase';
 import { useRouter } from 'next/navigation';
-import { Trash2, Edit2, Save, X, Plus, FolderOpen, MessageSquare, ExternalLink, Calendar, Tag, Sun, Moon, Upload, Image as ImageIcon, Wrench, LogOut, TrendingUp, Eye, CheckCircle2, Home, Github, Users, ChevronDown, FileText, Briefcase, GraduationCap, Menu, ShieldAlert, Pin, Building, Search, Clipboard, Filter, Check, Activity, Bell } from 'lucide-react';
+import { Trash2, Edit2, Save, X, Plus, FolderOpen, MessageSquare, ExternalLink, Calendar, Tag, Sun, Moon, Upload, Image as ImageIcon, Wrench, LogOut, TrendingUp, Eye, CheckCircle2, Home, Github, Users, ChevronDown, FileText, Briefcase, GraduationCap, Menu, ShieldAlert, Pin, Building, Search, Clipboard, Filter, Check, Activity, Bell, Palette } from 'lucide-react';
 import { useTheme } from '@/contexts/ThemeContext';
+import { useThemeCustomizer, THEME_PRESETS } from '@/contexts/ThemeCustomizerContext';
 import { useSession, signOut } from 'next-auth/react';
 import Carousel from '@/components/Carousel';
 import { classifyIntrusion, LEVEL_LABEL, LEVEL_STYLE, type ThreatLevel } from '@/lib/intrusion-detection';
@@ -88,7 +89,9 @@ interface IntrusionLog {
 }
 
 function getIntrusionThreat(log: IntrusionLog) {
-  if (log.location?.threat) return log.location.threat;
+  // Se reclasifica siempre con las reglas actuales. Así una fila vieja con
+  // un path que ya no se registra (p. ej. "/dashboard") se muestra como ruido
+  // y "Limpiar ruido" puede eliminarla.
   return classifyIntrusion({
     ip: log.ip,
     userAgent: log.user_agent,
@@ -208,6 +211,16 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
   const [expandedIntrusion, setExpandedIntrusion] = useState<number | null>(null);
   const [intrusionFilter, setIntrusionFilter] = useState<'all' | 'threats' | 'low' | 'noise'>('all');
   const [intrusionBusy, setIntrusionBusy] = useState(false);
+
+  // Dynamic Theme & Color Settings
+  const {
+    settings: themeSettings,
+    updateSettings: updateThemeSettings,
+    saveSettingsToServer,
+    applyPreset
+  } = useThemeCustomizer();
+  const [themeSaving, setThemeSaving] = useState(false);
+  const [themeFeedback, setThemeFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
 
   /**
    * Cambia de pestaña y refleja la sección en la URL sin remontar el panel
@@ -1270,6 +1283,7 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
     { id: 'testimonials', icon: MessageSquare, label: 'Recomendaciones', count: testimonials.length },
     { id: 'cv', icon: FileText, label: 'CV', count: 1 },
     { id: 'intrusiones', icon: ShieldAlert, label: 'Intrusiones', count: intrusionThreats },
+    { id: 'theme', icon: Palette, label: 'Colores y Tema', count: 0 },
   ] as const;
 
   return (

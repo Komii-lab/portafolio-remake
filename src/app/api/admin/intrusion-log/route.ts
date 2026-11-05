@@ -67,14 +67,26 @@ const geoCache = new Map<string, GeoCacheEntry>();
 const GEO_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
 const GEO_CACHE_MAX = 500;
 
-function getClientIp(request: NextRequest, bodyIp?: unknown): string {
+function getClientIp(
+  request: NextRequest,
+  bodyIp?: unknown,
+  trustBodyIp = false
+): string {
   const forwarded = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim();
-  return normalizeIp(
-    forwarded ||
-      request.headers.get('cf-connecting-ip') ||
-      request.headers.get('x-real-ip') ||
-      (typeof bodyIp === 'string' ? bodyIp : '')
-  );
+
+  // En el fetch interno del middleware, `x-forwarded-for` es la IP del
+  // servidor/edge (p. ej. AWS São Paulo), no la del visitante. Por eso el
+  // middleware manda `_forwardedIp`; solo se confía en él si el secreto es
+  // válido.
+  const candidate =
+    trustBodyIp && typeof bodyIp === 'string' && bodyIp
+      ? bodyIp
+      : forwarded ||
+        request.headers.get('cf-connecting-ip') ||
+        request.headers.get('x-real-ip') ||
+        '';
+
+  return normalizeIp(candidate);
 }
 
 function sanitize(value: unknown, maxLength: number): string {
@@ -123,7 +135,6 @@ export async function POST(request: NextRequest) {
     const body = await request.json().catch(() => ({}));
 
     const path = sanitize(body.path, 200) || '/admin';
-    const ip = getClientIp(request, body._forwardedIp);
     const userAgent = sanitize(
       request.headers.get('user-agent') || body._userAgent,
       512
@@ -131,15 +142,19 @@ export async function POST(request: NextRequest) {
     const attempts = Number(body.attempts) || 0;
     const reason = sanitize(body.reason, 40);
 
-    // Si hay secreto configurado, los eventos del panel deben venir del
-    // middleware. El login es la única excepción (ocurre en el navegador).
-    if (
-      INTERNAL_SECRET &&
-      reason !== 'failed_login' &&
-      request.headers.get('x-intrusion-key') !== INTERNAL_SECRET
-    ) {
+    const isMiddlewareEvent = reason !== 'failed_login';
+    const providedSecret = request.headers.get('x-intrusion-key') || '';
+    const hasValidSecret =
+      Boolean(INTERNAL_SECRET) && providedSecret === INTERNAL_SECRET;
+
+    // Los eventos del middleware (acceso no autorizado al panel) solo se
+    // aceptan con el secreto compartido. Si `INTRUSION_LOG_SECRET` no está
+    // configurado, se ignoran en vez de dejar el endpoint abierto a cualquiera.
+    if (isMiddlewareEvent && !hasValidSecret) {
       return NextResponse.json({ success: true, ignored: true, reason: 'unauthorized-source' });
     }
+
+    const ip = getClientIp(request, body._forwardedIp, hasValidSecret);
 
     // Solo se registran rutas del panel. Esto evita que cualquiera llene la
     // tabla enviando POSTs con rutas arbitrarias (p. ej. "/").
