@@ -253,6 +253,7 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
   const [copiedToken, setCopiedToken] = useState(false);
   const [testNotifLoading, setTestNotifLoading] = useState(false);
   const [testNotifFeedback, setTestNotifFeedback] = useState<string | null>(null);
+  const [apkUpdatedAt, setApkUpdatedAt] = useState<string | null>(null);
 
   useEffect(() => {
     fetch('/api/admin/mobile-token')
@@ -262,6 +263,49 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
       })
       .catch(() => {});
   }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const loadApkTimestamp = async () => {
+      try {
+        const infoRes = await fetch('/downloads/mp-admin.apk.json', { cache: 'no-store' });
+        if (infoRes.ok) {
+          const info = await infoRes.json() as { updatedAt?: string };
+          if (!cancelled && info?.updatedAt) {
+            setApkUpdatedAt(info.updatedAt);
+            return;
+          }
+        }
+      } catch {
+        // Si no existe el JSON, se intenta leer la cabecera del APK.
+      }
+
+      try {
+        const apkRes = await fetch('/downloads/mp-admin.apk', { method: 'HEAD', cache: 'no-store' });
+        const lastModified = apkRes.headers.get('last-modified');
+        if (!cancelled && lastModified) setApkUpdatedAt(lastModified);
+      } catch {
+        // Sin metadatos disponibles; el panel simplemente omite la fecha.
+      }
+    };
+
+    void loadApkTimestamp();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const apkUpdatedLabel = (() => {
+    if (!apkUpdatedAt) return null;
+    const date = new Date(apkUpdatedAt);
+    if (Number.isNaN(date.getTime())) return null;
+    return new Intl.DateTimeFormat('es-PE', {
+      dateStyle: 'long',
+      timeStyle: 'short',
+      timeZone: 'America/Lima',
+    }).format(date);
+  })();
 
   /**
    * Cambia de pestaña y refleja la sección en la URL sin remontar el panel
@@ -5418,8 +5462,13 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
                       </span>
                     </div>
                     <p className={`text-xs sm:text-sm ${theme === 'dark' ? 'text-zinc-400' : 'text-zinc-500'}`}>
-                      Tu aplicación Android exclusiva para gestionar el panel con lector de huella dactilar y notificaciones en segundo plano.
+                      Tu aplicación Android exclusiva para gestionar el panel con lector de huella dactilar y notificaciones en tiempo real.
                     </p>
+                    {apkUpdatedLabel && (
+                      <p className={`text-[11px] mt-1 ${theme === 'dark' ? 'text-zinc-500' : 'text-zinc-500'}`}>
+                        Última actualización del APK: <span className="font-semibold">{apkUpdatedLabel}</span>
+                      </p>
+                    )}
                   </div>
                 </div>
 
@@ -5567,14 +5616,14 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
                         <BellRing size={20} />
                       </div>
                       <div>
-                        <h3 className="font-heading font-bold text-base">Notificaciones en Segundo Plano</h3>
-                        <p className="text-[11px] text-zinc-400 font-mono">4 canales Android · revisión cada 15 minutos</p>
+                        <h3 className="font-heading font-bold text-base">Notificaciones en Tiempo Real</h3>
+                        <p className="text-[11px] text-zinc-400 font-mono">4 canales Android · Monitor continuo (cada 8s) con la app cerrada</p>
                       </div>
                     </div>
                   </div>
 
                   <p className={`text-xs leading-relaxed ${theme === 'dark' ? 'text-zinc-400' : 'text-zinc-500'}`}>
-                    La app revisa novedades en segundo plano cada 15 minutos. Al abrirla o guardar el token, sincroniza de inmediato.
+                    La app cuenta con un servicio en segundo plano activo que vigila el portafolio permanentemente. Recibirás una alerta inmediata con sonido y vibración aunque la app esté cerrada.
                   </p>
 
                   <div className="space-y-2.5 text-xs">
@@ -5672,9 +5721,10 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
                     <li>Pulsa <strong>Instalar</strong>.</li>
                     <li>Abre la aplicación <strong>MP Admin</strong> y valida tu huella dactilar.</li>
                     <li>Copia el token de esta pantalla y pégalo en <strong>Ajustes</strong> de la app. Sin ese paso el panel abre, pero no llegarán notificaciones.</li>
+                    <li>Cuando Android pregunte por la optimización de batería, permite que MP Admin se ejecute sin restricciones.</li>
                   </ol>
                   <p className={`text-[11px] ${theme === 'dark' ? 'text-zinc-500' : 'text-zinc-500'}`}>
-                    Las notificaciones se revisan cada 15 minutos como mínimo, según las reglas de Android.
+                    El servicio consulta novedades cada 8 segundos y se inicia al abrir la app. Android puede detenerlo si mantienes activado el ahorro de batería.
                   </p>
                 </div>
               </div>

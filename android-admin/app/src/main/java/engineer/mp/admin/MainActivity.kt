@@ -6,9 +6,12 @@ import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.PowerManager
+import android.provider.Settings
 import android.view.View
 import android.webkit.CookieManager
 import android.webkit.ValueCallback
@@ -18,8 +21,10 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
+import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
@@ -65,8 +70,8 @@ class MainActivity : AppCompatActivity() {
     private val requestNotificationPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { isGranted ->
-        if (!isGranted) {
-            Toast.makeText(this, "Permiso de notificaciones denegado", Toast.LENGTH_SHORT).show()
+        if (isGranted) {
+            AdminNotificationService.startService(this)
         }
     }
 
@@ -76,11 +81,12 @@ class MainActivity : AppCompatActivity() {
         setContentView(binding.root)
 
         checkNotificationPermission()
+        requestBatteryOptimizationExemption()
         setupListeners()
         setupWebView()
 
-        // Sincronización inmediata de eventos al abrir
-        AdminApp.triggerImmediateSync(this)
+        // Iniciar servicio foreground para notificaciones 24/7
+        AdminNotificationService.startService(this)
 
         val prefs = getSharedPreferences(AdminApp.PREFS_NAME, Context.MODE_PRIVATE)
         val biometricEnabled = prefs.getBoolean(AdminApp.KEY_BIOMETRIC_ENABLED, true)
@@ -92,10 +98,38 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    override fun onNewIntent(intent: Intent?) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleDeepLink(intent)
+    }
+
     private fun checkNotificationPermission() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
                 requestNotificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
+        }
+    }
+
+    private fun requestBatteryOptimizationExemption() {
+        val prefs = getSharedPreferences(AdminApp.PREFS_NAME, Context.MODE_PRIVATE)
+        val token = prefs.getString(AdminApp.KEY_API_TOKEN, AdminApp.DEFAULT_API_TOKEN)
+            ?.trim()
+            .orEmpty()
+        if (token.isEmpty()) return
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            val pm = getSystemService(Context.POWER_SERVICE) as? PowerManager
+            if (pm != null && !pm.isIgnoringBatteryOptimizations(packageName)) {
+                try {
+                    val intent = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
+                        data = Uri.parse("package:$packageName")
+                    }
+                    startActivity(intent)
+                } catch (e: Exception) {
+                    // Silenciar si el fabricante bloquea el intent
+                }
             }
         }
     }
@@ -109,8 +143,13 @@ class MainActivity : AppCompatActivity() {
             showServerSettingsDialog()
         }
 
-        binding.swipeRefresh.setOnRefreshListener {
-            binding.webView.reload()
+        binding.btnRetry.setOnClickListener {
+            binding.errorView.visibility = View.GONE
+            loadTargetAdminUrl()
+        }
+
+        binding.btnChangeServer.setOnClickListener {
+            showServerSettingsDialog()
         }
     }
 
@@ -161,9 +200,13 @@ class MainActivity : AppCompatActivity() {
             binding.lockOverlay.visibility = View.GONE
         }.start()
 
+        loadTargetAdminUrl()
+    }
+
+    private fun loadTargetAdminUrl() {
         val prefs = getSharedPreferences(AdminApp.PREFS_NAME, Context.MODE_PRIVATE)
         val serverUrl = prefs.getString(AdminApp.KEY_SERVER_URL, AdminApp.DEFAULT_SERVER_URL) ?: AdminApp.DEFAULT_SERVER_URL
-        val deepLink = intent.getStringExtra("deepLink")
+        val deepLink = intent.getStringExtra("deep_link") ?: intent.getStringExtra("deepLink")
 
         val targetUrl = if (!deepLink.isNullOrEmpty()) {
             if (deepLink.startsWith("http")) deepLink else "${serverUrl.trimEnd('/')}$deepLink"
@@ -171,11 +214,26 @@ class MainActivity : AppCompatActivity() {
             "${serverUrl.trimEnd('/')}/admin"
         }
 
+        binding.errorView.visibility = View.GONE
         binding.webView.loadUrl(targetUrl)
+    }
+
+    private fun handleDeepLink(intent: Intent?) {
+        val deepLink = intent?.getStringExtra("deep_link") ?: intent?.getStringExtra("deepLink") ?: intent?.data?.path
+        if (!deepLink.isNullOrEmpty()) {
+            val prefs = getSharedPreferences(AdminApp.PREFS_NAME, Context.MODE_PRIVATE)
+            val serverUrl = prefs.getString(AdminApp.KEY_SERVER_URL, AdminApp.DEFAULT_SERVER_URL) ?: AdminApp.DEFAULT_SERVER_URL
+            val fullUrl = if (deepLink.startsWith("http")) deepLink else "${serverUrl.trimEnd('/')}$deepLink"
+            binding.webView.loadUrl(fullUrl)
+        }
     }
 
     @SuppressLint("SetJavaScriptEnabled")
     private fun setupWebView() {
+        binding.webView.overScrollMode = View.OVER_SCROLL_NEVER
+        binding.webView.isVerticalScrollBarEnabled = false
+        binding.webView.isHorizontalScrollBarEnabled = false
+
         val webSettings: WebSettings = binding.webView.settings
         webSettings.javaScriptEnabled = true
         webSettings.domStorageEnabled = true
@@ -191,7 +249,6 @@ class MainActivity : AppCompatActivity() {
         cookieManager.setAcceptCookie(true)
         cookieManager.setAcceptThirdPartyCookies(binding.webView, true)
 
-        // Los enlaces de descarga del APK se abren en el navegador del sistema.
         binding.webView.setDownloadListener { url, _, _, mimeType, _ ->
             if (url.endsWith(".apk", ignoreCase = true) || mimeType == "application/vnd.android.package-archive") {
                 try {
@@ -209,7 +266,6 @@ class MainActivity : AppCompatActivity() {
                     binding.progressBar.progress = newProgress
                 } else {
                     binding.progressBar.visibility = View.GONE
-                    binding.swipeRefresh.isRefreshing = false
                 }
             }
 
@@ -237,6 +293,26 @@ class MainActivity : AppCompatActivity() {
         }
 
         binding.webView.webViewClient = object : WebViewClient() {
+            override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
+                super.onPageStarted(view, url, favicon)
+                binding.errorView.visibility = View.GONE
+            }
+
+            override fun onPageFinished(view: WebView?, url: String?) {
+                super.onPageFinished(view, url)
+                binding.progressBar.visibility = View.GONE
+
+                // Inyectar estilos para garantizar comportamiento de app nativa
+                val js = """
+                    (function() {
+                        var style = document.createElement('style');
+                        style.innerHTML = '* { -webkit-tap-highlight-color: transparent !important; user-select: none !important; } input, textarea { user-select: text !important; } html, body { overscroll-behavior: none !important; }';
+                        document.head.appendChild(style);
+                    })();
+                """.trimIndent()
+                view?.evaluateJavascript(js, null)
+            }
+
             override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
                 val url = request?.url?.toString() ?: return false
                 val prefs = getSharedPreferences(AdminApp.PREFS_NAME, Context.MODE_PRIVATE)
@@ -246,7 +322,6 @@ class MainActivity : AppCompatActivity() {
                     return false
                 }
 
-                // Enlaces externos (WhatsApp, etc.) se abren en la app correspondiente
                 try {
                     val browserIntent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
                     startActivity(browserIntent)
@@ -257,7 +332,11 @@ class MainActivity : AppCompatActivity() {
             }
 
             override fun onReceivedError(view: WebView?, request: WebResourceRequest?, error: WebResourceError?) {
-                binding.swipeRefresh.isRefreshing = false
+                if (request?.isForMainFrame == true) {
+                    binding.progressBar.visibility = View.GONE
+                    binding.errorView.visibility = View.VISIBLE
+                    binding.txtErrorDetails.text = "No se pudo conectar a:\n${request.url}\n(${error?.description ?: "Servidor no disponible"})"
+                }
             }
         }
     }
@@ -266,7 +345,6 @@ class MainActivity : AppCompatActivity() {
         val prefs = getSharedPreferences(AdminApp.PREFS_NAME, Context.MODE_PRIVATE)
         val currentUrl = prefs.getString(AdminApp.KEY_SERVER_URL, AdminApp.DEFAULT_SERVER_URL) ?: AdminApp.DEFAULT_SERVER_URL
         val currentToken = prefs.getString(AdminApp.KEY_API_TOKEN, AdminApp.DEFAULT_API_TOKEN) ?: AdminApp.DEFAULT_API_TOKEN
-        val currentBio = prefs.getBoolean(AdminApp.KEY_BIOMETRIC_ENABLED, true)
 
         val layout = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -278,29 +356,64 @@ class MainActivity : AppCompatActivity() {
             setText(currentUrl)
         }
         val inputToken = EditText(this).apply {
-            hint = "Token API para Notificaciones (opcional)"
+            hint = "Token API para Notificaciones"
             setText(currentToken)
+        }
+
+        // Botones de presets rápidos para facilitar el cambio
+        val presetsLayout = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            setPadding(0, 20, 0, 10)
+        }
+
+        val btnPresetProd = Button(this).apply {
+            text = "Producción"
+            textSize = 12f
+            setOnClickListener {
+                inputUrl.setText("https://marlon-pecho.vercel.app")
+            }
+        }
+
+        val btnPresetAlt = Button(this).apply {
+            text = "Alternativa"
+            textSize = 12f
+            setOnClickListener {
+                inputUrl.setText("https://mp-engineer.vercel.app")
+            }
+        }
+
+        presetsLayout.addView(btnPresetProd)
+        presetsLayout.addView(btnPresetAlt)
+
+        val txtTip = TextView(this).apply {
+            text = "El servicio de notificaciones se conecta a esta URL y revisa novedades cada 8 segundos."
+            textSize = 11f
+            setTextColor(ContextCompat.getColor(context, R.color.text_secondary))
+            setPadding(0, 15, 0, 0)
         }
 
         layout.addView(inputUrl)
         layout.addView(inputToken)
+        layout.addView(presetsLayout)
+        layout.addView(txtTip)
 
         AlertDialog.Builder(this)
-            .setTitle("⚙️ Ajustes de MP Admin")
+            .setTitle("Conexión de MP Admin")
             .setView(layout)
-            .setPositiveButton("Guardar") { _, _ ->
+            .setPositiveButton("Guardar y Conectar") { _, _ ->
                 val newUrl = inputUrl.text.toString().trim()
                 val newToken = inputToken.text.toString().trim()
                 val savedUrl = newUrl.ifEmpty { AdminApp.DEFAULT_SERVER_URL }.trimEnd('/')
 
                 prefs.edit()
                     .putString(AdminApp.KEY_SERVER_URL, savedUrl)
-                    .putString(AdminApp.KEY_API_TOKEN, newToken)
+                    .putString(AdminApp.KEY_API_TOKEN, newToken.ifEmpty { AdminApp.DEFAULT_API_TOKEN })
                     .apply()
 
-                Toast.makeText(this, "Ajustes guardados", Toast.LENGTH_SHORT).show()
-                AdminApp.triggerImmediateSync(this)
-                binding.webView.loadUrl("$savedUrl/admin")
+                Toast.makeText(this, "Ajustes guardados. Conectando...", Toast.LENGTH_SHORT).show()
+                AdminNotificationService.startService(this)
+                requestBatteryOptimizationExemption()
+                loadTargetAdminUrl()
             }
             .setNegativeButton("Cancelar", null)
             .show()

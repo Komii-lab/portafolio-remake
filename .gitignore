@@ -24,6 +24,9 @@ out/
 # production
 /build
 
+# local runtime data (contacts and notifications contain personal data)
+/data/
+
 # misc
 .DS_Store
 *.pem

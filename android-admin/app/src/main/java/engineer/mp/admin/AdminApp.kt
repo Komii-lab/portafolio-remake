@@ -20,14 +20,16 @@ class AdminApp : Application() {
         const val CHANNEL_MESSAGES = "channel_messages"
         const val CHANNEL_BUSINESS = "channel_business"
         const val CHANNEL_ANALYTICS = "channel_analytics"
+        const val CHANNEL_SERVICE = "channel_service"
 
         const val PREFS_NAME = "mp_admin_prefs"
         const val KEY_SERVER_URL = "server_url"
         const val KEY_API_TOKEN = "api_token"
         const val KEY_BIOMETRIC_ENABLED = "biometric_enabled"
 
+        // Producción por defecto. El token se configura desde Ajustes con el
+        // valor que muestra el panel web; nunca se embebe en el APK.
         const val DEFAULT_SERVER_URL = "https://marlon-pecho.vercel.app"
-        // Se configura desde Ajustes con el token que muestra el panel web.
         const val DEFAULT_API_TOKEN = ""
 
         fun triggerImmediateSync(context: Context) {
@@ -39,12 +41,31 @@ class AdminApp : Application() {
     override fun onCreate() {
         super.onCreate()
         createNotificationChannels()
+        startBackgroundService()
         scheduleNotificationWorker()
+    }
+
+    private fun startBackgroundService() {
+        try {
+            AdminNotificationService.startService(this)
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
     }
 
     private fun createNotificationChannels() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+
+            // 0. Canal del Servicio Foreground (silencioso)
+            val serviceChannel = NotificationChannel(
+                CHANNEL_SERVICE,
+                "Servicio de Segundo Plano",
+                NotificationManager.IMPORTANCE_LOW
+            ).apply {
+                description = "Mantiene el monitor de notificaciones activo permanentemente"
+                setShowBadge(false)
+            }
 
             // 1. Alertas de Seguridad
             val securityChannel = NotificationChannel(
@@ -86,7 +107,9 @@ class AdminApp : Application() {
                 description = "Visitas destacadas a proyectos y resumen del día"
             }
 
-            manager.createNotificationChannels(listOf(securityChannel, messagesChannel, businessChannel, analyticsChannel))
+            manager.createNotificationChannels(
+                listOf(serviceChannel, securityChannel, messagesChannel, businessChannel, analyticsChannel)
+            )
         }
     }
 
