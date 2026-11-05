@@ -9,6 +9,7 @@ import Footer from '@/components/Footer';
 import LaptopMockup from '@/components/LaptopMockup';
 import PhoneMockup from '@/components/PhoneMockup';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { trackEvent } from '@/lib/analytics';
 import {
   ArrowLeft,
   ExternalLink,
@@ -82,6 +83,10 @@ export default function ProjectDetailPage() {
     };
 
     fetchProject();
+  }, [id]);
+
+  useEffect(() => {
+    if (id) trackEvent('project_view', `/proyectos/${id}`);
   }, [id]);
 
   if (loading) {

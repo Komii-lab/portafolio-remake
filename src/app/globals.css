@@ -14,6 +14,8 @@
 @import "@fontsource/inter/800.css";
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 html, body {
   overflow-x: hidden;
   max-width: 100vw;
@@ -26,79 +28,79 @@ html, body {
 
 :root,
 .light {
-  /* --- MODO CLARO (Limpio, moderno, alta legibilidad) --- */
+  /* --- MODO CLARO (Limpio, moderno, alta legibilidad, zinc/ámbar) --- */
   --background: #f8fafc;
-  --foreground: #0f172a;
-  --muted-foreground: #475569;
-  --primary: #0284c7;
-  --primary-hover: #0369a1;
-  --secondary: #2563eb;
+  --foreground: #09090b;
+  --muted-foreground: #52525b;
+  --primary: #d97706;
+  --primary-hover: #b45309;
+  --secondary: #ea580c;
   --on-primary: #ffffff;
-  --border: #cbd5e1;
+  --border: #e2e8f0;
   --input: #e2e8f0;
   --card: #ffffff;
   --card-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.08);
 
   --surface: #ffffff;
   --surface-alt: #f1f5f9;
-  --text-primary: #0f172a;
-  --text-secondary: #1e293b;
-  --text-muted: #64748b;
+  --text-primary: #09090b;
+  --text-secondary: #18181b;
+  --text-muted: #52525b;
   --border-color: #e2e8f0;
   --border-subtle: #f1f5f9;
   --card-bg: #ffffff;
-  --nav-bg: rgba(255, 255, 255, 0.85);
-  --nav-border: rgba(226, 232, 240, 0.8);
+  --nav-bg: rgba(255, 255, 255, 0.88);
+  --nav-border: rgba(226, 232, 240, 0.85);
   --overlay: rgba(15, 23, 42, 0.04);
   --code-bg: #f1f5f9;
-  --badge-bg: rgba(2, 132, 199, 0.08);
-  --tag-bg: rgba(241, 245, 249, 0.8);
+  --badge-bg: rgba(217, 119, 6, 0.08);
+  --tag-bg: rgba(241, 245, 249, 0.9);
   --tag-border: #e2e8f0;
-  --tag-text: #0f172a;
-  --glow-bg: rgba(2, 132, 199, 0.08);
-  --primary-dim: rgba(2, 132, 199, 0.1);
-  --hover-bg: rgba(241, 245, 249, 0.9);
-  --grad-title-from: #0284c7;
-  --grad-title-via: #0ea5e9;
-  --grad-title-to: #2563eb;
+  --tag-text: #09090b;
+  --glow-bg: rgba(217, 119, 6, 0.08);
+  --primary-dim: rgba(217, 119, 6, 0.12);
+  --hover-bg: rgba(241, 245, 249, 0.95);
+  --grad-title-from: #b45309;
+  --grad-title-via: #d97706;
+  --grad-title-to: #ea580c;
 }
 
 .dark {
-  /* --- MODO OSCURO (Profundo, base carbón/zinc #0A0D14 de ingeniería) --- */
-  --background: #0A0D14;
-  --foreground: #f8fafc;
-  --muted-foreground: #94a3b8;
-  --primary: #22d3ee;
-  --primary-hover: #06b6d4;
-  --secondary: #3b82f6;
-  --on-primary: #0A0D14;
-  --border: rgba(255, 255, 255, 0.08);
-  --input: rgba(255, 255, 255, 0.04);
-  --card: #101522;
-  --card-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.6);
+  /* --- MODO OSCURO (Base carbón neutro zinc-950 #09090b de ingeniería con acento cálido ámbar) --- */
+  --background: #09090b;
+  --foreground: #fafafa;
+  --muted-foreground: #a1a1aa;
+  --primary: #fbbf24;
+  --primary-hover: #f59e0b;
+  --secondary: #fb923c;
+  --on-primary: #09090b;
+  --border: rgba(255, 255, 255, 0.1);
+  --input: rgba(255, 255, 255, 0.05);
+  --card: #121215;
+  --card-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.7);
 
-  --surface: #0E121C;
-  --surface-alt: #131826;
+  --surface: #0f0f12;
+  --surface-alt: #18181b;
   --text-primary: #ffffff;
-  --text-secondary: #f1f5f9;
-  --text-muted: #94a3b8;
-  --border-color: rgba(255, 255, 255, 0.08);
-  --border-subtle: rgba(255, 255, 255, 0.04);
-  --card-bg: #101522;
-  --nav-bg: rgba(10, 13, 20, 0.85);
-  --nav-border: rgba(255, 255, 255, 0.08);
-  --overlay: rgba(0, 0, 0, 0.55);
-  --code-bg: #0A0D14;
-  --badge-bg: rgba(34, 211, 238, 0.12);
+  --text-secondary: #f4f4f5;
+  --text-muted: #a1a1aa;
+  --border-color: rgba(255, 255, 255, 0.1);
+  --border-subtle: rgba(255, 255, 255, 0.05);
+  --card-bg: #121215;
+  --nav-bg: rgba(9, 9, 11, 0.85);
+  --nav-border: rgba(255, 255, 255, 0.1);
+  --overlay: rgba(0, 0, 0, 0.65);
+  --code-bg: #09090b;
+  --badge-bg: rgba(251, 191, 36, 0.12);
   --tag-bg: rgba(255, 255, 255, 0.04);
-  --tag-border: rgba(255, 255, 255, 0.08);
-  --tag-text: #e2e8f0;
-  --glow-bg: rgba(34, 211, 238, 0.12);
-  --primary-dim: rgba(34, 211, 238, 0.15);
+  --tag-border: rgba(255, 255, 255, 0.1);
+  --tag-text: #f4f4f5;
+  --glow-bg: rgba(245, 158, 11, 0.12);
+  --primary-dim: rgba(251, 191, 36, 0.15);
   --hover-bg: rgba(255, 255, 255, 0.06);
-  --grad-title-from: #67e8f9;
-  --grad-title-via: #22d3ee;
-  --grad-title-to: #60a5fa;
+  --grad-title-from: #fef08a;
+  --grad-title-via: #fbbf24;
+  --grad-title-to: #f97316;
 }
 
 /* Configuración de tema inline para Tailwind v4 */
@@ -136,18 +138,25 @@ html, body {
   --font-heading: var(--font-heading), 'Plus Jakarta Sans', system-ui, sans-serif;
 }
 
-/* Mallas de gradientes radiales difusos de alta dispersión */
+/* Mallas de gradientes radiales difusos de alta dispersión (acento cálido ámbar sobre carbón) */
+.radial-mesh-amber {
+  background: radial-gradient(circle at 50% 50%, rgba(245, 158, 11, 0.12) 0%, rgba(217, 119, 6, 0.04) 45%, transparent 70%);
+}
+
+.radial-mesh-warm {
+  background: radial-gradient(circle at 50% 50%, rgba(251, 146, 60, 0.1) 0%, rgba(234, 88, 12, 0.03) 50%, transparent 75%);
+}
+
 .radial-mesh-cyan {
-  background: radial-gradient(circle at 50% 50%, rgba(34, 211, 238, 0.14) 0%, rgba(14, 165, 233, 0.05) 45%, transparent 70%);
+  background: radial-gradient(circle at 50% 50%, rgba(245, 158, 11, 0.12) 0%, rgba(217, 119, 6, 0.04) 45%, transparent 70%);
 }
 
 .radial-mesh-blue {
-  background: radial-gradient(circle at 50% 50%, rgba(59, 130, 246, 0.14) 0%, rgba(37, 99, 235, 0.04) 50%, transparent 75%);
+  background: radial-gradient(circle at 50% 50%, rgba(251, 146, 60, 0.1) 0%, rgba(234, 88, 12, 0.03) 50%, transparent 75%);
 }
 
 .radial-mesh-card {
-  background: radial-gradient(circle at 50% 0%, rgba(34, 211, 238, 0.08) 0%, transparent 60%),
-              radial-gradient(circle at 100% 100%, rgba(59, 130, 246, 0.06) 0%, transparent 50%);
+  background: radial-gradient(circle at 50% 0%, rgba(251, 191, 36, 0.06) 0%, transparent 60%);
 }
 
 /* =========================================

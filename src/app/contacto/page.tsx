@@ -69,12 +69,12 @@ export default function Contacto() {
   ];
 
   return (
-    <div className="min-h-screen bg-background text-foreground relative selection:bg-cyan-500/30 overflow-x-hidden flex flex-col justify-between">
+    <div className="min-h-screen bg-slate-50 dark:bg-[#09090b] text-foreground relative selection:bg-amber-500/30 overflow-x-hidden flex flex-col justify-between">
       
-      {/* Mallas radiales difusas */}
+      {/* Mallas radiales difusas en tonos cálidos */}
       <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
-        <div className="absolute top-1/3 left-1/4 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] radial-mesh-cyan" />
-        <div className="absolute bottom-1/4 right-1/4 w-[500px] h-[500px] radial-mesh-blue" />
+        <div className="absolute top-1/3 left-1/4 -translate-x-1/2 -translate-y-1/2 w-[650px] h-[650px] bg-amber-500/10 blur-[160px] rounded-full" />
+        <div className="absolute bottom-1/4 right-1/4 w-[500px] h-[500px] bg-orange-600/5 blur-[140px] rounded-full" />
       </div>
 
       <Navbar />
@@ -89,15 +89,15 @@ export default function Contacto() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
           >
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 text-xs font-mono font-semibold uppercase tracking-wider mb-4">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-600 dark:text-amber-400 text-xs font-mono font-semibold uppercase tracking-wider mb-4">
               <span>{language === 'es' ? 'Canal de Comunicación' : 'Direct Channel'}</span>
             </div>
 
-            <h1 className="font-heading text-4xl sm:text-6xl font-extrabold tracking-tight text-white mb-4">
+            <h1 className="font-heading text-4xl sm:text-6xl font-extrabold tracking-tight text-zinc-900 dark:text-white mb-4">
               {t.contact?.title || 'Contacto'}
             </h1>
 
-            <p className="text-base sm:text-lg text-slate-300 max-w-2xl mx-auto font-normal leading-relaxed">
+            <p className="text-base sm:text-lg text-zinc-600 dark:text-zinc-300 max-w-2xl mx-auto font-normal leading-relaxed">
               {t.contact?.description || '¿Tienes un proyecto, propuesta técnica o consulta de software? Escríbeme y coordinaremos una llamada o intercambio técnico.'}
             </p>
           </motion.div>
@@ -113,10 +113,10 @@ export default function Contacto() {
               transition={{ duration: 0.5, delay: 0.1 }}
             >
               <div>
-                <h2 className="font-heading text-2xl font-bold text-white mb-2">
+                <h2 className="font-heading text-2xl font-bold text-zinc-900 dark:text-white mb-2">
                   {t.contact?.contactInfo || 'Canales Directos'}
                 </h2>
-                <p className="text-xs sm:text-sm text-slate-400 font-normal">
+                <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 font-normal">
                   {language === 'es'
                     ? 'Haz clic en cualquier tarjeta para abrir o copiar sus datos al portapapeles:'
                     : 'Click any channel card to open or copy details directly to your clipboard:'}
@@ -131,31 +131,31 @@ export default function Contacto() {
                   return (
                     <div
                       key={channel.key}
-                      className="group relative flex items-center justify-between p-4 sm:p-5 bg-neutral-900/40 backdrop-blur-md border border-white/10 rounded-2xl hover:border-cyan-500/30 hover:bg-neutral-900/60 transition-all duration-300 shadow-lg cursor-pointer"
+                      className="group relative flex items-center justify-between p-4 sm:p-5 bg-white/80 dark:bg-zinc-900/60 backdrop-blur-md border border-zinc-200/80 dark:border-white/10 rounded-2xl hover:border-amber-500/40 hover:bg-zinc-50 dark:hover:bg-zinc-900/80 transition-all duration-300 shadow-md dark:shadow-lg shadow-zinc-200/50 cursor-pointer"
                       onClick={() => handleCopy(channel.copyValue, channel.key)}
                     >
                       <div className="flex items-center gap-4 min-w-0 flex-1">
                         <div className={`p-3 rounded-xl border transition-all shrink-0 ${
                           channel.key === 'whatsapp'
-                            ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-400 group-hover:scale-105 group-hover:bg-emerald-500/25'
-                            : 'bg-cyan-500/10 border-cyan-500/25 text-cyan-400 group-hover:scale-105 group-hover:bg-cyan-500/15'
+                            ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-600 dark:text-emerald-400 group-hover:scale-105 group-hover:bg-emerald-500/25'
+                            : 'bg-amber-500/10 border-amber-500/25 text-amber-600 dark:text-amber-400 group-hover:scale-105 group-hover:bg-amber-500/15'
                         }`}>
                           <Icon size={20} />
                         </div>
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-2 mb-0.5">
-                            <span className="text-xs font-mono uppercase tracking-wider text-slate-400 font-semibold">
+                            <span className="text-xs font-mono uppercase tracking-wider text-zinc-500 dark:text-zinc-400 font-semibold">
                               {channel.label}
                             </span>
                             <span className={`inline-flex items-center px-2 py-0.2 rounded-full text-[10px] font-mono border ${
                               channel.key === 'whatsapp'
-                                ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/20'
-                                : 'bg-cyan-500/10 text-cyan-300 border-cyan-500/20'
+                                ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/20'
+                                : 'bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/20'
                             }`}>
                               {channel.indicator}
                             </span>
                           </div>
-                          <p className="text-sm sm:text-base font-semibold text-white truncate group-hover:text-cyan-300 transition-colors">
+                          <p className="text-sm sm:text-base font-semibold text-zinc-900 dark:text-white truncate group-hover:text-amber-600 dark:group-hover:text-amber-300 transition-colors">
                             {channel.value}
                           </p>
                         </div>
@@ -169,8 +169,8 @@ export default function Contacto() {
                           title="Copiar al portapapeles"
                           className={`min-h-[42px] px-2.5 sm:px-3 rounded-xl border transition-all text-xs flex items-center justify-center gap-1 font-mono cursor-pointer active:scale-95 ${
                             isCopied
-                              ? 'bg-cyan-400 text-slate-950 border-cyan-400 font-bold scale-105'
-                              : 'bg-white/[0.04] border-white/10 text-slate-300 hover:text-white hover:border-cyan-400/40'
+                              ? 'bg-amber-400 text-neutral-950 border-amber-400 font-bold scale-105'
+                              : 'bg-zinc-100 dark:bg-white/[0.04] border-zinc-200 dark:border-white/10 text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white hover:border-amber-500/40'
                           }`}
                         >
                           {isCopied ? (
@@ -192,7 +192,7 @@ export default function Contacto() {
                           rel="noopener noreferrer"
                           onClick={(e) => e.stopPropagation()}
                           title="Abrir enlace"
-                          className="min-w-[42px] min-h-[42px] flex items-center justify-center p-2 rounded-xl bg-white/[0.04] border border-white/10 text-slate-400 hover:text-cyan-400 hover:border-cyan-400/40 transition-colors active:scale-95"
+                          className="min-w-[42px] min-h-[42px] flex items-center justify-center p-2 rounded-xl bg-zinc-100 dark:bg-white/[0.04] border border-zinc-200 dark:border-white/10 text-zinc-600 dark:text-zinc-400 hover:text-amber-600 dark:hover:text-amber-400 hover:border-amber-500/40 transition-colors active:scale-95"
                         >
                           <ExternalLink size={16} />
                         </a>
@@ -202,9 +202,9 @@ export default function Contacto() {
                 })}
 
                 {/* Ubicación y Disponibilidad */}
-                <div className="flex items-center gap-3 p-4 bg-neutral-900/40 backdrop-blur-md border border-white/10 rounded-2xl text-xs font-mono text-slate-300 shadow-md">
-                  <MapPin size={16} className="text-cyan-400 shrink-0" />
-                  <span>Lima, Perú • UTC-5 (Disponible para contratación remota / híbrida)</span>
+                <div className="flex items-center gap-3 p-4 bg-white/80 dark:bg-zinc-900/60 backdrop-blur-md border border-zinc-200/80 dark:border-white/10 rounded-2xl text-xs font-mono text-zinc-700 dark:text-zinc-300 shadow-sm">
+                  <MapPin size={16} className="text-amber-600 dark:text-amber-400 shrink-0" />
+                  <span>Lima, Perú • UTC-5 (Disponible para contratación remota / proyectos)</span>
                 </div>
               </div>
             </motion.div>

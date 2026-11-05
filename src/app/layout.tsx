@@ -8,8 +8,8 @@ import RouteLoadingBar from "@/components/RouteLoadingBar";
 import FloatingWhatsApp from "@/components/FloatingWhatsApp";
 
 export const metadata: Metadata = {
-  title: "Marlon Pecho - Portafolio",
-  description: "Portafolio profesional Marlon Pecho, Estudiante de Ingeniería de Sistemas Avanzados y Desarrollador Full-Stack.",
+  title: "Marlon Pecho · Software Engineer · Cofundador de Ventify",
+  description: "Construyo software que automatiza la operación de tu negocio. Ventify, Komi y plataformas a medida para pymes peruanas, de la idea al sistema en producción.",
   icons: {
     icon: '/faviconlimpio.png',
   },

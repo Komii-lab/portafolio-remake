@@ -25,7 +25,7 @@ export default function FloatingWhatsApp() {
   return (
     <aside 
       aria-label="Contacto por WhatsApp"
-      className="fixed bottom-5 right-5 sm:bottom-6 sm:right-6 z-40 flex items-center gap-3 pointer-events-auto"
+      className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40 flex items-center gap-3 pointer-events-auto"
     >
       {/* Tooltip flotante animado */}
       <AnimatePresence>
@@ -35,14 +35,14 @@ export default function FloatingWhatsApp() {
             animate={{ opacity: 1, x: 0, scale: 1 }}
             exit={{ opacity: 0, x: 10, scale: 0.95 }}
             transition={{ duration: 0.15 }}
-            className="hidden sm:flex items-center px-3.5 py-1.5 rounded-full bg-neutral-900/90 backdrop-blur-md border border-emerald-500/30 text-emerald-400 text-xs font-mono font-medium shadow-xl shadow-black/40 pointer-events-none select-none"
+            className="hidden sm:flex items-center px-3.5 py-1.5 rounded-full bg-zinc-900/90 backdrop-blur-md border border-emerald-500/30 text-emerald-400 text-xs font-mono font-medium shadow-xl shadow-black/40 pointer-events-none select-none"
           >
             <span>{language === 'es' ? '¿Conversamos por WhatsApp?' : 'Chat on WhatsApp'}</span>
           </motion.div>
         )}
       </AnimatePresence>
 
-      {/* Botón flotante táctil */}
+      {/* Botón flotante táctil (mínimo 48px para accesibilidad táctil) */}
       <motion.a
         href={whatsappUrl}
         target="_blank"
@@ -52,16 +52,16 @@ export default function FloatingWhatsApp() {
         onMouseLeave={() => setIsHovered(false)}
         whileHover={{ scale: 1.08 }}
         whileTap={{ scale: 0.94 }}
-        className="relative group w-14 h-14 sm:w-15 sm:h-15 rounded-full bg-gradient-to-tr from-emerald-600 via-emerald-500 to-green-400 text-white flex items-center justify-center shadow-[0_10px_25px_rgba(16,185,129,0.4)] border border-emerald-400/40 cursor-pointer"
+        className="relative group w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-gradient-to-tr from-emerald-600 via-emerald-500 to-green-400 text-white flex items-center justify-center shadow-[0_10px_25px_rgba(16,185,129,0.35)] border border-emerald-400/40 cursor-pointer"
       >
         {/* Anillo de pulso sutil */}
-        <span className="absolute -inset-1 rounded-full bg-emerald-500/30 animate-ping pointer-events-none" />
+        <span className="absolute -inset-1 rounded-full bg-emerald-500/25 animate-ping pointer-events-none" />
         
         {/* Icono oficial de WhatsApp */}
-        <FaWhatsapp className="w-7 h-7 sm:w-8 sm:h-8 drop-shadow-md text-white relative z-10" />
+        <FaWhatsapp className="w-6 h-6 sm:w-7 sm:h-7 drop-shadow-md text-white relative z-10" />
 
         {/* Indicador de estado online */}
-        <span className="absolute top-0 right-0 w-3.5 h-3.5 bg-emerald-300 border-2 border-neutral-950 rounded-full z-20 shadow-sm" />
+        <span className="absolute top-0 right-0 w-3 h-3 bg-emerald-300 border-2 border-neutral-950 rounded-full z-20 shadow-sm" />
       </motion.a>
     </aside>
   );

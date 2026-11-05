@@ -3,6 +3,7 @@
 import { ThemeProvider } from '@/contexts/ThemeContext';
 import { LanguageProvider } from '@/contexts/LanguageContext';
 import AuthProvider from './AuthProvider';
+import AnalyticsTracker from './AnalyticsTracker';
 import { ReactNode } from 'react';
 
 export default function ClientProviders({ children }: { children: ReactNode }) {
@@ -10,6 +11,7 @@ export default function ClientProviders({ children }: { children: ReactNode }) {
     <AuthProvider>
       <ThemeProvider>
         <LanguageProvider>
+          <AnalyticsTracker />
           {children}
         </LanguageProvider>
       </ThemeProvider>

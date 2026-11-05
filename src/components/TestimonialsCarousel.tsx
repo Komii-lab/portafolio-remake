@@ -44,10 +44,10 @@ export default function TestimonialsCarousel() {
       viewport={{ once: true }}
     >
       <div className="text-center mb-10 sm:mb-16">
-        <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-text-primary tracking-tight mb-4 px-4">
-          <span className="gradient-title drop-shadow-[0_0_15px_rgba(34,211,238,0.3)]">Recomendaciones</span>
+        <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight mb-4 px-4 text-zinc-900 dark:text-white">
+          <span className="drop-shadow-[0_0_20px_rgba(245,158,11,0.25)]">Recomendaciones</span>
         </h2>
-        <div className="w-20 sm:w-24 h-1 bg-gradient-to-r from-cyan-500 to-blue-600 mx-auto rounded-full"></div>
+        <div className="w-20 sm:w-24 h-1 bg-gradient-to-r from-amber-400 to-amber-600 mx-auto rounded-full"></div>
       </div>
 
       <div className="relative max-w-4xl mx-auto px-4 sm:px-0">
@@ -59,25 +59,25 @@ export default function TestimonialsCarousel() {
           >
             {testimonials.map((t) => (
               <div key={t.id} className="min-w-full px-2 sm:px-8">
-                <div className="bg-gradient-to-b from-neutral-900/80 via-neutral-900/60 to-neutral-950/90 border border-white/10 rounded-2xl sm:rounded-3xl p-6 sm:p-10 text-center hover:border-cyan-500/30 transition-all duration-500 shadow-xl backdrop-blur-md">
+                <div className="bg-white/85 dark:bg-zinc-900/60 border border-zinc-200/80 dark:border-white/10 rounded-2xl sm:rounded-3xl p-6 sm:p-10 text-center hover:border-amber-500/40 transition-all duration-500 shadow-xl shadow-zinc-200/50 dark:shadow-none backdrop-blur-md">
                   {t.image ? (
-                    <img src={t.image} alt={t.name} className="w-16 h-16 sm:w-20 sm:h-20 rounded-full object-cover mx-auto mb-4 border-2 border-cyan-400/40 shadow-lg shadow-cyan-500/20" />
+                    <img src={t.image} alt={t.name} className="w-16 h-16 sm:w-20 sm:h-20 rounded-full object-cover mx-auto mb-4 border-2 border-amber-400/40 shadow-lg shadow-amber-500/20" />
                   ) : (
-                    <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-cyan-500/10 mx-auto mb-4 flex items-center justify-center border-2 border-cyan-400/40">
-                      <span className="text-2xl sm:text-3xl font-bold text-cyan-400">{t.name.charAt(0)}</span>
+                    <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-amber-500/10 mx-auto mb-4 flex items-center justify-center border-2 border-amber-400/40">
+                      <span className="text-2xl sm:text-3xl font-bold text-amber-500 dark:text-amber-400">{t.name.charAt(0)}</span>
                     </div>
                   )}
                   <div className="flex justify-center gap-0.5 mb-4">
                     {Array.from({ length: 5 }).map((_, i) => (
-                      <Star key={i} size={16} className={i < t.rating ? 'fill-yellow-400 text-yellow-400' : 'text-slate-600'} />
+                      <Star key={i} size={16} className={i < t.rating ? 'fill-amber-400 text-amber-400' : 'text-zinc-300 dark:text-zinc-600'} />
                     ))}
                   </div>
-                  <p className="text-slate-300 text-sm sm:text-lg leading-relaxed italic mb-6 max-w-2xl mx-auto font-normal">
+                  <p className="text-zinc-700 dark:text-zinc-300 text-sm sm:text-lg leading-relaxed italic mb-6 max-w-2xl mx-auto font-normal">
                     &ldquo;{t.message}&rdquo;
                   </p>
                   <div>
-                    <p className="font-heading text-white font-bold text-base sm:text-lg">{t.name}</p>
-                    <p className="text-slate-400 text-xs sm:text-sm font-mono mt-0.5">{[t.role, t.company].filter(Boolean).join(' — ')}</p>
+                    <p className="font-heading text-zinc-900 dark:text-white font-bold text-base sm:text-lg">{t.name}</p>
+                    <p className="text-zinc-500 dark:text-zinc-400 text-xs sm:text-sm font-mono mt-0.5">{[t.role, t.company].filter(Boolean).join(' — ')}</p>
                   </div>
                 </div>
               </div>
@@ -90,14 +90,14 @@ export default function TestimonialsCarousel() {
             <button
               onClick={prev}
               aria-label="Testimonio anterior"
-              className="absolute -left-2 sm:-left-5 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-neutral-900/90 backdrop-blur-md border border-white/10 flex items-center justify-center text-slate-300 hover:text-cyan-400 hover:border-cyan-500/50 transition-all z-10 shadow-xl cursor-pointer active:scale-95"
+              className="absolute -left-2 sm:-left-5 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/90 dark:bg-zinc-900/90 backdrop-blur-md border border-zinc-200 dark:border-white/10 flex items-center justify-center text-zinc-700 dark:text-zinc-300 hover:text-amber-500 dark:hover:text-amber-400 hover:border-amber-500/50 transition-all z-10 shadow-lg cursor-pointer active:scale-95"
             >
               <ChevronLeft size={20} />
             </button>
             <button
               onClick={next}
               aria-label="Siguiente testimonio"
-              className="absolute -right-2 sm:-right-5 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-neutral-900/90 backdrop-blur-md border border-white/10 flex items-center justify-center text-slate-300 hover:text-cyan-400 hover:border-cyan-500/50 transition-all z-10 shadow-xl cursor-pointer active:scale-95"
+              className="absolute -right-2 sm:-right-5 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/90 dark:bg-zinc-900/90 backdrop-blur-md border border-zinc-200 dark:border-white/10 flex items-center justify-center text-zinc-700 dark:text-zinc-300 hover:text-amber-500 dark:hover:text-amber-400 hover:border-amber-500/50 transition-all z-10 shadow-lg cursor-pointer active:scale-95"
             >
               <ChevronRight size={20} />
             </button>
@@ -110,7 +110,7 @@ export default function TestimonialsCarousel() {
                   aria-label={`Ir al testimonio ${i + 1}`}
                   className="min-h-[28px] px-1 py-2 flex items-center cursor-pointer"
                 >
-                  <span className={`block h-2 rounded-full transition-all duration-300 ${i === current ? 'bg-cyan-400 w-6' : 'bg-white/20 w-2 hover:bg-cyan-400/50'}`} />
+                  <span className={`block h-2 rounded-full transition-all duration-300 ${i === current ? 'bg-amber-500 dark:bg-amber-400 w-6' : 'bg-zinc-300 dark:bg-white/20 w-2 hover:bg-amber-400/50'}`} />
                 </button>
               ))}
             </div>
