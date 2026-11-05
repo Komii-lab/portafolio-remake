@@ -3,6 +3,14 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { ExternalLink, Download, ArrowRight, Github, Code2, Server, Database, Sparkles, CheckCircle2, Cpu, Rocket, Layers, ShieldCheck, Terminal, Cloud } from 'lucide-react';
+import { FaWhatsapp, FaJava } from 'react-icons/fa6';
+import { 
+  SiReact, SiNextdotjs, SiTypescript, SiTailwindcss, SiFramer,
+  SiSpring, SiPython, SiFastapi, SiNodedotjs,
+  SiPostgresql, SiSupabase, SiFirebase, SiDocker,
+  SiGithubactions, SiVercel, SiJest
+} from 'react-icons/si';
+import { DiMsqlServer } from 'react-icons/di';
 import { motion, AnimatePresence } from 'framer-motion';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
@@ -52,6 +60,17 @@ export default function HomePage() {
   // Fetch latest CV
   useEffect(() => {
     const fetchCv = async () => {
+      try {
+        const res = await fetch('/api/cv');
+        if (res.ok) {
+          const data = await res.json();
+          if (data?.url) {
+            setCvUrl(data.url);
+            return;
+          }
+        }
+      } catch {}
+
       try {
         const { data, error } = await supabase
           .from('portfolio_cv')
@@ -156,8 +175,18 @@ export default function HomePage() {
                 : 'Systems Engineering student & Full-Stack Developer specializing in high-performance software, scalable architectures in Java and Python, and modern reactive web experiences.'}
             </p>
 
-            {/* Botones de Acción Táctiles */}
-            <div className="flex flex-wrap items-center justify-center lg:justify-start gap-3.5 w-full sm:w-auto">
+            {/* Botones de Acción Táctiles y Responsivos */}
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center lg:justify-start gap-3 w-full sm:w-auto">
+              <a
+                href="https://wa.me/51907326121?text=Hola%20Marlon,%20vi%20tu%20portafolio%20y%20me%20gustar%C3%ADa%20conversar%20sobre%20un%20proyecto."
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2.5 bg-gradient-to-r from-emerald-500 via-green-500 to-emerald-600 text-white font-bold px-6 py-3.5 rounded-full hover:shadow-lg hover:shadow-emerald-500/30 transition-all duration-300 hover:-translate-y-0.5 text-sm sm:text-base shrink-0 active:scale-95 shadow-md shadow-emerald-500/20 cursor-pointer"
+              >
+                <FaWhatsapp className="w-5 h-5 text-white" />
+                <span>WhatsApp (907 326 121)</span>
+              </a>
+
               <Link
                 href="/contacto"
                 className="inline-flex items-center justify-center gap-2 bg-gradient-to-r from-cyan-400 via-sky-500 to-blue-600 text-slate-950 font-bold px-6 py-3.5 rounded-full hover:shadow-lg hover:shadow-cyan-400/25 transition-all duration-300 hover:-translate-y-0.5 text-sm sm:text-base shrink-0 active:scale-95"
@@ -178,23 +207,23 @@ export default function HomePage() {
               <ProjectLoadingOverlay t={t} />
             </div>
 
-            {/* Métricas de Impacto: Fila abierta flotante con divisores tenues y números en blanco */}
-            <div className="flex items-center divide-x divide-white/10 pt-8 mt-8 border-t border-white/10 w-full max-w-lg">
-              <div className="pr-6 sm:pr-8 text-left">
-                <p className="font-mono text-3xl sm:text-4xl font-extrabold text-white tracking-tight tabular-nums">2+</p>
-                <p className="text-xs text-slate-400 mt-1 uppercase tracking-wider font-mono">
+            {/* Métricas de Impacto: Grid responsivo sin desbordamiento en móviles */}
+            <div className="grid grid-cols-3 divide-x divide-white/10 pt-8 mt-8 border-t border-white/10 w-full max-w-lg text-center sm:text-left">
+              <div className="pr-3 sm:pr-8">
+                <p className="font-mono text-2xl sm:text-4xl font-extrabold text-white tracking-tight tabular-nums">2+</p>
+                <p className="text-[10px] sm:text-xs text-slate-400 mt-1 uppercase tracking-wider font-mono">
                   {language === 'es' ? 'Años Exp.' : 'Years Exp.'}
                 </p>
               </div>
-              <div className="px-6 sm:px-8 text-left">
-                <p className="font-mono text-3xl sm:text-4xl font-extrabold text-white tracking-tight tabular-nums">10+</p>
-                <p className="text-xs text-slate-400 mt-1 uppercase tracking-wider font-mono">
+              <div className="px-3 sm:px-8">
+                <p className="font-mono text-2xl sm:text-4xl font-extrabold text-white tracking-tight tabular-nums">10+</p>
+                <p className="text-[10px] sm:text-xs text-slate-400 mt-1 uppercase tracking-wider font-mono">
                   {language === 'es' ? 'Proyectos' : 'Projects'}
                 </p>
               </div>
-              <div className="pl-6 sm:pl-8 text-left">
-                <p className="font-mono text-3xl sm:text-4xl font-extrabold text-white tracking-tight tabular-nums">100%</p>
-                <p className="text-xs text-slate-400 mt-1 uppercase tracking-wider font-mono">
+              <div className="pl-3 sm:pl-8">
+                <p className="font-mono text-2xl sm:text-4xl font-extrabold text-white tracking-tight tabular-nums">100%</p>
+                <p className="text-[10px] sm:text-xs text-slate-400 mt-1 uppercase tracking-wider font-mono">
                   {language === 'es' ? 'Compromiso' : 'Commitment'}
                 </p>
               </div>
@@ -405,11 +434,11 @@ export default function HomePage() {
             <div className="space-y-4 pt-4 border-t border-white/10">
               <div className="flex flex-wrap gap-2">
                 {[
-                  { name: 'React 19', icon: Code2 },
-                  { name: 'Next.js 16', icon: Layers },
-                  { name: 'TypeScript', icon: Terminal },
-                  { name: 'Tailwind CSS', icon: Sparkles },
-                  { name: 'Framer Motion', icon: Sparkles },
+                  { name: 'React 19', icon: SiReact, color: '#61DAFB' },
+                  { name: 'Next.js 16', icon: SiNextdotjs, color: '#FFFFFF' },
+                  { name: 'TypeScript', icon: SiTypescript, color: '#3178C6' },
+                  { name: 'Tailwind CSS', icon: SiTailwindcss, color: '#06B6D4' },
+                  { name: 'Framer Motion', icon: SiFramer, color: '#0055FF' },
                 ].map((skill, sIdx) => {
                   const SkillIcon = skill.icon;
                   return (
@@ -417,7 +446,7 @@ export default function HomePage() {
                       key={sIdx}
                       className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-mono bg-white/[0.04] border border-white/10 text-slate-200 group-hover:border-cyan-500/20 transition-colors"
                     >
-                      <SkillIcon size={13} className="text-cyan-400" />
+                      <SkillIcon size={14} style={{ color: skill.color }} />
                       <span>{skill.name}</span>
                     </span>
                   );
@@ -447,9 +476,11 @@ export default function HomePage() {
             <div className="space-y-4 pt-4 border-t border-white/10">
               <div className="flex flex-wrap gap-2">
                 {[
-                  { name: 'Java / Spring', icon: Server },
-                  { name: 'Python / FastAPI', icon: Terminal },
-                  { name: 'Node.js', icon: Code2 },
+                  { name: 'Java', icon: FaJava, color: '#ED8B00' },
+                  { name: 'Spring Boot', icon: SiSpring, color: '#6DB33F' },
+                  { name: 'Python', icon: SiPython, color: '#3776AB' },
+                  { name: 'FastAPI', icon: SiFastapi, color: '#009688' },
+                  { name: 'Node.js', icon: SiNodedotjs, color: '#5FA04E' },
                 ].map((skill, sIdx) => {
                   const SkillIcon = skill.icon;
                   return (
@@ -457,7 +488,7 @@ export default function HomePage() {
                       key={sIdx}
                       className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-mono bg-white/[0.04] border border-white/10 text-slate-200"
                     >
-                      <SkillIcon size={13} className="text-blue-400" />
+                      <SkillIcon size={14} style={{ color: skill.color }} />
                       <span>{skill.name}</span>
                     </span>
                   );
@@ -487,9 +518,10 @@ export default function HomePage() {
             <div className="space-y-4 pt-4 border-t border-white/10">
               <div className="flex flex-wrap gap-2">
                 {[
-                  { name: 'PostgreSQL', icon: Database },
-                  { name: 'Supabase', icon: Database },
-                  { name: 'SQL Server', icon: Database },
+                  { name: 'PostgreSQL', icon: SiPostgresql, color: '#4169E1' },
+                  { name: 'Supabase', icon: SiSupabase, color: '#3ECF8E' },
+                  { name: 'SQL Server', icon: DiMsqlServer, color: '#CC292B' },
+                  { name: 'Firebase', icon: SiFirebase, color: '#FFCA28' },
                 ].map((skill, sIdx) => {
                   const SkillIcon = skill.icon;
                   return (
@@ -497,7 +529,7 @@ export default function HomePage() {
                       key={sIdx}
                       className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-mono bg-white/[0.04] border border-white/10 text-slate-200"
                     >
-                      <SkillIcon size={13} className="text-sky-400" />
+                      <SkillIcon size={14} style={{ color: skill.color }} />
                       <span>{skill.name}</span>
                     </span>
                   );
@@ -532,11 +564,11 @@ export default function HomePage() {
             <div className="space-y-4 pt-4 border-t border-white/10">
               <div className="flex flex-wrap gap-2">
                 {[
-                  { name: 'Docker', icon: Cloud },
-                  { name: 'GitHub Actions', icon: Terminal },
-                  { name: 'Arquitectura Hexagonal', icon: ShieldCheck },
-                  { name: 'Testing Automatizado', icon: CheckCircle2 },
-                  { name: 'Vercel / Cloud', icon: Cloud },
+                  { name: 'Docker', icon: SiDocker, color: '#2496ED' },
+                  { name: 'GitHub Actions', icon: SiGithubactions, color: '#2088FF' },
+                  { name: 'Vercel', icon: SiVercel, color: '#FFFFFF' },
+                  { name: 'Testing Automatizado', icon: SiJest, color: '#C21325' },
+                  { name: 'Arquitectura Hexagonal', icon: ShieldCheck, color: '#A855F7' },
                 ].map((skill, sIdx) => {
                   const SkillIcon = skill.icon;
                   return (
@@ -544,7 +576,7 @@ export default function HomePage() {
                       key={sIdx}
                       className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-mono bg-white/[0.04] border border-white/10 text-slate-200 group-hover:border-purple-500/20 transition-colors"
                     >
-                      <SkillIcon size={13} className="text-purple-400" />
+                      <SkillIcon size={14} style={{ color: skill.color }} />
                       <span>{skill.name}</span>
                     </span>
                   );
@@ -579,24 +611,25 @@ export default function HomePage() {
                 : 'Whether you need a new web platform, architecture modernization, or software engineering consulting, let’s talk.'}
             </p>
 
-            <div className="flex flex-wrap items-center justify-center gap-4">
-              <Link
-                href="/contacto"
-                className="inline-flex items-center gap-2 bg-gradient-to-r from-cyan-400 via-sky-500 to-blue-600 text-slate-950 font-bold px-8 py-4 rounded-full text-base hover:shadow-xl hover:shadow-cyan-400/25 transition-all duration-300 hover:-translate-y-0.5 active:scale-95"
-              >
-                <span>{language === 'es' ? 'Iniciar Conversación' : 'Start a Conversation'}</span>
-                <ArrowRight size={18} />
-              </Link>
-
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
               <a
-                href="https://wa.me/51907326121"
+                href="https://wa.me/51907326121?text=Hola%20Marlon,%20me%20gustar%C3%ADa%20iniciar%20una%20conversaci%C3%B3n%20sobre%20un%20proyecto%20de%20software."
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 bg-white/[0.05] border border-white/10 text-slate-200 px-8 py-4 rounded-full text-base hover:border-cyan-400/50 hover:text-cyan-300 hover:bg-white/[0.08] transition-all duration-300 hover:-translate-y-0.5 active:scale-95"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 bg-gradient-to-r from-emerald-500 via-green-500 to-emerald-600 text-white font-bold px-8 py-4 rounded-full text-base hover:shadow-xl hover:shadow-emerald-500/30 transition-all duration-300 hover:-translate-y-0.5 active:scale-95 cursor-pointer shadow-lg"
               >
-                <span>WhatsApp</span>
-                <ExternalLink size={18} />
+                <FaWhatsapp className="w-5 h-5 text-white" />
+                <span>{language === 'es' ? 'Iniciar Conversación (WhatsApp)' : 'Start a Conversation (WhatsApp)'}</span>
+                <ArrowRight size={18} />
               </a>
+
+              <Link
+                href="/contacto"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-white/[0.05] border border-white/10 text-slate-200 px-8 py-4 rounded-full text-base hover:border-cyan-400/50 hover:text-cyan-300 hover:bg-white/[0.08] transition-all duration-300 hover:-translate-y-0.5 active:scale-95"
+              >
+                <span>{language === 'es' ? 'Formulario de Contacto' : 'Contact Form'}</span>
+                <ExternalLink size={18} />
+              </Link>
             </div>
           </div>
         </div>

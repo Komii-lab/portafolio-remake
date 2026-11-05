@@ -66,8 +66,9 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'File too large. Max 10MB.' }, { status: 400 });
     }
 
-    if (file.type !== 'application/pdf') {
-      return NextResponse.json({ error: 'Only PDF files are allowed' }, { status: 400 });
+    const isPdf = file.type === 'application/pdf' || file.type === 'application/x-pdf' || file.name.toLowerCase().endsWith('.pdf');
+    if (!isPdf) {
+      return NextResponse.json({ error: 'Solo se permiten archivos PDF' }, { status: 400 });
     }
 
     const fileName = `cv-${Date.now()}.pdf`;

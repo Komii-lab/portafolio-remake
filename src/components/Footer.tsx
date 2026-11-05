@@ -1,7 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { Github, Linkedin, Mail, MessageSquare, ArrowUp } from 'lucide-react';
+import { Github, Linkedin, Mail, ArrowUp } from 'lucide-react';
+import { FaWhatsapp } from 'react-icons/fa6';
 import { useLanguage } from '@/contexts/LanguageContext';
 
 export default function Footer() {
@@ -81,6 +82,15 @@ export default function Footer() {
             
             <div className="flex items-center gap-2">
               <a
+                href="https://wa.me/51907326121"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="WhatsApp"
+                className="w-9 h-9 rounded-xl bg-white/[0.04] border border-white/10 flex items-center justify-center text-slate-400 hover:text-emerald-400 hover:border-emerald-400/40 hover:bg-emerald-500/10 transition-all"
+              >
+                <FaWhatsapp size={16} />
+              </a>
+              <a
                 href="https://github.com/MP-make"
                 target="_blank"
                 rel="noopener noreferrer"
@@ -97,15 +107,6 @@ export default function Footer() {
                 className="w-9 h-9 rounded-xl bg-white/[0.04] border border-white/10 flex items-center justify-center text-slate-400 hover:text-cyan-400 hover:border-cyan-400/40 hover:bg-white/[0.08] transition-all"
               >
                 <Linkedin size={16} />
-              </a>
-              <a
-                href="https://wa.me/51907326121"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="WhatsApp"
-                className="w-9 h-9 rounded-xl bg-white/[0.04] border border-white/10 flex items-center justify-center text-slate-400 hover:text-cyan-400 hover:border-cyan-400/40 hover:bg-white/[0.08] transition-all"
-              >
-                <MessageSquare size={16} />
               </a>
               <a
                 href="mailto:marlonpecho264@gmail.com"

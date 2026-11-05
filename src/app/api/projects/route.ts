@@ -15,11 +15,17 @@ export async function POST(request: NextRequest) {
     const { title, description, short_description, link, github_link, technologies, status, is_full_page, content_structure, project_type, company, featured, created_at } = body;
 
     if (featured) {
-      await supabase
+      const { count } = await supabase
         .from('portfolio_project')
-        .update({ featured: false })
-        .eq('project_type', project_type || 'personal')
+        .select('*', { count: 'exact', head: true })
         .eq('featured', true);
+
+      if (count !== null && count >= 3) {
+        return NextResponse.json(
+          { error: 'Solo se permiten hasta 3 proyectos destacados en portada. Desmarca uno primero.' },
+          { status: 400 }
+        );
+      }
     }
 
     const { data, error } = await supabase
@@ -61,11 +67,18 @@ export async function PUT(request: NextRequest) {
     const { id, title, description, short_description, link, github_link, technologies, status, is_full_page, content_structure, project_type, company, featured } = body;
 
     if (featured) {
-      await supabase
+      const { count } = await supabase
         .from('portfolio_project')
-        .update({ featured: false })
-        .eq('project_type', project_type || 'personal')
-        .eq('featured', true);
+        .select('*', { count: 'exact', head: true })
+        .eq('featured', true)
+        .neq('id', id);
+
+      if (count !== null && count >= 3) {
+        return NextResponse.json(
+          { error: 'Solo se permiten hasta 3 proyectos destacados en portada. Desmarca uno primero.' },
+          { status: 400 }
+        );
+      }
     }
 
     const { data, error } = await supabase
@@ -92,6 +105,50 @@ export async function PUT(request: NextRequest) {
     return NextResponse.json({ data });
   } catch (error) {
     console.error('Error updating project:', error);
+    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
+  }
+}
+
+export async function PATCH(request: NextRequest) {
+  try {
+    const session = await auth();
+    if (!session) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
+    const body = await request.json();
+    const { id, featured } = body;
+
+    if (id === undefined || featured === undefined) {
+      return NextResponse.json({ error: 'id and featured are required' }, { status: 400 });
+    }
+
+    if (featured) {
+      const { count } = await supabase
+        .from('portfolio_project')
+        .select('*', { count: 'exact', head: true })
+        .eq('featured', true)
+        .neq('id', id);
+
+      if (count !== null && count >= 3) {
+        return NextResponse.json(
+          { error: 'Solo se permiten hasta 3 proyectos destacados en portada. Desmarca uno antes de destacar otro.' },
+          { status: 400 }
+        );
+      }
+    }
+
+    const { data, error } = await supabase
+      .from('portfolio_project')
+      .update({ featured: Boolean(featured) })
+      .eq('id', id)
+      .select();
+
+    if (error) throw error;
+
+    return NextResponse.json({ success: true, data });
+  } catch (error) {
+    console.error('Error toggling featured project:', error);
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
   }
 }

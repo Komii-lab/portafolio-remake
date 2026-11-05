@@ -4,7 +4,8 @@ import { useState } from 'react';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import ContactForm from '@/components/ContactForm';
-import { Mail, Github, ExternalLink, MessageSquare, Linkedin, Sparkles, MapPin, Copy, Check } from 'lucide-react';
+import { Mail, Github, ExternalLink, Linkedin, Sparkles, MapPin, Copy, Check } from 'lucide-react';
+import { FaWhatsapp } from 'react-icons/fa6';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useLanguage } from '@/contexts/LanguageContext';
 
@@ -37,11 +38,11 @@ export default function Contacto() {
     },
     {
       key: 'whatsapp',
-      icon: MessageSquare,
+      icon: FaWhatsapp,
       label: t.contact?.whatsapp || 'WhatsApp Directo',
       value: '+51 907-326-121',
       copyValue: '+51907326121',
-      actionUrl: 'https://wa.me/51907326121',
+      actionUrl: 'https://wa.me/51907326121?text=Hola%20Marlon,%20te%20contacto%20desde%20tu%20sitio%20web.',
       indicator: language === 'es' ? 'Mensajería instantánea' : 'Instant messaging',
       accent: 'emerald'
     },
@@ -135,7 +136,11 @@ export default function Contacto() {
                       onClick={() => handleCopy(channel.copyValue, channel.key)}
                     >
                       <div className="flex items-center gap-4 min-w-0 flex-1">
-                        <div className="p-3 rounded-xl bg-cyan-500/10 border border-cyan-500/25 text-cyan-400 group-hover:scale-105 group-hover:bg-cyan-500/15 transition-all shrink-0">
+                        <div className={`p-3 rounded-xl border transition-all shrink-0 ${
+                          channel.key === 'whatsapp'
+                            ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-400 group-hover:scale-105 group-hover:bg-emerald-500/25'
+                            : 'bg-cyan-500/10 border-cyan-500/25 text-cyan-400 group-hover:scale-105 group-hover:bg-cyan-500/15'
+                        }`}>
                           <Icon size={20} />
                         </div>
                         <div className="min-w-0 flex-1">
@@ -143,7 +148,11 @@ export default function Contacto() {
                             <span className="text-xs font-mono uppercase tracking-wider text-slate-400 font-semibold">
                               {channel.label}
                             </span>
-                            <span className="inline-flex items-center px-2 py-0.2 rounded-full text-[10px] font-mono bg-cyan-500/10 text-cyan-300 border border-cyan-500/20">
+                            <span className={`inline-flex items-center px-2 py-0.2 rounded-full text-[10px] font-mono border ${
+                              channel.key === 'whatsapp'
+                                ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/20'
+                                : 'bg-cyan-500/10 text-cyan-300 border-cyan-500/20'
+                            }`}>
                               {channel.indicator}
                             </span>
                           </div>

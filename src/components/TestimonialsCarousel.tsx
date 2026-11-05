@@ -87,11 +87,11 @@ export default function TestimonialsCarousel() {
 
         {testimonials.length > 1 && (
           <>
-            <button onClick={prev} className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-2 sm:-translate-x-6 w-10 h-10 rounded-full bg-card-bg border border-border-color flex items-center justify-center text-text-secondary hover:text-cyan-400 hover:border-cyan-500/50 transition-all z-10 shadow-lg">
-              <ChevronLeft size={20} />
+            <button onClick={prev} aria-label="Testimonio anterior" className="absolute left-1 sm:left-0 top-1/2 -translate-y-1/2 sm:-translate-x-6 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-card-bg/90 backdrop-blur-md border border-border-color flex items-center justify-center text-text-secondary hover:text-cyan-400 hover:border-cyan-500/50 transition-all z-10 shadow-lg cursor-pointer">
+              <ChevronLeft size={18} />
             </button>
-            <button onClick={next} className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-2 sm:translate-x-6 w-10 h-10 rounded-full bg-card-bg border border-border-color flex items-center justify-center text-text-secondary hover:text-cyan-400 hover:border-cyan-500/50 transition-all z-10 shadow-lg">
-              <ChevronRight size={20} />
+            <button onClick={next} aria-label="Siguiente testimonio" className="absolute right-1 sm:right-0 top-1/2 -translate-y-1/2 sm:translate-x-6 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-card-bg/90 backdrop-blur-md border border-border-color flex items-center justify-center text-text-secondary hover:text-cyan-400 hover:border-cyan-500/50 transition-all z-10 shadow-lg cursor-pointer">
+              <ChevronRight size={18} />
             </button>
 
             <div className="flex justify-center gap-2 mt-6">

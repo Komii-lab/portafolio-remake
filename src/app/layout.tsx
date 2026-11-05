@@ -5,6 +5,7 @@ import ClientProviders from "@/components/ClientProviders";
 import ParticleBackground from "@/components/ParticleBackground";
 import LockoutGuard from "@/components/LockoutGuard";
 import RouteLoadingBar from "@/components/RouteLoadingBar";
+import FloatingWhatsApp from "@/components/FloatingWhatsApp";
 
 export const metadata: Metadata = {
   title: "Marlon Pecho - Portafolio",
@@ -38,6 +39,7 @@ export default function RootLayout({
           <LockoutGuard>
             {children}
           </LockoutGuard>
+          <FloatingWhatsApp />
           <ParticleBackground />
         </ClientProviders>
       </body>

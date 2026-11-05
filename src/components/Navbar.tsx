@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Menu, X, Sun, Moon, Globe, ChevronDown, Sparkles } from 'lucide-react';
+import { FaWhatsapp } from 'react-icons/fa6';
 import { useTheme } from '@/contexts/ThemeContext';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -239,6 +240,20 @@ export default function Navbar() {
                   </Link>
                 );
               })}
+            </div>
+
+            {/* Botón directo a WhatsApp en móvil */}
+            <div className="pt-2">
+              <a
+                href="https://wa.me/51907326121?text=Hola%20Marlon,%20vi%20tu%20sitio%20web%20y%20me%20gustar%C3%ADa%20conversar."
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => setIsMenuOpen(false)}
+                className="flex items-center justify-center gap-2 w-full px-4 py-3 rounded-2xl bg-gradient-to-r from-emerald-500 via-green-500 to-emerald-600 text-white font-bold text-sm shadow-lg shadow-emerald-500/25 active:scale-98 transition-all"
+              >
+                <FaWhatsapp size={18} />
+                <span>WhatsApp (907 326 121)</span>
+              </a>
             </div>
 
             <div className="pt-3 border-t border-white/10 flex items-center justify-between">

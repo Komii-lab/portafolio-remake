@@ -14,6 +14,12 @@
 @import "@fontsource/inter/800.css";
 @import "tailwindcss";
 
+html, body {
+  overflow-x: hidden;
+  max-width: 100vw;
+  -webkit-text-size-adjust: 100%;
+}
+
 /* =========================================
    1. VARIABLES DE SISTEMA Y PALETA PROFESIONAL
    ========================================= */

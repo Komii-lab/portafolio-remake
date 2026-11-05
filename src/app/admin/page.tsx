@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import React from 'react';
 import { supabase } from '@/lib/supabase';
 import { useRouter } from 'next/navigation';
-import { Trash2, Edit2, Save, X, Plus, FolderOpen, MessageSquare, ExternalLink, Calendar, Tag, Sun, Moon, Upload, Image as ImageIcon, Award, LogOut, TrendingUp, Eye, CheckCircle2, Home, Github, Users, ChevronDown, FileText, Briefcase, GraduationCap, Menu, ShieldAlert } from 'lucide-react';
+import { Trash2, Edit2, Save, X, Plus, FolderOpen, MessageSquare, ExternalLink, Calendar, Tag, Sun, Moon, Upload, Image as ImageIcon, Award, LogOut, TrendingUp, Eye, CheckCircle2, Home, Github, Users, ChevronDown, FileText, Briefcase, GraduationCap, Menu, ShieldAlert, Star, Building } from 'lucide-react';
 import { useTheme } from '@/contexts/ThemeContext';
 import { useSession, signOut } from 'next-auth/react';
 import Carousel from '@/components/Carousel';
@@ -202,6 +202,7 @@ export default function AdminPage() {
     proficiency: 50
   });
   const [editingSkillId, setEditingSkillId] = useState<number | null>(null);
+  const [showSkillModal, setShowSkillModal] = useState(false);
 
   // Hero form states
   const [heroFormData, setHeroFormData] = useState({
@@ -211,6 +212,7 @@ export default function AdminPage() {
   const [heroImageUrl, setHeroImageUrl] = useState('');
   const [heroSelectedFile, setHeroSelectedFile] = useState<File | null>(null);
   const [editingHeroId, setEditingHeroId] = useState<number | null>(null);
+  const [showHeroModal, setShowHeroModal] = useState(false);
 
   // Redirigir a login si no está autenticado
   useEffect(() => {
@@ -629,6 +631,36 @@ export default function AdminPage() {
     }
   };
 
+  const handleToggleFeatured = async (project: Project) => {
+    const nextFeatured = !project.featured;
+    const currentFeaturedCount = projects.filter(p => p.featured && p.id !== project.id).length;
+    if (nextFeatured && currentFeaturedCount >= 3) {
+      alert('Solo puedes seleccionar hasta 3 proyectos destacados en la portada. Desmarca uno primero.');
+      return;
+    }
+
+    // Optimistic UI update
+    setProjects(prev => prev.map(p => p.id === project.id ? { ...p, featured: nextFeatured } : p));
+
+    try {
+      const response = await fetch('/api/projects', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: project.id, featured: nextFeatured })
+      });
+      if (!response.ok) {
+        const errorData = await response.json();
+        // Revert
+        setProjects(prev => prev.map(p => p.id === project.id ? { ...p, featured: project.featured } : p));
+        alert(errorData.error || 'Error al actualizar proyecto destacado');
+      }
+    } catch (err) {
+      // Revert
+      setProjects(prev => prev.map(p => p.id === project.id ? { ...p, featured: project.featured } : p));
+      alert('Error de conexión al actualizar proyecto');
+    }
+  };
+
   const handleDeleteContact = async (id: number) => {
     if (confirm('¿Estás seguro de eliminar este mensaje?')) {
       const response = await fetch(`/api/contact?id=${id}`, { method: 'DELETE' });
@@ -684,8 +716,9 @@ export default function AdminPage() {
         throw new Error(errorData.error || 'Failed to save skill');
       }
 
-      setSkillFormData({ name: '', category: '', proficiency: 50 });
+      setSkillFormData({ name: '', category: '', proficiency: 75 });
       setEditingSkillId(null);
+      setShowSkillModal(false);
       loadData();
     } catch (error) {
       alert('Error al guardar la habilidad.');
@@ -699,8 +732,7 @@ export default function AdminPage() {
       proficiency: skill.proficiency
     });
     setEditingSkillId(skill.id);
-    setActiveTab('skills');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    setShowSkillModal(true);
   };
 
   const handleDeleteSkill = async (id: number) => {
@@ -776,6 +808,7 @@ export default function AdminPage() {
       setHeroImageUrl('');
       setHeroSelectedFile(null);
       setEditingHeroId(null);
+      setShowHeroModal(false);
       loadData();
       
       alert('✅ Imagen del Hero guardada exitosamente!');
@@ -785,15 +818,23 @@ export default function AdminPage() {
     }
   };
 
+  const handleNewHero = () => {
+    setHeroFormData({ title: '', order: heroImages.length + 1 });
+    setHeroImageUrl('');
+    setHeroSelectedFile(null);
+    setEditingHeroId(null);
+    setShowHeroModal(true);
+  };
+
   const handleEditHero = (heroImage: HeroImage) => {
     setHeroFormData({
       title: heroImage.title || '',
       order: heroImage.order
     });
     setHeroImageUrl(heroImage.image);
+    setHeroSelectedFile(null);
     setEditingHeroId(heroImage.id);
-    setActiveTab('hero');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    setShowHeroModal(true);
   };
 
   const handleDeleteHero = async (id: number) => {
@@ -982,111 +1023,173 @@ export default function AdminPage() {
             </div>
           </div>
 
-          {/* Mobile Horizontal Quick-Tab Ribbon */}
-          <div className="flex items-center gap-1.5 px-3 py-2 overflow-x-auto no-scrollbar border-t border-border-subtle bg-black/10">
-            {navItems.map((item) => {
-              const active = activeTab === item.id;
-              const Icon = item.icon;
-              return (
-                <button
-                  key={item.id}
-                  onClick={() => setActiveTab(item.id as typeof activeTab)}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap shrink-0 transition-all ${
-                    active
-                      ? 'bg-gradient-to-r from-primary to-secondary text-white shadow-md shadow-primary/25 scale-102'
-                      : `${theme === 'dark' ? 'bg-white/5 text-gray-400 hover:text-white' : 'bg-gray-100 text-gray-600 hover:text-gray-900'}`
-                  }`}
-                >
-                  <Icon size={13} />
-                  <span>{item.label}</span>
-                  {item.count > 0 && (
-                    <span className={`text-[10px] font-mono px-1.5 py-0.2 rounded-full ${
-                      active ? 'bg-white/25 text-white' : 'bg-primary/20 text-primary'
-                    }`}>
-                      {item.count}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </div>
         </div>
 
         <div className="relative z-10 px-4 sm:px-6 lg:px-8 py-6 max-w-7xl mx-auto no-scrollbar">
         {/* Dashboard Tab */}
         {activeTab === 'dashboard' && (
-          <div className="space-y-8">
+          <div className="space-y-6 sm:space-y-8">
             <div>
               <h2 className={`text-2xl font-bold mb-1 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>Dashboard</h2>
-              <p className={`text-sm ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>Resumen general del panel de control</p>
+              <p className={`text-sm ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>Resumen general e indicadores clave del sistema</p>
             </div>
 
-            {/* Stats Cards */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              <div className={`group relative overflow-hidden rounded-2xl ${theme === 'dark' ? 'bg-gradient-to-br from-[#1a1f2e] to-[#151a27]' : 'bg-gradient-to-br from-blue-50/60 to-indigo-50/40'} border ${theme === 'dark' ? 'border-primary/20 hover:border-primary/50' : 'border-blue-200 hover:border-blue-300'} transition-all duration-500 hover:shadow-2xl hover:shadow-primary/20 hover:-translate-y-1`}>
-                <div className="absolute inset-0 bg-gradient-to-br from-primary/0 to-primary/0 group-hover:from-primary/5 group-hover:to-primary/10 transition-all duration-500"></div>
-                <div className="relative p-6">
-                  <div className="flex items-center justify-between mb-4">
-                    <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
-                      <FolderOpen size={24} className="text-primary" />
-                    </div>
-                    <TrendingUp size={20} className="text-green-400" />
+            {/* Unified KPI Grid: 2 columns on mobile, 4 columns on desktop */}
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
+              {/* Proyectos Totales */}
+              <div 
+                onClick={() => setActiveTab('projects')}
+                className={`group relative overflow-hidden rounded-2xl cursor-pointer p-4 sm:p-5 transition-all duration-300 hover:scale-[1.02] shadow-lg ${
+                  theme === 'dark' 
+                    ? 'bg-gradient-to-br from-[#1a1f2e] to-[#151a27] border border-primary/20 hover:border-primary/50' 
+                    : 'bg-gradient-to-br from-blue-50/60 to-indigo-50/40 border border-blue-200 hover:border-blue-300'
+                }`}
+              >
+                <div className="flex items-center justify-between mb-2 sm:mb-3">
+                  <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-primary/10 flex items-center justify-center text-primary group-hover:scale-110 transition-transform">
+                    <FolderOpen size={20} />
                   </div>
-                  <p className={`text-sm font-medium mb-1 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>Proyectos Totales</p>
-                  <p className={`text-4xl font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-800'}`}>{projects.length}</p>
+                  <span className="text-[10px] sm:text-xs font-mono text-cyan-400 font-semibold">Total</span>
+                </div>
+                <p className={`text-xs sm:text-sm font-medium mb-0.5 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>Proyectos</p>
+                <p className={`text-2xl sm:text-3xl font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-800'}`}>{projects.length}</p>
+              </div>
+
+              {/* Proyectos Destacados (⭐ X/3) */}
+              <div 
+                onClick={() => setActiveTab('projects')}
+                className={`group relative overflow-hidden rounded-2xl cursor-pointer p-4 sm:p-5 transition-all duration-300 hover:scale-[1.02] shadow-lg ${
+                  theme === 'dark' 
+                    ? 'bg-gradient-to-br from-[#241e17] to-[#1a1612] border border-amber-500/30 hover:border-amber-500/60' 
+                    : 'bg-gradient-to-br from-amber-50/60 to-yellow-50/40 border border-amber-200 hover:border-amber-300'
+                }`}
+              >
+                <div className="flex items-center justify-between mb-2 sm:mb-3">
+                  <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-amber-500/15 flex items-center justify-center text-amber-400 group-hover:scale-110 transition-transform">
+                    <Star size={20} className="fill-amber-400" />
+                  </div>
+                  <span className="text-[10px] sm:text-xs font-mono text-amber-400 font-bold">Máx 3</span>
+                </div>
+                <p className={`text-xs sm:text-sm font-medium mb-0.5 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>Destacados</p>
+                <div className="flex items-baseline gap-1">
+                  <p className="text-2xl sm:text-3xl font-bold text-amber-400">{projects.filter(p => p.featured).length}</p>
+                  <span className="text-xs text-gray-500 font-mono">/ 3</span>
                 </div>
               </div>
 
-              <div className={`group relative overflow-hidden rounded-2xl ${theme === 'dark' ? 'bg-gradient-to-br from-[#1a1f2e] to-[#151a27]' : 'bg-gradient-to-br from-blue-50/60 to-indigo-50/40'} border ${theme === 'dark' ? 'border-primary/20 hover:border-primary/50' : 'border-blue-200 hover:border-blue-300'} transition-all duration-500 hover:shadow-2xl hover:shadow-primary/20 hover:-translate-y-1`}>
-                <div className="absolute inset-0 bg-gradient-to-br from-secondary/0 to-secondary/0 group-hover:from-secondary/5 group-hover:to-secondary/10 transition-all duration-500"></div>
-                <div className="relative p-6">
-                  <div className="flex items-center justify-between mb-4">
-                    <div className="w-12 h-12 rounded-xl bg-secondary/10 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
-                      <MessageSquare size={24} className="text-secondary" />
-                    </div>
-                    <Eye size={20} className="text-blue-400" />
+              {/* Mensajes */}
+              <div 
+                onClick={() => setActiveTab('contacts')}
+                className={`group relative overflow-hidden rounded-2xl cursor-pointer p-4 sm:p-5 transition-all duration-300 hover:scale-[1.02] shadow-lg ${
+                  theme === 'dark' 
+                    ? 'bg-gradient-to-br from-[#1a1f2e] to-[#151a27] border border-secondary/20 hover:border-secondary/50' 
+                    : 'bg-gradient-to-br from-blue-50/60 to-indigo-50/40 border border-blue-200 hover:border-blue-300'
+                }`}
+              >
+                <div className="flex items-center justify-between mb-2 sm:mb-3">
+                  <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-secondary/10 flex items-center justify-center text-secondary group-hover:scale-110 transition-transform">
+                    <MessageSquare size={20} />
                   </div>
-                  <p className={`text-sm font-medium mb-1 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>Mensajes Nuevos</p>
-                  <p className={`text-4xl font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-800'}`}>{contacts.length}</p>
+                  {contacts.length > 0 && <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse" />}
                 </div>
+                <p className={`text-xs sm:text-sm font-medium mb-0.5 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>Mensajes</p>
+                <p className={`text-2xl sm:text-3xl font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-800'}`}>{contacts.length}</p>
               </div>
 
-              <div className={`group relative overflow-hidden rounded-2xl ${theme === 'dark' ? 'bg-gradient-to-br from-[#1a1f2e] to-[#151a27]' : 'bg-gradient-to-br from-blue-50/60 to-indigo-50/40'} border ${theme === 'dark' ? 'border-primary/20 hover:border-primary/50' : 'border-blue-200 hover:border-blue-300'} transition-all duration-500 hover:shadow-2xl hover:shadow-primary/20 hover:-translate-y-1`}>
-                <div className="absolute inset-0 bg-gradient-to-br from-primary/0 to-primary/0 group-hover:from-primary/5 group-hover:to-primary/10 transition-all duration-500"></div>
-                <div className="relative p-6">
-                  <div className="flex items-center justify-between mb-4">
-                    <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
-                      <Award size={24} className="text-primary" />
-                    </div>
-                    <CheckCircle2 size={20} className="text-primary" />
+              {/* Habilidades */}
+              <div 
+                onClick={() => setActiveTab('skills')}
+                className={`group relative overflow-hidden rounded-2xl cursor-pointer p-4 sm:p-5 transition-all duration-300 hover:scale-[1.02] shadow-lg ${
+                  theme === 'dark' 
+                    ? 'bg-gradient-to-br from-[#1a1f2e] to-[#151a27] border border-primary/20 hover:border-primary/50' 
+                    : 'bg-gradient-to-br from-blue-50/60 to-indigo-50/40 border border-blue-200 hover:border-blue-300'
+                }`}
+              >
+                <div className="flex items-center justify-between mb-2 sm:mb-3">
+                  <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-primary/10 flex items-center justify-center text-primary group-hover:scale-110 transition-transform">
+                    <Award size={20} />
                   </div>
-                  <p className={`text-sm font-medium mb-1 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>Habilidades</p>
-                  <p className={`text-4xl font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-800'}`}>{skills.length}</p>
+                  <span className="text-[10px] sm:text-xs font-mono text-cyan-400 font-semibold">Skills</span>
                 </div>
+                <p className={`text-xs sm:text-sm font-medium mb-0.5 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>Habilidades</p>
+                <p className={`text-2xl sm:text-3xl font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-800'}`}>{skills.length}</p>
               </div>
-            </div>
 
-            {/* Extra dashboard info */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-              <div className={`${theme === 'dark' ? 'bg-gradient-to-br from-[#1e2432] to-[#252b3d]' : 'bg-gradient-to-br from-white to-blue-50/20'} p-5 rounded-2xl border ${theme === 'dark' ? 'border-primary/30' : 'border-blue-200/60'} shadow-xl`}>
-                <p className={`text-xs font-medium uppercase tracking-wider ${theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`}>Empresas</p>
-                <p className={`text-3xl font-bold mt-1 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{companies.length}</p>
+              {/* Empresas */}
+              <div 
+                onClick={() => setActiveTab('companies')}
+                className={`group relative overflow-hidden rounded-2xl cursor-pointer p-4 sm:p-5 transition-all duration-300 hover:scale-[1.02] shadow-lg ${
+                  theme === 'dark' 
+                    ? 'bg-gradient-to-br from-[#1e2432] to-[#252b3d] border border-primary/20 hover:border-primary/50' 
+                    : 'bg-gradient-to-br from-white to-blue-50/20 border border-blue-200/60 hover:border-blue-300'
+                }`}
+              >
+                <div className="flex items-center justify-between mb-2 sm:mb-3">
+                  <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-purple-500/10 flex items-center justify-center text-purple-400 group-hover:scale-110 transition-transform">
+                    <Building size={20} />
+                  </div>
+                </div>
+                <p className={`text-xs sm:text-sm font-medium mb-0.5 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>Empresas</p>
+                <p className={`text-2xl sm:text-3xl font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{companies.length}</p>
               </div>
-              <div className={`${theme === 'dark' ? 'bg-gradient-to-br from-[#1e2432] to-[#252b3d]' : 'bg-gradient-to-br from-white to-blue-50/20'} p-5 rounded-2xl border ${theme === 'dark' ? 'border-primary/30' : 'border-blue-200/60'} shadow-xl`}>
-                <p className={`text-xs font-medium uppercase tracking-wider ${theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`}>Recomendaciones</p>
-                <p className={`text-3xl font-bold mt-1 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{testimonials.length}</p>
+
+              {/* Recomendaciones */}
+              <div 
+                onClick={() => setActiveTab('testimonials')}
+                className={`group relative overflow-hidden rounded-2xl cursor-pointer p-4 sm:p-5 transition-all duration-300 hover:scale-[1.02] shadow-lg ${
+                  theme === 'dark' 
+                    ? 'bg-gradient-to-br from-[#1e2432] to-[#252b3d] border border-primary/20 hover:border-primary/50' 
+                    : 'bg-gradient-to-br from-white to-blue-50/20 border border-blue-200/60 hover:border-blue-300'
+                }`}
+              >
+                <div className="flex items-center justify-between mb-2 sm:mb-3">
+                  <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-emerald-500/10 flex items-center justify-center text-emerald-400 group-hover:scale-110 transition-transform">
+                    <Users size={20} />
+                  </div>
+                </div>
+                <p className={`text-xs sm:text-sm font-medium mb-0.5 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>Recomendaciones</p>
+                <p className={`text-2xl sm:text-3xl font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{testimonials.length}</p>
               </div>
-              <div className={`${theme === 'dark' ? 'bg-gradient-to-br from-[#1e2432] to-[#252b3d]' : 'bg-gradient-to-br from-white to-blue-50/20'} p-5 rounded-2xl border ${theme === 'dark' ? 'border-primary/30' : 'border-blue-200/60'} shadow-xl`}>
-                <p className={`text-xs font-medium uppercase tracking-wider ${theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`}>Experiencia</p>
-                <p className={`text-3xl font-bold mt-1 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{timelineEvents.length}</p>
+
+              {/* Experiencia */}
+              <div 
+                onClick={() => setActiveTab('experience')}
+                className={`group relative overflow-hidden rounded-2xl cursor-pointer p-4 sm:p-5 transition-all duration-300 hover:scale-[1.02] shadow-lg ${
+                  theme === 'dark' 
+                    ? 'bg-gradient-to-br from-[#1e2432] to-[#252b3d] border border-primary/20 hover:border-primary/50' 
+                    : 'bg-gradient-to-br from-white to-blue-50/20 border border-blue-200/60 hover:border-blue-300'
+                }`}
+              >
+                <div className="flex items-center justify-between mb-2 sm:mb-3">
+                  <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-cyan-500/10 flex items-center justify-center text-cyan-400 group-hover:scale-110 transition-transform">
+                    <Calendar size={20} />
+                  </div>
+                </div>
+                <p className={`text-xs sm:text-sm font-medium mb-0.5 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>Experiencia</p>
+                <p className={`text-2xl sm:text-3xl font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{timelineEvents.length}</p>
               </div>
-              <div className={`${theme === 'dark' ? 'bg-gradient-to-br from-[#1e2432] to-[#252b3d]' : 'bg-gradient-to-br from-white to-blue-50/20'} p-5 rounded-2xl border ${theme === 'dark' ? 'border-primary/30' : 'border-blue-200/60'} shadow-xl`}>
-                <p className={`text-xs font-medium uppercase tracking-wider ${theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`}>Proyectos Destacados</p>
-                <p className={`text-3xl font-bold mt-1 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{projects.filter(p => p.featured).length}</p>
-              </div>
-              <div className={`${theme === 'dark' ? 'bg-gradient-to-br from-[#1e2432] to-[#252b3d]' : 'bg-gradient-to-br from-white to-blue-50/20'} p-5 rounded-2xl border ${theme === 'dark' ? 'border-red-500/30' : 'border-red-300'} shadow-xl`}>
-                <p className={`text-xs font-medium uppercase tracking-wider ${theme === 'dark' ? 'text-red-400' : 'text-red-600'}`}>Intrusiones</p>
-                <p className={`text-3xl font-bold mt-1 ${theme === 'dark' ? 'text-red-400' : 'text-red-600'}`}>{intrusionLogs.length}</p>
+
+              {/* Intrusiones (Seguridad) */}
+              <div 
+                onClick={() => setActiveTab('intrusiones')}
+                className={`group relative overflow-hidden rounded-2xl cursor-pointer p-4 sm:p-5 transition-all duration-300 hover:scale-[1.02] shadow-lg ${
+                  theme === 'dark' 
+                    ? 'bg-gradient-to-br from-[#2a151b] to-[#1f1015] border border-red-500/30 hover:border-red-500/60' 
+                    : 'bg-gradient-to-br from-red-50/60 to-rose-50/40 border border-red-200 hover:border-red-300'
+                }`}
+              >
+                <div className="flex items-center justify-between mb-2 sm:mb-3">
+                  <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-red-500/15 flex items-center justify-center text-red-400 group-hover:scale-110 transition-transform">
+                    <ShieldAlert size={20} />
+                  </div>
+                  {intrusionLogs.length > 0 && (
+                    <span className="px-1.5 py-0.5 rounded-full bg-red-500/20 text-red-400 text-[10px] font-mono font-bold">
+                      Alerta
+                    </span>
+                  )}
+                </div>
+                <p className={`text-xs sm:text-sm font-medium mb-0.5 ${theme === 'dark' ? 'text-red-300' : 'text-red-700'}`}>Intrusiones</p>
+                <p className={`text-2xl sm:text-3xl font-bold ${theme === 'dark' ? 'text-red-400' : 'text-red-600'}`}>{intrusionLogs.length}</p>
               </div>
             </div>
           </div>
@@ -1094,9 +1197,26 @@ export default function AdminPage() {
 
         {/* Projects Tab */}
         {activeTab === 'projects' && (
-          <div>
-            {/* New Project Button */}
-            <div className="flex justify-end mb-6">
+          <div className="space-y-6">
+            {/* Projects Section Header */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <div className="flex items-center gap-3">
+                  <h2 className={`text-2xl font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>Proyectos</h2>
+                  <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold ${
+                    projects.filter(p => p.featured).length === 3
+                      ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
+                      : 'bg-primary/10 text-primary border border-primary/20'
+                  }`}>
+                    <Star size={13} className={projects.filter(p => p.featured).length > 0 ? 'text-amber-400 fill-amber-400' : ''} />
+                    <span>Destacados: {projects.filter(p => p.featured).length}/3</span>
+                  </span>
+                </div>
+                <p className={`text-sm mt-1 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+                  Gestiona tus proyectos y selecciona hasta 3 para destacar en la portada
+                </p>
+              </div>
+
               <button
                 onClick={() => {
                   setEditingId(null);
@@ -1105,10 +1225,10 @@ export default function AdminPage() {
                   setSelectedFiles([]);
                   setShowModal(true);
                 }}
-                className="flex items-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-primary to-secondary text-white font-semibold shadow-xl shadow-primary/30 hover:shadow-2xl hover:shadow-primary/50 transition-all duration-300"
+                className="flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-primary to-secondary text-white font-semibold shadow-lg shadow-primary/30 hover:shadow-xl hover:shadow-primary/50 transition-all duration-300 active:scale-98"
               >
-                <Plus size={20} />
-                Nuevo Proyecto
+                <Plus size={18} />
+                <span>Nuevo Proyecto</span>
               </button>
             </div>
 
@@ -1340,14 +1460,27 @@ export default function AdminPage() {
                       <label className={`font-semibold ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>¿Es una página completa?</label>
                     </div>
 
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-3 p-3 rounded-xl bg-white/5 border border-white/10">
                       <input
                         type="checkbox"
+                        id="featured-checkbox"
                         checked={formData.featured}
-                        onChange={(e) => setFormData({ ...formData, featured: e.target.checked })}
-                        className="form-checkbox h-5 w-5 text-amber-400 transition-all duration-300"
+                        onChange={(e) => {
+                          const willBeFeatured = e.target.checked;
+                          if (willBeFeatured) {
+                            const count = projects.filter(p => p.featured && p.id !== editingId).length;
+                            if (count >= 3) {
+                              alert('Ya hay 3 proyectos destacados. Desmarca uno en la lista antes de destacar este.');
+                              return;
+                            }
+                          }
+                          setFormData({ ...formData, featured: willBeFeatured });
+                        }}
+                        className="form-checkbox h-5 w-5 text-amber-400 transition-all duration-300 cursor-pointer"
                       />
-                      <label className={`font-semibold ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>Destacado</label>
+                      <label htmlFor="featured-checkbox" className={`font-semibold cursor-pointer text-sm ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
+                        Destacar en Portada (Máximo 3 en inicio: {projects.filter(p => p.featured && p.id !== editingId).length}/3 ocupados)
+                      </label>
                     </div>
 
                     </div>
@@ -1380,63 +1513,91 @@ export default function AdminPage() {
             )}
 
             {/* Projects List */}
-            <div className="space-y-6">
-              {projects.map((project) => {
-                const isExpanded = expandedCards.has(project.id);
-                return (
-                <div key={project.id} className={`${theme === 'dark' ? 'bg-gradient-to-br from-[#1e2432] to-[#252b3d]' : 'bg-gradient-to-br from-white to-blue-50/20'} p-4 sm:p-6 rounded-2xl ${theme === 'dark' ? 'border border-primary/30' : 'border border-blue-200/60'} shadow-2xl`}>
-                  <div className="flex items-center justify-between mb-2 sm:mb-4">
-                    <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-                      <h3 className={`text-base sm:text-xl font-bold truncate ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{project.title}</h3>
-                      <div className="flex items-center gap-1 sm:gap-2 shrink-0">
-                        {project.project_type === 'company' ? (
-                          <span className="px-1.5 sm:px-2 py-0.5 sm:py-1 bg-purple-500/20 text-purple-400 border border-purple-500/30 text-[10px] sm:text-xs rounded font-medium whitespace-nowrap">Empresa</span>
-                        ) : (
-                          <span className="px-1.5 sm:px-2 py-0.5 sm:py-1 bg-green-500/20 text-green-400 border border-green-500/30 text-[10px] sm:text-xs rounded font-medium whitespace-nowrap">Personal</span>
-                        )}
-                        {project.is_full_page && <span className="px-1.5 sm:px-2 py-0.5 sm:py-1 bg-blue-500 text-white text-[10px] sm:text-xs rounded whitespace-nowrap">Completa</span>}
-                        <span className={`px-1.5 sm:px-2 py-0.5 sm:py-1 text-[10px] sm:text-xs rounded font-medium whitespace-nowrap font-mono ${project.status === 'COMPLETADO' ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' : 'bg-amber-500/20 text-amber-400 border border-amber-500/30'}`}>
-                          {project.status === 'COMPLETADO' ? '✔ Completado' : project.status}
+            <div className="space-y-4 sm:space-y-6">
+              {projects.map((project) => (
+                <div 
+                  key={project.id} 
+                  className={`p-4 sm:p-6 rounded-2xl transition-all duration-300 shadow-xl ${
+                    project.featured
+                      ? theme === 'dark'
+                        ? 'bg-gradient-to-br from-[#1e2538] to-[#1c2130] border-2 border-amber-500/40 shadow-amber-500/5'
+                        : 'bg-gradient-to-br from-amber-50/40 to-white border-2 border-amber-400/60 shadow-amber-500/10'
+                      : theme === 'dark'
+                        ? 'bg-gradient-to-br from-[#1a1f2e] to-[#202738] border border-primary/20'
+                        : 'bg-gradient-to-br from-white to-blue-50/20 border border-blue-200/60'
+                  }`}
+                >
+                  {/* Top: Badges and Title */}
+                  <div className="mb-3">
+                    <div className="flex flex-wrap items-center gap-2 mb-2">
+                      {project.featured && (
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 text-xs font-semibold">
+                          <Star size={12} className="fill-amber-400 text-amber-400" />
+                          Destacado en Portada
                         </span>
-                      </div>
+                      )}
+                      {project.project_type === 'company' ? (
+                        <span className="px-2.5 py-0.5 bg-purple-500/20 text-purple-300 border border-purple-500/30 text-xs rounded-full font-medium">
+                          {project.company ? `Empresa: ${project.company}` : 'Empresa'}
+                        </span>
+                      ) : (
+                        <span className="px-2.5 py-0.5 bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 text-xs rounded-full font-medium">
+                          Personal
+                        </span>
+                      )}
+                      {project.is_full_page && (
+                        <span className="px-2.5 py-0.5 bg-blue-500/20 text-blue-300 border border-blue-500/30 text-xs rounded-full font-medium">
+                          Página Completa
+                        </span>
+                      )}
+                      <span className={`px-2.5 py-0.5 text-xs rounded-full font-medium font-mono ${
+                        project.status === 'COMPLETADO' 
+                          ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' 
+                          : 'bg-amber-500/20 text-amber-400 border border-amber-500/30'
+                      }`}>
+                        {project.status === 'COMPLETADO' ? '✔ Completado' : project.status}
+                      </span>
                     </div>
-                    <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-                      <button
-                        onClick={() => handleEdit(project)}
-                        className="p-1.5 sm:p-2 rounded-lg bg-yellow-500/10 hover:bg-yellow-500/20 border border-yellow-500/20 hover:border-yellow-500/50 transition-all duration-300"
-                      >
-                        <Edit2 size={14} className="sm:size-4 text-yellow-400" />
-                      </button>
-                      <button
-                        onClick={() => handleDelete(project.id)}
-                        className="p-1.5 sm:p-2 rounded-lg bg-red-500/10 hover:bg-red-500/20 border border-red-500/20 hover:border-red-500/50 transition-all duration-300"
-                      >
-                        <Trash2 size={14} className="sm:size-4 text-red-400" />
-                      </button>
-                      <button
-                        onClick={() => toggleCard(project.id)}
-                        className="p-1.5 sm:p-2 rounded-lg bg-primary/10 hover:bg-primary/20 border border-primary/20 hover:border-primary/50 transition-all duration-300 sm:hidden"
-                      >
-                        <ChevronDown size={14} className={`text-primary transition-transform duration-300 ${isExpanded ? 'rotate-180' : ''}`} />
-                      </button>
-                    </div>
+
+                    {/* Title - NEVER truncate, word break */}
+                    <h3 className={`text-lg sm:text-xl font-bold break-words leading-snug ${
+                      theme === 'dark' ? 'text-white' : 'text-gray-900'
+                    }`}>
+                      {project.title}
+                    </h3>
                   </div>
-                  <div className={`${isExpanded ? 'block' : 'hidden'} sm:block`}>
-                    <p className={`mb-3 sm:mb-4 text-sm sm:text-base ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>{project.description}</p>
-                    <div className="flex flex-wrap items-center gap-2 sm:gap-3 mb-3 sm:mb-4">
+
+                  {/* Body: Description */}
+                  <p className={`mb-3 text-sm leading-relaxed break-words ${theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}>
+                    {project.description}
+                  </p>
+
+                  {/* Tech stack tags */}
+                  {project.technologies && project.technologies.length > 0 && (
+                    <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 mb-4">
                       {project.technologies.map((tech, index) => (
-                        <span key={index} className="bg-primary/10 text-primary border border-primary/10 px-2 sm:px-4 py-1 sm:py-2 rounded-full text-[10px] sm:text-sm font-medium">{tech}</span>
+                        <span 
+                          key={index} 
+                          className="bg-primary/10 text-primary border border-primary/20 px-2.5 py-1 rounded-lg text-xs font-mono font-medium"
+                        >
+                          {tech}
+                        </span>
                       ))}
                     </div>
-                    <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+                  )}
+
+                  {/* Action Toolbar with minimum 44x44px touch targets */}
+                  <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-white/10">
+                    {/* Left: View Links */}
+                    <div className="flex flex-wrap items-center gap-2">
                       {project.link && (
                         <a
                           href={project.link}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="flex items-center gap-1 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl bg-primary/10 hover:bg-primary/20 border border-primary/20 hover:border-primary/50 transition-all duration-300 text-primary font-medium text-xs sm:text-sm"
+                          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-primary/10 hover:bg-primary/20 border border-primary/20 text-primary font-medium text-xs transition-colors min-h-[44px]"
                         >
-                          <ExternalLink size={14} className="sm:size-4" />
+                          <ExternalLink size={14} />
                           <span>Ver Proyecto</span>
                         </a>
                       )}
@@ -1445,173 +1606,47 @@ export default function AdminPage() {
                           href={project.github_link}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="flex items-center gap-1 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl bg-primary/10 hover:bg-primary/20 border border-primary/20 hover:border-primary/50 transition-all duration-300 text-primary font-medium text-xs sm:text-sm"
+                          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-primary/10 hover:bg-primary/20 border border-primary/20 text-primary font-medium text-xs transition-colors min-h-[44px]"
                         >
-                          <Github size={14} className="sm:size-4" />
-                          <span>Ver Código</span>
+                          <Github size={14} />
+                          <span>Código</span>
                         </a>
                       )}
                     </div>
-                  </div>
-                  {!isExpanded && (
-                    <button
-                      onClick={() => toggleCard(project.id)}
-                      className="w-full mt-2 py-2 text-xs text-primary font-medium sm:hidden flex items-center justify-center gap-1 bg-primary/5 rounded-lg hover:bg-primary/10 transition-colors"
-                    >
-                      Ver más <ChevronDown size={12} />
-                    </button>
-                  )}
-                </div>
-              )})}
-            </div>
-          </div>
-        )}
 
-        {/* Contacts Tab */}
-        {activeTab === 'contacts' && (
-          <div className="space-y-6">
-            {contacts.map((contact) => (
-              <div key={contact.id} className={`${theme === 'dark' ? 'bg-gradient-to-br from-[#1e2432] to-[#252b3d]' : 'bg-gradient-to-br from-white to-blue-50/20'} p-6 rounded-2xl ${theme === 'dark' ? 'border border-primary/30' : 'border border-blue-200/60'} shadow-2xl`}>
-                <div className="flex items-center justify-between mb-4">
-                  <h3 className={`text-xl font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{contact.name}</h3>
-                  <button
-                    onClick={() => handleDeleteContact(contact.id)}
-                    className="p-2 rounded-lg bg-red-500/10 hover:bg-red-500/20 border border-red-500/20 hover:border-red-500/50 transition-all duration-300"
-                  >
-                    <Trash2 size={16} className="text-red-400" />
-                  </button>
-                </div>
-                <p className={`mb-4 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>{contact.email}</p>
-                <p className={`${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>{contact.message}</p>
-              </div>
-            ))}
-          </div>
-        )}
-
-        {/* Skills Tab */}
-        {activeTab === 'skills' && (
-          <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 lg:gap-8">
-            {/* Form */}
-            <div className="lg:col-span-2 order-2 lg:order-1">
-              <div className={`${theme === 'dark' ? 'bg-gradient-to-br from-[#1e2432] to-[#252b3d]' : 'bg-gradient-to-br from-blue-50/30 to-white'} p-4 sm:p-6 lg:p-8 rounded-2xl ${theme === 'dark' ? 'border border-primary/30' : 'border border-blue-200/60'} shadow-2xl lg:sticky lg:top-32`}>
-                <div className="flex items-center gap-3 mb-6">
-                  {editingSkillId ? (
-                    <>
-                      <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-yellow-500 to-orange-500 flex items-center justify-center">
-                        <Edit2 size={20} className="text-white" />
-                      </div>
-                      <h2 className="text-2xl font-bold">Editar Habilidad</h2>
-                    </>
-                  ) : (
-                    <>
-                      <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-secondary flex items-center justify-center">
-                        <Plus size={20} className="text-white" />
-                      </div>
-                      <h2 className="text-2xl font-bold">Nueva Habilidad</h2>
-                    </>
-                  )}
-                </div>
-                
-                <form onSubmit={handleSkillSubmit} className="space-y-5">
-                  <div>
-                    <label className={`block mb-2 font-semibold ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>Nombre</label>
-                    <input
-                      type="text"
-                      value={skillFormData.name}
-                      onChange={(e) => setSkillFormData({ ...skillFormData, name: e.target.value })}
-                      className={`w-full px-4 py-3 ${theme === 'dark' ? 'bg-[#0f1419]' : 'bg-white'} border-2 border-primary/30 rounded-xl focus:outline-none focus:border-primary transition-all duration-300 ${theme === 'dark' ? 'text-white placeholder-gray-500' : 'text-gray-900 placeholder-gray-400'}`}
-                      placeholder="Nombre de la habilidad"
-                      required
-                    />
-                  </div>
-                  
-                  <div>
-                    <label className={`block mb-2 font-semibold ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>Categoría</label>
-                    <input
-                      type="text"
-                      value={skillFormData.category}
-                      onChange={(e) => setSkillFormData({ ...skillFormData, category: e.target.value })}
-                      className={`w-full px-4 py-3 ${theme === 'dark' ? 'bg-[#0f1419]' : 'bg-white'} border-2 border-primary/30 rounded-xl focus:outline-none focus:border-primary transition-all duration-300 ${theme === 'dark' ? 'text-white placeholder-gray-500' : 'text-gray-900 placeholder-gray-400'}`}
-                      placeholder="Categoría de la habilidad"
-                      required
-                    />
-                  </div>
-                  
-                  <div>
-                    <label className={`block mb-2 font-semibold ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>Proficiencia</label>
-                    <input
-                      type="number"
-                      value={skillFormData.proficiency}
-                      onChange={(e) => setSkillFormData({ ...skillFormData, proficiency: parseInt(e.target.value) })}
-                      className={`w-full px-4 py-3 ${theme === 'dark' ? 'bg-[#0f1419]' : 'bg-white'} border-2 border-primary/30 rounded-xl focus:outline-none focus:border-primary transition-all duration-300 ${theme === 'dark' ? 'text-white placeholder-gray-500' : 'text-gray-900 placeholder-gray-400'}`}
-                      placeholder="Proficiencia (0-100)"
-                      min={0}
-                      max={100}
-                      required
-                    />
-                  </div>
-
-                  <div className="flex items-center gap-3">
-                    <button
-                      type="submit"
-                      className="flex-1 px-6 py-3 rounded-xl bg-gradient-to-r from-primary to-secondary text-white font-semibold shadow-xl shadow-primary/30 hover:shadow-2xl hover:shadow-primary/50 transition-all duration-300"
-                    >
-                      {editingSkillId ? 'Guardar Cambios' : 'Crear Habilidad'}
-                    </button>
-                    {editingSkillId && (
+                    {/* Right: Management Buttons */}
+                    <div className="flex items-center gap-2 ml-auto">
+                      {/* ⭐ Toggle Featured Button */}
                       <button
-                        type="button"
-                        onClick={() => {
-                          setSkillFormData({ name: '', category: '', proficiency: 50 });
-                          setEditingSkillId(null);
-                        }}
-                        className="p-3 rounded-xl bg-red-500/10 hover:bg-red-500/20 border border-red-500/20 hover:border-red-500/50 transition-all duration-300"
+                        onClick={() => handleToggleFeatured(project)}
+                        className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl font-semibold text-xs transition-all min-h-[44px] ${
+                          project.featured
+                            ? 'bg-amber-500/20 text-amber-300 border border-amber-500/50 hover:bg-amber-500/30 shadow-sm'
+                            : 'bg-white/5 hover:bg-amber-500/10 text-gray-400 hover:text-amber-300 border border-white/10 hover:border-amber-500/30'
+                        }`}
+                        title={project.featured ? 'Quitar de destacados' : 'Marcar como destacado (máximo 3)'}
                       >
-                        <X size={16} className="text-red-400" />
+                        <Star size={16} className={project.featured ? 'fill-amber-400 text-amber-400' : ''} />
+                        <span>{project.featured ? 'Destacado' : 'Destacar'}</span>
                       </button>
-                    )}
-                  </div>
-                </form>
-              </div>
-            </div>
 
-            {/* Skills List */}
-            <div className="lg:col-span-3 order-1 lg:order-2 space-y-6">
-              {skills.map((skill) => (
-                <div key={skill.id} className={`${theme === 'dark' ? 'bg-gradient-to-br from-[#1e2432] to-[#252b3d]' : 'bg-gradient-to-br from-white to-blue-50/20'} p-6 rounded-2xl ${theme === 'dark' ? 'border border-primary/30' : 'border border-blue-200/60'} shadow-2xl`}>
-                  <div className="flex items-center justify-between mb-4">
-                    <h3 className={`text-xl font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{skill.name}</h3>
-                    <div className="flex items-center gap-3">
+                      {/* Edit Button */}
                       <button
-                        onClick={() => handleEditSkill(skill)}
-                        className="p-2 rounded-lg bg-yellow-500/10 hover:bg-yellow-500/20 border border-yellow-500/20 hover:border-yellow-500/50 transition-all duration-300"
+                        onClick={() => handleEdit(project)}
+                        className="w-11 h-11 rounded-xl bg-yellow-500/10 hover:bg-yellow-500/20 text-yellow-400 border border-yellow-500/20 hover:border-yellow-500/50 flex items-center justify-center transition-all"
+                        aria-label="Editar proyecto"
                       >
-                        <Edit2 size={16} className="text-yellow-400" />
+                        <Edit2 size={16} />
                       </button>
+
+                      {/* Delete Button */}
                       <button
-                        onClick={() => handleDeleteSkill(skill.id)}
-                        className="p-2 rounded-lg bg-red-500/10 hover:bg-red-500/20 border border-red-500/20 hover:border-red-500/50 transition-all duration-300"
+                        onClick={() => handleDelete(project.id)}
+                        className="w-11 h-11 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/20 hover:border-red-500/50 flex items-center justify-center transition-all"
+                        aria-label="Eliminar proyecto"
                       >
-                        <Trash2 size={16} className="text-red-400" />
+                        <Trash2 size={16} />
                       </button>
-                    </div>
-                  </div>
-                  <p className={`text-gray-400 mb-4 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>{skill.category}</p>
-                  <div className="relative pt-1">
-                    <div className="flex mb-2 items-center justify-between">
-                      <div>
-                        <span className="text-xs font-semibold inline-block py-1 px-2 uppercase rounded-full text-primary bg-primary/10">
-                          Proficiencia
-                        </span>
-                      </div>
-                      <div className="text-right">
-                        <span className="text-xs font-semibold inline-block text-primary">
-                          {skill.proficiency}%
-                        </span>
-                      </div>
-                    </div>
-                    <div className="overflow-hidden h-2 mb-4 text-xs flex rounded bg-primary/20">
-                      <div style={{ width: `${skill.proficiency}%` }} className="shadow-none flex flex-col text-center whitespace-nowrap text-white justify-center bg-primary"></div>
                     </div>
                   </div>
                 </div>
@@ -1620,124 +1655,576 @@ export default function AdminPage() {
           </div>
         )}
 
-        {/* Hero Images Tab */}
-        {activeTab === 'hero' && (
-          <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 lg:gap-8">
-            {/* Form */}
-            <div className="lg:col-span-2 order-2 lg:order-1">
-              <div className={`${theme === 'dark' ? 'bg-gradient-to-br from-[#1e2432] to-[#252b3d]' : 'bg-gradient-to-br from-blue-50/30 to-white'} p-4 sm:p-6 lg:p-8 rounded-2xl ${theme === 'dark' ? 'border border-primary/30' : 'border border-blue-200/60'} shadow-2xl lg:sticky lg:top-32`}>
-                <div className="flex items-center gap-3 mb-6">
-                  {editingHeroId ? (
-                    <>
-                      <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-yellow-500 to-orange-500 flex items-center justify-center">
-                        <Edit2 size={20} className="text-white" />
+        {/* Contacts Tab */}
+        {activeTab === 'contacts' && (
+          <div className="space-y-6">
+            <div>
+              <h2 className={`text-2xl font-bold mb-1 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>Mensajes de Contacto</h2>
+              <p className={`text-sm ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+                Mensajes recibidos desde el formulario web ({contacts.length} {contacts.length === 1 ? 'mensaje' : 'mensajes'})
+              </p>
+            </div>
+
+            {contacts.length === 0 ? (
+              <div className={`text-center py-16 rounded-2xl border ${theme === 'dark' ? 'bg-[#151c2c] border-primary/20 text-gray-500' : 'bg-white border-blue-100 text-gray-400'}`}>
+                <MessageSquare size={48} className="mx-auto mb-4 opacity-30" />
+                <p className="text-lg font-medium">No hay mensajes recibidos aún.</p>
+                <p className="text-xs text-gray-500 mt-1">Los mensajes enviados desde la página de contacto aparecerán aquí.</p>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {contacts.map((contact) => (
+                  <div 
+                    key={contact.id} 
+                    className={`p-4 sm:p-6 rounded-2xl border shadow-xl ${
+                      theme === 'dark' 
+                        ? 'bg-gradient-to-br from-[#1a1f2e] to-[#202738] border-primary/20' 
+                        : 'bg-gradient-to-br from-white to-blue-50/20 border-blue-200/60'
+                    }`}
+                  >
+                    <div className="flex items-start justify-between gap-3 mb-3">
+                      <div className="min-w-0 flex-1">
+                        <h3 className={`text-base sm:text-lg font-bold break-words ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+                          {contact.name}
+                        </h3>
+                        <a 
+                          href={`mailto:${contact.email}`}
+                          className="text-xs sm:text-sm text-cyan-400 hover:underline break-all block mt-0.5"
+                        >
+                          {contact.email}
+                        </a>
                       </div>
-                      <h2 className="text-2xl font-bold">Editar Hero Image</h2>
-                    </>
-                  ) : (
-                    <>
-                      <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-secondary flex items-center justify-center">
-                        <Plus size={20} className="text-white" />
+
+                      {/* Actions: minimum 44x44px touch targets */}
+                      <div className="flex items-center gap-2 shrink-0">
+                        <a
+                          href={`mailto:${contact.email}?subject=Re:%20Contacto%20desde%20mp.engineer`}
+                          className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-primary/10 hover:bg-primary/20 text-primary border border-primary/20 flex items-center justify-center transition-all"
+                          title="Responder por email"
+                          aria-label="Responder por correo"
+                        >
+                          <ExternalLink size={16} />
+                        </a>
+                        <button
+                          onClick={() => handleDeleteContact(contact.id)}
+                          className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/20 flex items-center justify-center transition-all"
+                          aria-label="Eliminar mensaje"
+                        >
+                          <Trash2 size={16} />
+                        </button>
                       </div>
-                      <h2 className="text-2xl font-bold">Nueva Hero Image</h2>
-                    </>
-                  )}
-                </div>
-                
-                <form onSubmit={handleHeroSubmit} className="space-y-5">
-                  <div>
-                    <label className={`block mb-2 font-semibold ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>Título (opcional)</label>
-                    <input
-                      type="text"
-                      value={heroFormData.title}
-                      onChange={(e) => setHeroFormData({ ...heroFormData, title: e.target.value })}
-                      className={`w-full px-4 py-3 ${theme === 'dark' ? 'bg-[#0f1419]' : 'bg-white'} border-2 border-primary/30 rounded-xl focus:outline-none focus:border-primary transition-all duration-300 ${theme === 'dark' ? 'text-white placeholder-gray-500' : 'text-gray-900 placeholder-gray-400'}`}
-                      placeholder="Título de la imagen"
-                    />
-                  </div>
-                  
-                  <div>
-                    <label className={`block mb-2 font-semibold ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>Orden</label>
-                    <input
-                      type="number"
-                      value={heroFormData.order}
-                      onChange={(e) => setHeroFormData({ ...heroFormData, order: parseInt(e.target.value) })}
-                      className={`w-full px-4 py-3 ${theme === 'dark' ? 'bg-[#0f1419]' : 'bg-white'} border-2 border-primary/30 rounded-xl focus:outline-none focus:border-primary transition-all duration-300 ${theme === 'dark' ? 'text-white placeholder-gray-500' : 'text-gray-900 placeholder-gray-400'}`}
-                      placeholder="Orden de la imagen"
-                      min={0}
-                      required
-                    />
-                  </div>
+                    </div>
 
-                  <div>
-                    <label className={`block mb-2 font-semibold ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>URL de la Imagen</label>
-                    <input
-                      type="url"
-                      value={heroImageUrl}
-                      onChange={(e) => setHeroImageUrl(e.target.value)}
-                      className={`w-full px-4 py-3 ${theme === 'dark' ? 'bg-[#0f1419]' : 'bg-white'} border-2 border-primary/30 rounded-xl focus:outline-none focus:border-primary transition-all duration-300 ${theme === 'dark' ? 'text-white placeholder-gray-500' : 'text-gray-900 placeholder-gray-400'}`}
-                      placeholder="https://ejemplo.com/imagen.jpg"
-                    />
-                  </div>
+                    <div className={`p-3.5 rounded-xl text-sm leading-relaxed break-words ${
+                      theme === 'dark' ? 'bg-[#0f1419] text-gray-300' : 'bg-gray-50 text-gray-700'
+                    }`}>
+                      {contact.message}
+                    </div>
 
-                  <div>
-                    <label className={`block mb-2 font-semibold ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>Subir Imagen</label>
-                    <input
-                      type="file"
-                      onChange={handleHeroFileSelect}
-                      className={`w-full px-4 py-3 ${theme === 'dark' ? 'bg-[#0f1419]' : 'bg-white'} border-2 border-primary/30 rounded-xl focus:outline-none focus:border-primary transition-all duration-300 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}
-                    />
+                    <div className="mt-3 flex items-center justify-between text-xs text-gray-500 font-mono">
+                      <span>Recibido</span>
+                      <span>
+                        {new Date(contact.created_at).toLocaleString('es-ES', {
+                          day: '2-digit',
+                          month: 'short',
+                          year: 'numeric',
+                          hour: '2-digit',
+                          minute: '2-digit'
+                        })}
+                      </span>
+                    </div>
                   </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
 
-                  <div className="flex items-center gap-3">
+        {/* Skills Tab */}
+        {activeTab === 'skills' && (
+          <div className="space-y-6">
+            {/* Skills Section Header */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <h2 className={`text-2xl font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>Habilidades Técnicas</h2>
+                <p className={`text-sm mt-1 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+                  Gestiona las tecnologías, categorías y niveles de proficiencia
+                </p>
+              </div>
+
+              <button
+                onClick={() => {
+                  setSkillFormData({ name: '', category: 'Frontend', proficiency: 80 });
+                  setEditingSkillId(null);
+                  setShowSkillModal(true);
+                }}
+                className="flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-primary to-secondary text-white font-semibold shadow-lg shadow-primary/30 hover:shadow-xl hover:shadow-primary/50 transition-all duration-300 active:scale-98"
+              >
+                <Plus size={18} />
+                <span>Nueva Habilidad</span>
+              </button>
+            </div>
+
+            {/* Skill Modal / Bottom Sheet */}
+            {showSkillModal && (
+              <div 
+                className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/70 backdrop-blur-sm"
+                onClick={(e) => {
+                  if (e.target === e.currentTarget) {
+                    setShowSkillModal(false);
+                    setEditingSkillId(null);
+                  }
+                }}
+              >
+                <div 
+                  className={`relative w-full sm:max-w-lg max-h-[92dvh] sm:max-h-[88vh] flex flex-col rounded-t-3xl sm:rounded-2xl ${
+                    theme === 'dark' ? 'bg-[#151c2c] border border-primary/30' : 'bg-white border border-blue-200'
+                  } shadow-2xl overflow-hidden`}
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  {/* Modal Header */}
+                  <div className="flex items-center justify-between p-5 border-b border-white/10 shrink-0">
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-secondary flex items-center justify-center shrink-0 text-white">
+                        {editingSkillId ? <Edit2 size={18} /> : <Plus size={18} />}
+                      </div>
+                      <div>
+                        <h2 className="text-xl font-bold">{editingSkillId ? 'Editar Habilidad' : 'Nueva Habilidad'}</h2>
+                        <p className="text-xs text-gray-400">Configura nombre, categoría y proficiencia</p>
+                      </div>
+                    </div>
+
                     <button
-                      type="submit"
-                      className="flex-1 px-6 py-3 rounded-xl bg-gradient-to-r from-primary to-secondary text-white font-semibold shadow-xl shadow-primary/30 hover:shadow-2xl hover:shadow-primary/50 transition-all duration-300"
+                      onClick={() => {
+                        setShowSkillModal(false);
+                        setEditingSkillId(null);
+                      }}
+                      className="p-2 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-400 transition-colors"
+                      aria-label="Cerrar"
                     >
-                      {editingHeroId ? 'Guardar Cambios' : 'Crear Hero Image'}
+                      <X size={20} />
                     </button>
-                    {editingHeroId && (
+                  </div>
+
+                  {/* Form */}
+                  <form onSubmit={handleSkillSubmit} className="flex-1 flex flex-col min-h-0">
+                    <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-5">
+                      {/* Name */}
+                      <div>
+                        <label className={`block mb-1.5 font-semibold text-sm ${theme === 'dark' ? 'text-gray-200' : 'text-gray-700'}`}>
+                          Nombre de la Tecnología
+                        </label>
+                        <input
+                          type="text"
+                          value={skillFormData.name}
+                          onChange={(e) => setSkillFormData({ ...skillFormData, name: e.target.value })}
+                          className={`w-full px-4 py-3 ${theme === 'dark' ? 'bg-[#0f1419]' : 'bg-white'} border border-primary/30 rounded-xl focus:outline-none focus:border-primary transition-all text-sm ${
+                            theme === 'dark' ? 'text-white placeholder-gray-500' : 'text-gray-900 placeholder-gray-400'
+                          }`}
+                          placeholder="Ej: Next.js, PostgreSQL, Docker..."
+                          required
+                        />
+                      </div>
+
+                      {/* Category */}
+                      <div>
+                        <label className={`block mb-1.5 font-semibold text-sm ${theme === 'dark' ? 'text-gray-200' : 'text-gray-700'}`}>
+                          Categoría
+                        </label>
+                        <input
+                          type="text"
+                          value={skillFormData.category}
+                          onChange={(e) => setSkillFormData({ ...skillFormData, category: e.target.value })}
+                          className={`w-full px-4 py-3 ${theme === 'dark' ? 'bg-[#0f1419]' : 'bg-white'} border border-primary/30 rounded-xl focus:outline-none focus:border-primary transition-all text-sm mb-2 ${
+                            theme === 'dark' ? 'text-white placeholder-gray-500' : 'text-gray-900 placeholder-gray-400'
+                          }`}
+                          placeholder="Frontend, Backend, Database..."
+                          required
+                        />
+                        {/* Quick Category Suggestions */}
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          {['Frontend', 'Backend', 'Database', 'DevOps & Cloud', 'Herramientas', 'Mobile'].map((cat) => (
+                            <button
+                              key={cat}
+                              type="button"
+                              onClick={() => setSkillFormData({ ...skillFormData, category: cat })}
+                              className={`px-2.5 py-1 rounded-lg text-xs font-mono transition-all border ${
+                                skillFormData.category === cat
+                                  ? 'bg-primary/20 text-primary border-primary/50'
+                                  : 'bg-white/5 text-gray-400 border-white/5 hover:text-white'
+                              }`}
+                            >
+                              {cat}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      {/* Proficiency with Level Pills & Slider */}
+                      <div className="p-4 rounded-xl bg-white/5 border border-white/10 space-y-3">
+                        <div className="flex items-center justify-between">
+                          <label className={`font-semibold text-sm ${theme === 'dark' ? 'text-gray-200' : 'text-gray-700'}`}>
+                            Nivel de Proficiencia
+                          </label>
+                          <span className="px-3 py-1 rounded-full bg-primary/20 text-primary font-mono font-bold text-sm">
+                            {skillFormData.proficiency}%
+                          </span>
+                        </div>
+
+                        {/* Level selector pills */}
+                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                          {[
+                            { label: 'Junior', val: 35 },
+                            { label: 'Intermedio', val: 60 },
+                            { label: 'Avanzado', val: 85 },
+                            { label: 'Senior', val: 100 }
+                          ].map((lvl) => (
+                            <button
+                              key={lvl.label}
+                              type="button"
+                              onClick={() => setSkillFormData({ ...skillFormData, proficiency: lvl.val })}
+                              className={`py-2 px-2 rounded-xl text-xs font-semibold border transition-all text-center ${
+                                skillFormData.proficiency === lvl.val
+                                  ? 'bg-gradient-to-r from-primary to-secondary text-white border-primary shadow-sm'
+                                  : 'bg-white/5 border-white/10 text-gray-400 hover:text-white hover:bg-white/10'
+                              }`}
+                            >
+                              {lvl.label}
+                              <span className="block text-[10px] opacity-75 font-mono">{lvl.val}%</span>
+                            </button>
+                          ))}
+                        </div>
+
+                        {/* Range slider */}
+                        <div className="pt-2">
+                          <input
+                            type="range"
+                            min="10"
+                            max="100"
+                            step="5"
+                            value={skillFormData.proficiency}
+                            onChange={(e) => setSkillFormData({ ...skillFormData, proficiency: parseInt(e.target.value) || 0 })}
+                            className="w-full h-2.5 bg-white/10 rounded-lg appearance-none cursor-pointer accent-primary"
+                          />
+                          <div className="flex justify-between text-[10px] text-gray-500 font-mono mt-1">
+                            <span>10% (Básico)</span>
+                            <span>50% (Competente)</span>
+                            <span>100% (Experto)</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Fixed Action Footer */}
+                    <div className="p-4 sm:p-5 border-t border-white/10 shrink-0 bg-surface/80 backdrop-blur-md flex items-center gap-3">
+                      <button
+                        type="submit"
+                        className="flex-1 px-6 py-3 rounded-xl bg-gradient-to-r from-primary to-secondary text-white font-semibold shadow-lg shadow-primary/30 hover:shadow-xl transition-all duration-300 active:scale-98"
+                      >
+                        {editingSkillId ? 'Guardar Cambios' : 'Crear Habilidad'}
+                      </button>
                       <button
                         type="button"
                         onClick={() => {
-                          setHeroFormData({ title: '', order: 0 });
-                          setHeroImageUrl('');
-                          setHeroSelectedFile(null);
-                          setEditingHeroId(null);
+                          setShowSkillModal(false);
+                          setEditingSkillId(null);
                         }}
-                        className="p-3 rounded-xl bg-red-500/10 hover:bg-red-500/20 border border-red-500/20 hover:border-red-500/50 transition-all duration-300"
+                        className="px-5 py-3 rounded-xl bg-white/5 border border-white/10 text-gray-400 hover:text-white transition-all text-sm font-medium"
                       >
-                        <X size={16} className="text-red-400" />
-                      </button>
-                    )}
-                  </div>
-                </form>
-              </div>
-            </div>
-
-            {/* Hero Images List */}
-            <div className="lg:col-span-3 order-1 lg:order-2 space-y-6">
-              {heroImages.map((heroImage) => (
-                <div key={heroImage.id} className={`${theme === 'dark' ? 'bg-gradient-to-br from-[#1e2432] to-[#252b3d]' : 'bg-gradient-to-br from-white to-blue-50/20'} p-6 rounded-2xl ${theme === 'dark' ? 'border border-primary/30' : 'border border-blue-200/60'} shadow-2xl`}>
-                  <div className="flex items-center justify-between mb-4">
-                    <h3 className={`text-xl font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{heroImage.title || 'Sin Título'}</h3>
-                    <div className="flex items-center gap-3">
-                      <button
-                        onClick={() => handleEditHero(heroImage)}
-                        className="p-2 rounded-lg bg-yellow-500/10 hover:bg-yellow-500/20 border border-yellow-500/20 hover:border-yellow-500/50 transition-all duration-300"
-                      >
-                        <Edit2 size={16} className="text-yellow-400" />
-                      </button>
-                      <button
-                        onClick={() => handleDeleteHero(heroImage.id)}
-                        className="p-2 rounded-lg bg-red-500/10 hover:bg-red-500/20 border border-red-500/20 hover:border-red-500/50 transition-all duration-300"
-                      >
-                        <Trash2 size={16} className="text-red-400" />
+                        Cancelar
                       </button>
                     </div>
+                  </form>
+                </div>
+              </div>
+            )}
+
+            {/* Skills Grid */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {skills.map((skill) => {
+                const getLevel = (prof: number) => {
+                  if (prof >= 90) return { label: 'Senior / Experto', color: 'text-emerald-400 border-emerald-500/30 bg-emerald-500/10' };
+                  if (prof >= 75) return { label: 'Avanzado', color: 'text-cyan-400 border-cyan-500/30 bg-cyan-500/10' };
+                  if (prof >= 50) return { label: 'Intermedio', color: 'text-blue-400 border-blue-500/30 bg-blue-500/10' };
+                  return { label: 'Junior', color: 'text-amber-400 border-amber-500/30 bg-amber-500/10' };
+                };
+                const lvl = getLevel(skill.proficiency);
+
+                return (
+                  <div 
+                    key={skill.id} 
+                    className={`p-4 sm:p-5 rounded-2xl transition-all duration-300 shadow-lg ${
+                      theme === 'dark' 
+                        ? 'bg-gradient-to-br from-[#1a1f2e] to-[#202738] border border-primary/20' 
+                        : 'bg-gradient-to-br from-white to-blue-50/20 border border-blue-200/60'
+                    }`}
+                  >
+                    <div className="flex items-start justify-between gap-3 mb-2">
+                      <div className="flex-1 min-w-0">
+                        <span className="text-[11px] font-mono text-gray-400 uppercase tracking-wider block mb-0.5">
+                          {skill.category}
+                        </span>
+                        <h3 className={`text-base sm:text-lg font-bold break-words leading-tight ${
+                          theme === 'dark' ? 'text-white' : 'text-gray-900'
+                        }`}>
+                          {skill.name}
+                        </h3>
+                      </div>
+
+                      {/* Actions: minimum 44x44px touch target */}
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <button
+                          onClick={() => handleEditSkill(skill)}
+                          className="w-10 h-10 rounded-xl bg-yellow-500/10 hover:bg-yellow-500/20 text-yellow-400 border border-yellow-500/20 flex items-center justify-center transition-all"
+                          aria-label="Editar habilidad"
+                        >
+                          <Edit2 size={15} />
+                        </button>
+                        <button
+                          onClick={() => handleDeleteSkill(skill.id)}
+                          className="w-10 h-10 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/20 flex items-center justify-center transition-all"
+                          aria-label="Eliminar habilidad"
+                        >
+                          <Trash2 size={15} />
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Progress Bar & Level */}
+                    <div className="pt-2">
+                      <div className="flex items-center justify-between text-xs mb-1.5">
+                        <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold border ${lvl.color}`}>
+                          {lvl.label}
+                        </span>
+                        <span className="font-mono font-bold text-primary">
+                          {skill.proficiency}%
+                        </span>
+                      </div>
+                      <div className="overflow-hidden h-2 rounded-full bg-white/10">
+                        <div 
+                          style={{ width: `${skill.proficiency}%` }} 
+                          className="h-full rounded-full bg-gradient-to-r from-primary to-secondary transition-all duration-500"
+                        />
+                      </div>
+                    </div>
                   </div>
-                  <img src={heroImage.image} alt={heroImage.title || 'Hero Image'} className="w-full h-64 object-contain rounded-lg border-2 border-primary/30" />
-                  <p className={`${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'} mt-4`}>Orden: {heroImage.order}</p>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* Hero Images Tab */}
+        {activeTab === 'hero' && (
+          <div className="space-y-6">
+            {/* Header */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <h2 className={`text-2xl font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>Imágenes del Hero</h2>
+                <p className={`text-sm mt-1 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+                  Gestiona las imágenes principales del carrusel y portada
+                </p>
+              </div>
+
+              <button
+                onClick={handleNewHero}
+                className="flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-primary to-secondary text-white font-semibold shadow-lg shadow-primary/30 hover:shadow-xl hover:shadow-primary/50 transition-all duration-300 active:scale-98"
+              >
+                <Plus size={18} />
+                <span>Nueva Hero Image</span>
+              </button>
+            </div>
+
+            {/* Hero Modal / Bottom Sheet */}
+            {showHeroModal && (
+              <div 
+                className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/70 backdrop-blur-sm"
+                onClick={(e) => {
+                  if (e.target === e.currentTarget) {
+                    setShowHeroModal(false);
+                    setEditingHeroId(null);
+                  }
+                }}
+              >
+                <div 
+                  className={`relative w-full sm:max-w-lg max-h-[92dvh] sm:max-h-[88vh] flex flex-col rounded-t-3xl sm:rounded-2xl ${
+                    theme === 'dark' ? 'bg-[#151c2c] border border-primary/30' : 'bg-white border border-blue-200'
+                  } shadow-2xl overflow-hidden`}
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  {/* Modal Header */}
+                  <div className="flex items-center justify-between p-5 border-b border-white/10 shrink-0">
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-secondary flex items-center justify-center shrink-0 text-white">
+                        {editingHeroId ? <Edit2 size={18} /> : <Plus size={18} />}
+                      </div>
+                      <div>
+                        <h2 className="text-xl font-bold">{editingHeroId ? 'Editar Hero Image' : 'Nueva Hero Image'}</h2>
+                        <p className="text-xs text-gray-400">Configura imagen y orden de visualización</p>
+                      </div>
+                    </div>
+
+                    <button
+                      onClick={() => {
+                        setShowHeroModal(false);
+                        setEditingHeroId(null);
+                      }}
+                      className="p-2 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-400 transition-colors"
+                      aria-label="Cerrar"
+                    >
+                      <X size={20} />
+                    </button>
+                  </div>
+
+                  {/* Form */}
+                  <form onSubmit={handleHeroSubmit} className="flex-1 flex flex-col min-h-0">
+                    <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-4">
+                      <div>
+                        <label className={`block mb-1.5 font-semibold text-sm ${theme === 'dark' ? 'text-gray-200' : 'text-gray-700'}`}>
+                          Título (opcional)
+                        </label>
+                        <input
+                          type="text"
+                          value={heroFormData.title}
+                          onChange={(e) => setHeroFormData({ ...heroFormData, title: e.target.value })}
+                          className={`w-full px-4 py-3 ${theme === 'dark' ? 'bg-[#0f1419]' : 'bg-white'} border border-primary/30 rounded-xl focus:outline-none focus:border-primary transition-all text-sm ${
+                            theme === 'dark' ? 'text-white placeholder-gray-500' : 'text-gray-900 placeholder-gray-400'
+                          }`}
+                          placeholder="Título identificativo"
+                        />
+                      </div>
+
+                      <div>
+                        <label className={`block mb-1.5 font-semibold text-sm ${theme === 'dark' ? 'text-gray-200' : 'text-gray-700'}`}>
+                          Orden de visualización
+                        </label>
+                        <input
+                          type="number"
+                          value={heroFormData.order}
+                          onChange={(e) => setHeroFormData({ ...heroFormData, order: parseInt(e.target.value) || 0 })}
+                          className={`w-full px-4 py-3 ${theme === 'dark' ? 'bg-[#0f1419]' : 'bg-white'} border border-primary/30 rounded-xl focus:outline-none focus:border-primary transition-all text-sm ${
+                            theme === 'dark' ? 'text-white' : 'text-gray-900'
+                          }`}
+                          min={0}
+                          required
+                        />
+                      </div>
+
+                      <div>
+                        <label className={`block mb-1.5 font-semibold text-sm ${theme === 'dark' ? 'text-gray-200' : 'text-gray-700'}`}>
+                          URL de Imagen Externa
+                        </label>
+                        <input
+                          type="url"
+                          value={heroImageUrl}
+                          onChange={(e) => setHeroImageUrl(e.target.value)}
+                          className={`w-full px-4 py-3 ${theme === 'dark' ? 'bg-[#0f1419]' : 'bg-white'} border border-primary/30 rounded-xl focus:outline-none focus:border-primary transition-all text-sm ${
+                            theme === 'dark' ? 'text-white placeholder-gray-500' : 'text-gray-900 placeholder-gray-400'
+                          }`}
+                          placeholder="https://ejemplo.com/foto.jpg"
+                        />
+                      </div>
+
+                      <div className="relative flex items-center justify-center my-2">
+                        <span className="bg-[#151c2c] px-3 text-xs text-gray-500 uppercase font-mono">o subir archivo</span>
+                      </div>
+
+                      <div>
+                        <label className={`block mb-1.5 font-semibold text-sm ${theme === 'dark' ? 'text-gray-200' : 'text-gray-700'}`}>
+                          Subir Archivo Local (Máx 5MB)
+                        </label>
+                        <input
+                          type="file"
+                          accept="image/*"
+                          onChange={handleHeroFileSelect}
+                          className={`w-full px-4 py-2.5 ${theme === 'dark' ? 'bg-[#0f1419]' : 'bg-white'} border border-primary/30 rounded-xl focus:outline-none text-xs ${
+                            theme === 'dark' ? 'text-white' : 'text-gray-900'
+                          }`}
+                        />
+                      </div>
+
+                      {(heroImageUrl || heroSelectedFile) && (
+                        <div className="p-2 rounded-xl bg-white/5 border border-white/10">
+                          <p className="text-xs text-gray-400 mb-1 font-mono">Vista previa:</p>
+                          <img 
+                            src={heroSelectedFile ? URL.createObjectURL(heroSelectedFile) : heroImageUrl} 
+                            alt="Vista previa" 
+                            className="w-full h-36 object-contain rounded-lg bg-black/20"
+                          />
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Fixed Action Footer */}
+                    <div className="p-4 sm:p-5 border-t border-white/10 shrink-0 bg-surface/80 backdrop-blur-md flex items-center gap-3">
+                      <button
+                        type="submit"
+                        className="flex-1 px-6 py-3 rounded-xl bg-gradient-to-r from-primary to-secondary text-white font-semibold shadow-lg shadow-primary/30 hover:shadow-xl transition-all duration-300 active:scale-98"
+                      >
+                        {editingHeroId ? 'Guardar Cambios' : 'Crear Hero Image'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setShowHeroModal(false);
+                          setEditingHeroId(null);
+                        }}
+                        className="px-5 py-3 rounded-xl bg-white/5 border border-white/10 text-gray-400 hover:text-white transition-all text-sm font-medium"
+                      >
+                        Cancelar
+                      </button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            )}
+
+            {/* Hero Images Grid */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+              {heroImages.map((heroImage) => (
+                <div 
+                  key={heroImage.id} 
+                  className={`p-4 rounded-2xl border shadow-xl flex flex-col justify-between ${
+                    theme === 'dark' 
+                      ? 'bg-gradient-to-br from-[#1a1f2e] to-[#202738] border-primary/20' 
+                      : 'bg-gradient-to-br from-white to-blue-50/20 border-blue-200/60'
+                  }`}
+                >
+                  <div>
+                    <div className="flex items-center justify-between mb-3">
+                      <span className="px-2.5 py-0.5 rounded-full text-xs font-mono font-semibold bg-primary/20 text-primary">
+                        Orden: {heroImage.order}
+                      </span>
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          onClick={() => handleEditHero(heroImage)}
+                          className="w-10 h-10 rounded-xl bg-yellow-500/10 hover:bg-yellow-500/20 text-yellow-400 border border-yellow-500/20 flex items-center justify-center transition-all"
+                          aria-label="Editar hero image"
+                        >
+                          <Edit2 size={16} />
+                        </button>
+                        <button
+                          onClick={() => handleDeleteHero(heroImage.id)}
+                          className="w-10 h-10 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/20 flex items-center justify-center transition-all"
+                          aria-label="Eliminar hero image"
+                        >
+                          <Trash2 size={16} />
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="w-full h-44 rounded-xl overflow-hidden bg-black/20 border border-white/5 flex items-center justify-center mb-3">
+                      <img 
+                        src={heroImage.image} 
+                        alt={heroImage.title || 'Hero Image'} 
+                        className="w-full h-full object-contain hover:scale-105 transition-transform duration-300" 
+                      />
+                    </div>
+                  </div>
+
+                  <h3 className={`text-sm font-bold truncate ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+                    {heroImage.title || 'Hero Image sin título'}
+                  </h3>
                 </div>
               ))}
             </div>
@@ -2207,13 +2694,13 @@ export default function AdminPage() {
                 <h2 className="text-2xl font-bold">Gestionar Empresas</h2>
               </div>
 
-              <div className="flex items-center gap-3 mb-6">
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 mb-6">
                 <input
                   type="text"
                   value={newCompany}
                   onChange={(e) => setNewCompany(e.target.value)}
                   placeholder="Nombre de la empresa"
-                  className={`flex-1 px-4 py-3 ${theme === 'dark' ? 'bg-[#0f1419]' : 'bg-white'} border-2 border-primary/30 rounded-xl focus:outline-none focus:border-primary transition-all duration-300 ${theme === 'dark' ? 'text-white placeholder-gray-500' : 'text-gray-900 placeholder-gray-400'}`}
+                  className={`flex-1 px-4 py-3 min-h-[44px] ${theme === 'dark' ? 'bg-[#0f1419]' : 'bg-white'} border-2 border-primary/30 rounded-xl focus:outline-none focus:border-primary transition-all duration-300 ${theme === 'dark' ? 'text-white placeholder-gray-500' : 'text-gray-900 placeholder-gray-400'}`}
                 />
                 <button
                   onClick={async () => {
@@ -2236,7 +2723,7 @@ export default function AdminPage() {
                       alert('Error de red: ' + (e instanceof Error ? e.message : 'desconocido'));
                     }
                   }}
-                  className="flex items-center gap-2 px-6 py-3 rounded-xl bg-primary text-white font-semibold hover:bg-primary/80 transition-all duration-300"
+                  className="flex items-center justify-center gap-2 px-6 py-3 min-h-[44px] rounded-xl bg-primary text-white font-semibold hover:bg-primary/80 active:scale-[0.98] transition-all duration-300 shadow-md shadow-primary/20 flex-shrink-0"
                 >
                   <Plus size={20} />
                   Agregar
@@ -2251,13 +2738,14 @@ export default function AdminPage() {
                 ) : (
                   companies.map((company) => (
                     <div key={company.id} className={`flex items-center justify-between p-4 rounded-xl ${theme === 'dark' ? 'bg-[#0f1419]' : 'bg-white'} border ${theme === 'dark' ? 'border-white/10' : 'border-blue-100'}`}>
-                      <span className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{company.name}</span>
+                      <span className={`font-medium break-words pr-3 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{company.name}</span>
                       <button
                         onClick={async () => {
                           await fetch(`/api/companies?id=${company.id}`, { method: 'DELETE' });
                           setCompanies(companies.filter(c => c.id !== company.id));
                         }}
-                        className="p-2 rounded-lg bg-red-500/10 hover:bg-red-500/20 border border-red-500/20 hover:border-red-500/50 transition-all duration-300"
+                        className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl bg-red-500/10 hover:bg-red-500/20 border border-red-500/20 hover:border-red-500/50 transition-all duration-300 flex-shrink-0"
+                        title="Eliminar empresa"
                       >
                         <Trash2 size={16} className="text-red-400" />
                       </button>
@@ -2298,17 +2786,17 @@ export default function AdminPage() {
                 <div className={`relative w-full sm:max-w-2xl max-h-[92dvh] sm:max-h-[88vh] flex flex-col rounded-t-3xl sm:rounded-2xl ${theme === 'dark' ? 'bg-[#151c2c] border border-primary/30' : 'bg-white border border-blue-200'} shadow-2xl overflow-hidden`}
                   onClick={(e) => e.stopPropagation()}
                 >
-                  <div className="flex items-center justify-between p-5 sm:p-6 border-b border-border-color shrink-0">
+                  <div className="flex items-center justify-between p-4 sm:p-5 border-b border-border-color shrink-0">
                     <div className="flex items-center gap-3">
                       <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-yellow-500 to-orange-500 flex items-center justify-center shrink-0">
                         <MessageSquare size={20} className="text-white" />
                       </div>
-                      <h2 className="text-xl sm:text-2xl font-bold">{editingTestimonialId ? 'Editar Recomendación' : 'Nueva Recomendación'}</h2>
+                      <h2 className="text-lg sm:text-xl font-bold">{editingTestimonialId ? 'Editar Recomendación' : 'Nueva Recomendación'}</h2>
                     </div>
 
                     <button
                       onClick={() => { setShowTestimonialModal(false); setEditingTestimonialId(null); }}
-                      className="p-2 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-400 transition-colors"
+                      className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-400 transition-colors"
                       aria-label="Cerrar"
                     >
                       <X size={20} />
@@ -2335,58 +2823,75 @@ export default function AdminPage() {
                       setTestimonialForm({ name: '', role: '', company: '', message: '', rating: 5, image: '', is_visible: true });
                       loadData();
                     }
-                  }} className="space-y-5 max-h-[70vh] overflow-y-auto pr-2">
-                    <div>
-                      <label className={`block mb-2 font-semibold ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>Nombre</label>
-                      <input type="text" value={testimonialForm.name}
-                        onChange={(e) => setTestimonialForm({ ...testimonialForm, name: e.target.value })}
-                        className={`w-full px-4 py-3 ${theme === 'dark' ? 'bg-[#0f1419]' : 'bg-white'} border-2 border-primary/30 rounded-xl focus:outline-none focus:border-primary transition-all duration-300 ${theme === 'dark' ? 'text-white placeholder-gray-500' : 'text-gray-900 placeholder-gray-400'}`}
-                        placeholder="Nombre de la persona" required />
+                  }} className="flex flex-col min-h-0 flex-1">
+                    <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4">
+                      <div>
+                        <label className={`block mb-1.5 text-xs font-semibold ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>Nombre</label>
+                        <input type="text" value={testimonialForm.name}
+                          onChange={(e) => setTestimonialForm({ ...testimonialForm, name: e.target.value })}
+                          className={`w-full px-4 py-3 min-h-[44px] ${theme === 'dark' ? 'bg-[#0f1419]' : 'bg-white'} border-2 border-primary/30 rounded-xl focus:outline-none focus:border-primary transition-all duration-300 ${theme === 'dark' ? 'text-white placeholder-gray-500' : 'text-gray-900 placeholder-gray-400'}`}
+                          placeholder="Nombre de la persona" required />
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                          <label className={`block mb-1.5 text-xs font-semibold ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>Cargo / Rol</label>
+                          <input type="text" value={testimonialForm.role}
+                            onChange={(e) => setTestimonialForm({ ...testimonialForm, role: e.target.value })}
+                            className={`w-full px-4 py-3 min-h-[44px] ${theme === 'dark' ? 'bg-[#0f1419]' : 'bg-white'} border-2 border-primary/30 rounded-xl focus:outline-none focus:border-primary transition-all duration-300 ${theme === 'dark' ? 'text-white placeholder-gray-500' : 'text-gray-900 placeholder-gray-400'}`}
+                            placeholder="CEO, Gerente, etc." />
+                        </div>
+                        <div>
+                          <label className={`block mb-1.5 text-xs font-semibold ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>Empresa</label>
+                          <input type="text" value={testimonialForm.company}
+                            onChange={(e) => setTestimonialForm({ ...testimonialForm, company: e.target.value })}
+                            className={`w-full px-4 py-3 min-h-[44px] ${theme === 'dark' ? 'bg-[#0f1419]' : 'bg-white'} border-2 border-primary/30 rounded-xl focus:outline-none focus:border-primary transition-all duration-300 ${theme === 'dark' ? 'text-white placeholder-gray-500' : 'text-gray-900 placeholder-gray-400'}`}
+                            placeholder="Nombre de la empresa" />
+                        </div>
+                      </div>
+                      <div>
+                        <label className={`block mb-1.5 text-xs font-semibold ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>Mensaje / Recomendación</label>
+                        <textarea value={testimonialForm.message}
+                          onChange={(e) => setTestimonialForm({ ...testimonialForm, message: e.target.value })}
+                          className={`w-full px-4 py-3 ${theme === 'dark' ? 'bg-[#0f1419]' : 'bg-white'} border-2 border-primary/30 rounded-xl focus:outline-none focus:border-primary transition-all duration-300 ${theme === 'dark' ? 'text-white placeholder-gray-500' : 'text-gray-900 placeholder-gray-400'}`}
+                          rows={3} placeholder="Escribe la recomendación..." required />
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                          <label className={`block mb-1.5 text-xs font-semibold ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>Rating (1-5)</label>
+                          <select value={testimonialForm.rating}
+                            onChange={(e) => setTestimonialForm({ ...testimonialForm, rating: parseInt(e.target.value) })}
+                            className={`w-full px-4 py-3 min-h-[44px] ${theme === 'dark' ? 'bg-[#0f1419]' : 'bg-white'} border-2 border-primary/30 rounded-xl focus:outline-none focus:border-primary transition-all duration-300 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+                            {[1, 2, 3, 4, 5].map(n => <option key={n} value={n}>{n} {n === 1 ? 'Estrella' : 'Estrellas'}</option>)}
+                          </select>
+                        </div>
+                        <div>
+                          <label className={`block mb-1.5 text-xs font-semibold ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>URL de Foto (opcional)</label>
+                          <input type="url" value={testimonialForm.image}
+                            onChange={(e) => setTestimonialForm({ ...testimonialForm, image: e.target.value })}
+                            className={`w-full px-4 py-3 min-h-[44px] ${theme === 'dark' ? 'bg-[#0f1419]' : 'bg-white'} border-2 border-primary/30 rounded-xl focus:outline-none focus:border-primary transition-all duration-300 ${theme === 'dark' ? 'text-white placeholder-gray-500' : 'text-gray-900 placeholder-gray-400'}`}
+                            placeholder="https://ejemplo.com/foto.jpg" />
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-3 pt-2">
+                        <input type="checkbox" id="testim-vis" checked={testimonialForm.is_visible}
+                          onChange={(e) => setTestimonialForm({ ...testimonialForm, is_visible: e.target.checked })}
+                          className="w-5 h-5 rounded border-gray-600 text-primary focus:ring-primary/40 cursor-pointer" />
+                        <label htmlFor="testim-vis" className={`text-sm font-semibold cursor-pointer ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>Visible en la página</label>
+                      </div>
                     </div>
-                    <div>
-                      <label className={`block mb-2 font-semibold ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>Cargo / Rol</label>
-                      <input type="text" value={testimonialForm.role}
-                        onChange={(e) => setTestimonialForm({ ...testimonialForm, role: e.target.value })}
-                        className={`w-full px-4 py-3 ${theme === 'dark' ? 'bg-[#0f1419]' : 'bg-white'} border-2 border-primary/30 rounded-xl focus:outline-none focus:border-primary transition-all duration-300 ${theme === 'dark' ? 'text-white placeholder-gray-500' : 'text-gray-900 placeholder-gray-400'}`}
-                        placeholder="CEO, Gerente, etc." />
-                    </div>
-                    <div>
-                      <label className={`block mb-2 font-semibold ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>Empresa</label>
-                      <input type="text" value={testimonialForm.company}
-                        onChange={(e) => setTestimonialForm({ ...testimonialForm, company: e.target.value })}
-                        className={`w-full px-4 py-3 ${theme === 'dark' ? 'bg-[#0f1419]' : 'bg-white'} border-2 border-primary/30 rounded-xl focus:outline-none focus:border-primary transition-all duration-300 ${theme === 'dark' ? 'text-white placeholder-gray-500' : 'text-gray-900 placeholder-gray-400'}`}
-                        placeholder="Nombre de la empresa" />
-                    </div>
-                    <div>
-                      <label className={`block mb-2 font-semibold ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>Mensaje / Recomendación</label>
-                      <textarea value={testimonialForm.message}
-                        onChange={(e) => setTestimonialForm({ ...testimonialForm, message: e.target.value })}
-                        className={`w-full px-4 py-3 ${theme === 'dark' ? 'bg-[#0f1419]' : 'bg-white'} border-2 border-primary/30 rounded-xl focus:outline-none focus:border-primary transition-all duration-300 ${theme === 'dark' ? 'text-white placeholder-gray-500' : 'text-gray-900 placeholder-gray-400'}`}
-                        rows={4} placeholder="Escribe la recomendación..." required />
-                    </div>
-                    <div>
-                      <label className={`block mb-2 font-semibold ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>Rating (1-5)</label>
-                      <select value={testimonialForm.rating}
-                        onChange={(e) => setTestimonialForm({ ...testimonialForm, rating: parseInt(e.target.value) })}
-                        className={`w-full px-4 py-3 ${theme === 'dark' ? 'bg-[#0f1419]' : 'bg-white'} border-2 border-primary/30 rounded-xl focus:outline-none focus:border-primary transition-all duration-300 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-                        {[1, 2, 3, 4, 5].map(n => <option key={n} value={n}>{n} {n === 1 ? 'Estrella' : 'Estrellas'}</option>)}
-                      </select>
-                    </div>
-                    <div>
-                      <label className={`block mb-2 font-semibold ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>URL de Foto (opcional)</label>
-                      <input type="url" value={testimonialForm.image}
-                        onChange={(e) => setTestimonialForm({ ...testimonialForm, image: e.target.value })}
-                        className={`w-full px-4 py-3 ${theme === 'dark' ? 'bg-[#0f1419]' : 'bg-white'} border-2 border-primary/30 rounded-xl focus:outline-none focus:border-primary transition-all duration-300 ${theme === 'dark' ? 'text-white placeholder-gray-500' : 'text-gray-900 placeholder-gray-400'}`}
-                        placeholder="https://ejemplo.com/foto.jpg" />
-                    </div>
-                    <div className="flex items-center gap-3">
-                      <input type="checkbox" checked={testimonialForm.is_visible}
-                        onChange={(e) => setTestimonialForm({ ...testimonialForm, is_visible: e.target.checked })}
-                        className="form-checkbox h-5 w-5 text-primary" />
-                      <label className={`font-semibold ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>Visible en la página</label>
-                    </div>
-                    <div className="flex items-center gap-3 pt-4">
-                      <button type="submit" className="flex-1 px-6 py-3 rounded-xl bg-gradient-to-r from-primary to-secondary text-white font-semibold shadow-xl shadow-primary/30 hover:shadow-2xl hover:shadow-primary/50 transition-all duration-300">
+
+                    <div className={`p-4 sm:p-5 border-t ${theme === 'dark' ? 'border-primary/20 bg-[#121824]' : 'border-blue-100 bg-gray-50/70'} flex items-center justify-end gap-3 shrink-0`}>
+                      <button
+                        type="button"
+                        onClick={() => { setShowTestimonialModal(false); setEditingTestimonialId(null); }}
+                        className={`px-5 py-2.5 rounded-xl text-sm font-semibold border ${theme === 'dark' ? 'border-white/10 text-gray-300 hover:bg-white/5' : 'border-gray-200 text-gray-600 hover:bg-gray-100'} transition-all min-h-[44px]`}
+                      >
+                        Cancelar
+                      </button>
+                      <button
+                        type="submit"
+                        className="px-6 py-2.5 rounded-xl text-sm font-semibold bg-gradient-to-r from-primary to-secondary text-white shadow-lg shadow-primary/30 hover:shadow-primary/50 transition-all min-h-[44px]"
+                      >
                         {editingTestimonialId ? 'Guardar Cambios' : 'Crear Recomendación'}
                       </button>
                     </div>
@@ -2395,7 +2900,7 @@ export default function AdminPage() {
               </div>
             )}
 
-            <div className="space-y-6">
+            <div className="space-y-4">
               {testimonials.length === 0 ? (
                 <div className={`text-center py-16 ${theme === 'dark' ? 'text-gray-500' : 'text-gray-400'}`}>
                   <MessageSquare size={48} className="mx-auto mb-4 opacity-30" />
@@ -2403,46 +2908,46 @@ export default function AdminPage() {
                 </div>
               ) : (
                 testimonials.map((t) => (
-                  <div key={t.id} className={`${theme === 'dark' ? 'bg-gradient-to-br from-[#1e2432] to-[#252b3d]' : 'bg-gradient-to-br from-white to-blue-50/20'} p-6 rounded-2xl ${theme === 'dark' ? 'border border-primary/30' : 'border border-blue-200/60'} shadow-2xl`}>
-                    <div className="flex items-start justify-between mb-4">
-                      <div className="flex items-center gap-4">
+                  <div key={t.id} className={`${theme === 'dark' ? 'bg-gradient-to-br from-[#1e2432] to-[#252b3d]' : 'bg-gradient-to-br from-white to-blue-50/20'} p-4 sm:p-6 rounded-2xl ${theme === 'dark' ? 'border border-primary/30' : 'border border-blue-200/60'} shadow-xl`}>
+                    <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 mb-3">
+                      <div className="flex items-center gap-3 min-w-0">
                         {t.image ? (
-                          <img src={t.image} alt={t.name} className="w-12 h-12 rounded-full object-cover" />
+                          <img src={t.image} alt={t.name} className="w-11 h-11 rounded-full object-cover shrink-0" />
                         ) : (
-                          <div className="w-12 h-12 rounded-full bg-primary/20 flex items-center justify-center">
-                            <span className="text-primary font-bold text-lg">{t.name.charAt(0)}</span>
+                          <div className="w-11 h-11 rounded-full bg-primary/20 flex items-center justify-center shrink-0">
+                            <span className="text-primary font-bold text-base">{t.name.charAt(0)}</span>
                           </div>
                         )}
-                        <div>
-                          <h3 className={`text-lg font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{t.name}</h3>
-                          <p className={`text-sm ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>{[t.role, t.company].filter(Boolean).join(' — ')}</p>
-                          <div className="flex gap-0.5 mt-1">
+                        <div className="min-w-0">
+                          <h3 className={`text-base font-bold truncate ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{t.name}</h3>
+                          <p className={`text-xs truncate ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>{[t.role, t.company].filter(Boolean).join(' — ')}</p>
+                          <div className="flex gap-0.5 mt-0.5">
                             {Array.from({ length: 5 }).map((_, i) => (
-                              <span key={i} className={i < t.rating ? 'text-yellow-400' : 'text-gray-500/30'}>★</span>
+                              <span key={i} className={`text-xs ${i < t.rating ? 'text-yellow-400' : 'text-gray-500/30'}`}>★</span>
                             ))}
                           </div>
                         </div>
                       </div>
-                      <div className="flex items-center gap-2 shrink-0">
-                        <span className={`px-2 py-0.5 text-[10px] rounded font-medium ${t.is_visible ? 'bg-emerald-500/20 text-emerald-400' : 'bg-gray-500/20 text-gray-400'}`}>
+                      <div className="flex items-center gap-2 self-end sm:self-auto shrink-0">
+                        <span className={`px-2.5 py-1 text-xs rounded-lg font-medium ${t.is_visible ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' : 'bg-gray-500/20 text-gray-400 border border-gray-500/30'}`}>
                           {t.is_visible ? 'Visible' : 'Oculta'}
                         </span>
                         <button onClick={() => {
                           setEditingTestimonialId(t.id);
                           setTestimonialForm({ name: t.name, role: t.role || '', company: t.company || '', message: t.message, rating: t.rating, image: t.image || '', is_visible: t.is_visible });
                           setShowTestimonialModal(true);
-                        }} className="p-2 rounded-lg bg-yellow-500/10 hover:bg-yellow-500/20 border border-yellow-500/20 hover:border-yellow-500/50 transition-all duration-300">
+                        }} className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl bg-yellow-500/10 hover:bg-yellow-500/20 border border-yellow-500/20 hover:border-yellow-500/50 transition-all duration-300" title="Editar">
                           <Edit2 size={16} className="text-yellow-400" />
                         </button>
                         <button onClick={async () => {
                           await fetch(`/api/testimonials?id=${t.id}`, { method: 'DELETE' });
                           loadData();
-                        }} className="p-2 rounded-lg bg-red-500/10 hover:bg-red-500/20 border border-red-500/20 hover:border-red-500/50 transition-all duration-300">
+                        }} className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl bg-red-500/10 hover:bg-red-500/20 border border-red-500/20 hover:border-red-500/50 transition-all duration-300" title="Eliminar">
                           <Trash2 size={16} className="text-red-400" />
                         </button>
                       </div>
                     </div>
-                    <p className={`${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'} italic leading-relaxed`}>"{t.message}"</p>
+                    <p className={`text-sm ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'} italic leading-relaxed break-words`}>"{t.message}"</p>
                   </div>
                 ))
               )}
@@ -2479,17 +2984,17 @@ export default function AdminPage() {
                 <div className={`relative w-full sm:max-w-2xl max-h-[92dvh] sm:max-h-[88vh] flex flex-col rounded-t-3xl sm:rounded-2xl ${theme === 'dark' ? 'bg-[#151c2c] border border-primary/30' : 'bg-white border border-blue-200'} shadow-2xl overflow-hidden`}
                   onClick={(e) => e.stopPropagation()}
                 >
-                  <div className="flex items-center justify-between p-5 sm:p-6 border-b border-border-color shrink-0">
+                  <div className="flex items-center justify-between p-4 sm:p-5 border-b border-border-color shrink-0">
                     <div className="flex items-center gap-3">
                       <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${timelineForm.type === 'work' ? 'bg-gradient-to-br from-cyan-500 to-blue-600' : 'bg-gradient-to-br from-purple-500 to-pink-500'}`}>
                         {timelineForm.type === 'work' ? <Briefcase size={20} className="text-white" /> : <GraduationCap size={20} className="text-white" />}
                       </div>
-                      <h2 className="text-xl sm:text-2xl font-bold">{editingTimelineId ? 'Editar Entrada' : 'Nueva Entrada'}</h2>
+                      <h2 className="text-lg sm:text-xl font-bold">{editingTimelineId ? 'Editar Entrada' : 'Nueva Entrada'}</h2>
                     </div>
 
                     <button
                       onClick={() => { setShowTimelineModal(false); setEditingTimelineId(null); }}
-                      className="p-2 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-400 transition-colors"
+                      className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-400 transition-colors"
                       aria-label="Cerrar"
                     >
                       <X size={20} />
@@ -2516,53 +3021,68 @@ export default function AdminPage() {
                       setTimelineForm({ title: '', subtitle: '', description: '', date: '', type: 'work', sort_order: 0 });
                       loadData();
                     }
-                  }} className="space-y-5 max-h-[70vh] overflow-y-auto pr-2">
-                    <div>
-                      <label className={`block mb-2 font-semibold ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>Título</label>
-                      <input type="text" value={timelineForm.title}
-                        onChange={(e) => setTimelineForm({ ...timelineForm, title: e.target.value })}
-                        className={`w-full px-4 py-3 ${theme === 'dark' ? 'bg-[#0f1419]' : 'bg-white'} border-2 border-primary/30 rounded-xl focus:outline-none focus:border-primary transition-all duration-300 ${theme === 'dark' ? 'text-white placeholder-gray-500' : 'text-gray-900 placeholder-gray-400'}`}
-                        placeholder="Desarrollador Full-Stack" required />
+                  }} className="flex flex-col min-h-0 flex-1">
+                    <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4">
+                      <div>
+                        <label className={`block mb-1.5 text-xs font-semibold ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>Título</label>
+                        <input type="text" value={timelineForm.title}
+                          onChange={(e) => setTimelineForm({ ...timelineForm, title: e.target.value })}
+                          className={`w-full px-4 py-3 min-h-[44px] ${theme === 'dark' ? 'bg-[#0f1419]' : 'bg-white'} border-2 border-primary/30 rounded-xl focus:outline-none focus:border-primary transition-all duration-300 ${theme === 'dark' ? 'text-white placeholder-gray-500' : 'text-gray-900 placeholder-gray-400'}`}
+                          placeholder="Desarrollador Full-Stack" required />
+                      </div>
+                      <div>
+                        <label className={`block mb-1.5 text-xs font-semibold ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>Subtítulo / Empresa</label>
+                        <input type="text" value={timelineForm.subtitle}
+                          onChange={(e) => setTimelineForm({ ...timelineForm, subtitle: e.target.value })}
+                          className={`w-full px-4 py-3 min-h-[44px] ${theme === 'dark' ? 'bg-[#0f1419]' : 'bg-white'} border-2 border-primary/30 rounded-xl focus:outline-none focus:border-primary transition-all duration-300 ${theme === 'dark' ? 'text-white placeholder-gray-500' : 'text-gray-900 placeholder-gray-400'}`}
+                          placeholder="Empresa - Cargo" required />
+                      </div>
+                      <div>
+                        <label className={`block mb-1.5 text-xs font-semibold ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>Descripción</label>
+                        <textarea value={timelineForm.description}
+                          onChange={(e) => setTimelineForm({ ...timelineForm, description: e.target.value })}
+                          className={`w-full px-4 py-3 ${theme === 'dark' ? 'bg-[#0f1419]' : 'bg-white'} border-2 border-primary/30 rounded-xl focus:outline-none focus:border-primary transition-all duration-300 ${theme === 'dark' ? 'text-white placeholder-gray-500' : 'text-gray-900 placeholder-gray-400'}`}
+                          rows={3} placeholder="Describe tu experiencia..." />
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div>
+                          <label className={`block mb-1.5 text-xs font-semibold ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>Fecha</label>
+                          <input type="text" value={timelineForm.date}
+                            onChange={(e) => setTimelineForm({ ...timelineForm, date: e.target.value })}
+                            className={`w-full px-4 py-3 min-h-[44px] ${theme === 'dark' ? 'bg-[#0f1419]' : 'bg-white'} border-2 border-primary/30 rounded-xl focus:outline-none focus:border-primary transition-all duration-300 ${theme === 'dark' ? 'text-white placeholder-gray-500' : 'text-gray-900 placeholder-gray-400'}`}
+                            placeholder="2025 — Presente" required />
+                        </div>
+                        <div>
+                          <label className={`block mb-1.5 text-xs font-semibold ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>Tipo</label>
+                          <select value={timelineForm.type}
+                            onChange={(e) => setTimelineForm({ ...timelineForm, type: e.target.value as 'work' | 'education' })}
+                            className={`w-full px-4 py-3 min-h-[44px] ${theme === 'dark' ? 'bg-[#0f1419]' : 'bg-white'} border-2 border-primary/30 rounded-xl focus:outline-none focus:border-primary transition-all duration-300 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+                            <option value="work">Trabajo / Experiencia</option>
+                            <option value="education">Educación</option>
+                          </select>
+                        </div>
+                        <div>
+                          <label className={`block mb-1.5 text-xs font-semibold ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>Orden</label>
+                          <input type="number" value={timelineForm.sort_order}
+                            onChange={(e) => setTimelineForm({ ...timelineForm, sort_order: parseInt(e.target.value) || 0 })}
+                            className={`w-full px-4 py-3 min-h-[44px] ${theme === 'dark' ? 'bg-[#0f1419]' : 'bg-white'} border-2 border-primary/30 rounded-xl focus:outline-none focus:border-primary transition-all duration-300 ${theme === 'dark' ? 'text-white placeholder-gray-500' : 'text-gray-900 placeholder-gray-400'}`}
+                            min={0} />
+                        </div>
+                      </div>
                     </div>
-                    <div>
-                      <label className={`block mb-2 font-semibold ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>Subtítulo / Empresa</label>
-                      <input type="text" value={timelineForm.subtitle}
-                        onChange={(e) => setTimelineForm({ ...timelineForm, subtitle: e.target.value })}
-                        className={`w-full px-4 py-3 ${theme === 'dark' ? 'bg-[#0f1419]' : 'bg-white'} border-2 border-primary/30 rounded-xl focus:outline-none focus:border-primary transition-all duration-300 ${theme === 'dark' ? 'text-white placeholder-gray-500' : 'text-gray-900 placeholder-gray-400'}`}
-                        placeholder="Empresa - Cargo" required />
-                    </div>
-                    <div>
-                      <label className={`block mb-2 font-semibold ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>Descripción</label>
-                      <textarea value={timelineForm.description}
-                        onChange={(e) => setTimelineForm({ ...timelineForm, description: e.target.value })}
-                        className={`w-full px-4 py-3 ${theme === 'dark' ? 'bg-[#0f1419]' : 'bg-white'} border-2 border-primary/30 rounded-xl focus:outline-none focus:border-primary transition-all duration-300 ${theme === 'dark' ? 'text-white placeholder-gray-500' : 'text-gray-900 placeholder-gray-400'}`}
-                        rows={4} placeholder="Describe tu experiencia..." />
-                    </div>
-                    <div>
-                      <label className={`block mb-2 font-semibold ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>Fecha</label>
-                      <input type="text" value={timelineForm.date}
-                        onChange={(e) => setTimelineForm({ ...timelineForm, date: e.target.value })}
-                        className={`w-full px-4 py-3 ${theme === 'dark' ? 'bg-[#0f1419]' : 'bg-white'} border-2 border-primary/30 rounded-xl focus:outline-none focus:border-primary transition-all duration-300 ${theme === 'dark' ? 'text-white placeholder-gray-500' : 'text-gray-900 placeholder-gray-400'}`}
-                        placeholder="2025 — Presente" required />
-                    </div>
-                    <div>
-                      <label className={`block mb-2 font-semibold ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>Tipo</label>
-                      <select value={timelineForm.type}
-                        onChange={(e) => setTimelineForm({ ...timelineForm, type: e.target.value as 'work' | 'education' })}
-                        className={`w-full px-4 py-3 ${theme === 'dark' ? 'bg-[#0f1419]' : 'bg-white'} border-2 border-primary/30 rounded-xl focus:outline-none focus:border-primary transition-all duration-300 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-                        <option value="work">Trabajo / Experiencia</option>
-                        <option value="education">Educación</option>
-                      </select>
-                    </div>
-                    <div>
-                      <label className={`block mb-2 font-semibold ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>Orden</label>
-                      <input type="number" value={timelineForm.sort_order}
-                        onChange={(e) => setTimelineForm({ ...timelineForm, sort_order: parseInt(e.target.value) || 0 })}
-                        className={`w-full px-4 py-3 ${theme === 'dark' ? 'bg-[#0f1419]' : 'bg-white'} border-2 border-primary/30 rounded-xl focus:outline-none focus:border-primary transition-all duration-300 ${theme === 'dark' ? 'text-white placeholder-gray-500' : 'text-gray-900 placeholder-gray-400'}`}
-                        min={0} />
-                    </div>
-                    <div className="flex items-center gap-3 pt-4">
-                      <button type="submit" className="flex-1 px-6 py-3 rounded-xl bg-gradient-to-r from-primary to-secondary text-white font-semibold shadow-xl shadow-primary/30 hover:shadow-2xl hover:shadow-primary/50 transition-all duration-300">
+
+                    <div className={`p-4 sm:p-5 border-t ${theme === 'dark' ? 'border-primary/20 bg-[#121824]' : 'border-blue-100 bg-gray-50/70'} flex items-center justify-end gap-3 shrink-0`}>
+                      <button
+                        type="button"
+                        onClick={() => { setShowTimelineModal(false); setEditingTimelineId(null); }}
+                        className={`px-5 py-2.5 rounded-xl text-sm font-semibold border ${theme === 'dark' ? 'border-white/10 text-gray-300 hover:bg-white/5' : 'border-gray-200 text-gray-600 hover:bg-gray-100'} transition-all min-h-[44px]`}
+                      >
+                        Cancelar
+                      </button>
+                      <button
+                        type="submit"
+                        className="px-6 py-2.5 rounded-xl text-sm font-semibold bg-gradient-to-r from-primary to-secondary text-white shadow-lg shadow-primary/30 hover:shadow-primary/50 transition-all min-h-[44px]"
+                      >
                         {editingTimelineId ? 'Guardar Cambios' : 'Crear Entrada'}
                       </button>
                     </div>
@@ -2579,52 +3099,81 @@ export default function AdminPage() {
                 </div>
               ) : (
                 timelineEvents.map((event) => (
-                  <div key={event.id} className={`${theme === 'dark' ? 'bg-gradient-to-br from-[#1e2432] to-[#252b3d]' : 'bg-gradient-to-br from-white to-blue-50/20'} p-6 rounded-2xl ${theme === 'dark' ? 'border border-primary/30' : 'border border-blue-200/60'} shadow-2xl`}>
-                    <div className="flex items-start justify-between mb-4">
-                      <div className="flex items-center gap-4">
-                        <div className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 ${event.type === 'work' ? 'bg-cyan-500/20' : 'bg-purple-500/20'}`}>
-                          {event.type === 'work' ? <Briefcase size={24} className="text-cyan-400" /> : <GraduationCap size={24} className="text-purple-400" />}
+                  <div 
+                    key={event.id} 
+                    className={`${theme === 'dark' ? 'bg-gradient-to-br from-[#1e2432] to-[#252b3d]' : 'bg-gradient-to-br from-white to-blue-50/20'} p-4 sm:p-6 rounded-2xl ${theme === 'dark' ? 'border border-primary/30' : 'border border-blue-200/60'} shadow-xl`}
+                  >
+                    {/* Header: Icon, Titles, and Actions */}
+                    <div className="flex items-start justify-between gap-3 mb-3">
+                      <div className="flex items-start gap-3 min-w-0 flex-1">
+                        <div className={`w-10 h-10 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center shrink-0 ${event.type === 'work' ? 'bg-cyan-500/20' : 'bg-purple-500/20'}`}>
+                          {event.type === 'work' ? <Briefcase size={20} className="text-cyan-400" /> : <GraduationCap size={20} className="text-purple-400" />}
                         </div>
-                        <div>
-                          <h3 className={`text-lg font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{event.title}</h3>
-                          <p className={`text-sm ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>{event.subtitle}</p>
-                          <span className={`inline-flex items-center gap-1 mt-1 text-xs px-2 py-0.5 rounded-full ${
-                            event.type === 'work'
-                              ? 'bg-cyan-500/10 text-cyan-400 border border-cyan-500/20'
-                              : 'bg-purple-500/10 text-purple-400 border border-purple-500/20'
-                          }`}>
-                            {event.type === 'work' ? 'Experiencia' : 'Educación'}
-                          </span>
+                        <div className="min-w-0 flex-1">
+                          <h3 className={`text-base sm:text-lg font-bold break-words leading-tight ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+                            {event.title}
+                          </h3>
+                          <p className={`text-xs sm:text-sm mt-0.5 break-words ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+                            {event.subtitle}
+                          </p>
                         </div>
                       </div>
-                      <div className="flex items-center gap-3 shrink-0">
-                        <span className={`text-xs font-mono ${theme === 'dark' ? 'text-gray-500' : 'text-gray-400'}`}>{event.date}</span>
-                        <button onClick={() => {
-                          setEditingTimelineId(event.id);
-                          setTimelineForm({
-                            title: event.title,
-                            subtitle: event.subtitle,
-                            description: event.description || '',
-                            date: event.date,
-                            type: event.type,
-                            sort_order: event.sort_order
-                          });
-                          setShowTimelineModal(true);
-                        }} className="p-2 rounded-lg bg-yellow-500/10 hover:bg-yellow-500/20 border border-yellow-500/20 hover:border-yellow-500/50 transition-all duration-300">
+
+                      {/* Action Buttons: 44x44px touch targets */}
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <button 
+                          onClick={() => {
+                            setEditingTimelineId(event.id);
+                            setTimelineForm({
+                              title: event.title,
+                              subtitle: event.subtitle,
+                              description: event.description || '',
+                              date: event.date,
+                              type: event.type,
+                              sort_order: event.sort_order
+                            });
+                            setShowTimelineModal(true);
+                          }} 
+                          className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-yellow-500/10 hover:bg-yellow-500/20 border border-yellow-500/20 flex items-center justify-center transition-all"
+                          aria-label="Editar experiencia"
+                        >
                           <Edit2 size={16} className="text-yellow-400" />
                         </button>
-                        <button onClick={async () => {
-                          if (confirm('¿Estás seguro de eliminar esta entrada?')) {
-                            await fetch(`/api/timeline?id=${event.id}`, { method: 'DELETE' });
-                            loadData();
-                          }
-                        }} className="p-2 rounded-lg bg-red-500/10 hover:bg-red-500/20 border border-red-500/20 hover:border-red-500/50 transition-all duration-300">
+                        <button 
+                          onClick={async () => {
+                            if (confirm('¿Estás seguro de eliminar esta entrada?')) {
+                              await fetch(`/api/timeline?id=${event.id}`, { method: 'DELETE' });
+                              loadData();
+                            }
+                          }} 
+                          className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-red-500/10 hover:bg-red-500/20 border border-red-500/20 flex items-center justify-center transition-all"
+                          aria-label="Eliminar experiencia"
+                        >
                           <Trash2 size={16} className="text-red-400" />
                         </button>
                       </div>
                     </div>
+
+                    {/* Metadata chips: Date and Type - wraps naturally, zero overflow */}
+                    <div className="flex flex-wrap items-center gap-2 mb-3">
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-xs font-mono text-cyan-400">
+                        <Calendar size={13} />
+                        <span>{event.date}</span>
+                      </span>
+                      <span className={`inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-lg ${
+                        event.type === 'work'
+                          ? 'bg-cyan-500/10 text-cyan-400 border border-cyan-500/20'
+                          : 'bg-purple-500/10 text-purple-400 border border-purple-500/20'
+                      }`}>
+                        {event.type === 'work' ? 'Experiencia Laboral' : 'Educación'}
+                      </span>
+                    </div>
+
+                    {/* Description */}
                     {event.description && (
-                      <p className={`${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'} text-sm leading-relaxed`}>{event.description}</p>
+                      <p className={`${theme === 'dark' ? 'text-gray-300' : 'text-gray-600'} text-xs sm:text-sm leading-relaxed break-words`}>
+                        {event.description}
+                      </p>
                     )}
                   </div>
                 ))
@@ -2889,7 +3438,8 @@ export default function AdminPage() {
                       return;
                     }
 
-                    if (cvFile.type !== 'application/pdf') {
+                    const isPdf = cvFile.type === 'application/pdf' || cvFile.type === 'application/x-pdf' || cvFile.name.toLowerCase().endsWith('.pdf');
+                    if (!isPdf) {
                       alert('Solo se permiten archivos PDF');
                       return;
                     }
@@ -2901,35 +3451,60 @@ export default function AdminPage() {
 
                     setCvUploading(true);
                     try {
-                      const fileName = `cv-${Date.now()}.pdf`;
-                      const { error: uploadError } = await supabase.storage
-                        .from('portfolio-images')
-                        .upload(fileName, cvFile, {
-                          contentType: 'application/pdf',
-                          cacheControl: '3600'
+                      let uploaded = false;
+
+                      // 1. Intento principal: Subida al servidor con FormData (evita RLS cliente)
+                      try {
+                        const formData = new FormData();
+                        formData.append('file', cvFile);
+                        const res = await fetch('/api/cv', {
+                          method: 'POST',
+                          body: formData
+                        });
+                        if (res.ok) {
+                          const data = await res.json();
+                          setCurrentCvUrl(data.url);
+                          setCvFile(null);
+                          loadData();
+                          alert('✅ CV actualizado exitosamente!');
+                          uploaded = true;
+                        }
+                      } catch (err) {
+                        console.warn('Fallo upload servidor, intentando fallback cliente...', err);
+                      }
+
+                      // 2. Fallback: Subida cliente directa si la ruta de servidor falló
+                      if (!uploaded) {
+                        const fileName = `cv-${Date.now()}.pdf`;
+                        const { error: uploadError } = await supabase.storage
+                          .from('portfolio-images')
+                          .upload(fileName, cvFile, {
+                            contentType: 'application/pdf',
+                            cacheControl: '3600'
+                          });
+
+                        if (uploadError) throw new Error(uploadError.message);
+
+                        const { data: { publicUrl } } = supabase.storage
+                          .from('portfolio-images')
+                          .getPublicUrl(fileName);
+
+                        const res = await fetch('/api/cv', {
+                          method: 'POST',
+                          headers: { 'Content-Type': 'application/json' },
+                          body: JSON.stringify({ url: publicUrl })
                         });
 
-                      if (uploadError) throw new Error(uploadError.message);
-
-                      const { data: { publicUrl } } = supabase.storage
-                        .from('portfolio-images')
-                        .getPublicUrl(fileName);
-
-                      const res = await fetch('/api/cv', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ url: publicUrl })
-                      });
-
-                      if (res.ok) {
-                        const data = await res.json();
-                        setCurrentCvUrl(data.url);
-                        setCvFile(null);
-                        loadData();
-                        alert('✅ CV actualizado exitosamente!');
-                      } else {
-                        const err = await res.json();
-                        alert('❌ Error: ' + (err.error || 'No se pudo actualizar el CV'));
+                        if (res.ok) {
+                          const data = await res.json();
+                          setCurrentCvUrl(data.url);
+                          setCvFile(null);
+                          loadData();
+                          alert('✅ CV actualizado exitosamente!');
+                        } else {
+                          const err = await res.json();
+                          alert('❌ Error: ' + (err.error || 'No se pudo actualizar el CV'));
+                        }
                       }
                     } catch (e) {
                       alert('❌ Error: ' + (e instanceof Error ? e.message : 'Error al actualizar el CV'));
