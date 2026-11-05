@@ -1,13 +1,10 @@
 import type { Metadata } from "next";
 import Script from "next/script";
-import { Inter } from 'next/font/google';
 import "./globals.css";
 import ClientProviders from "@/components/ClientProviders";
 import ParticleBackground from "@/components/ParticleBackground";
 import LockoutGuard from "@/components/LockoutGuard";
 import RouteLoadingBar from "@/components/RouteLoadingBar";
-
-const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
 
 export const metadata: Metadata = {
   title: "Marlon Pecho - Portafolio",
@@ -23,9 +20,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="es" className={`${inter.variable}`} suppressHydrationWarning>
+    <html lang="es" suppressHydrationWarning>
       <head />
-      <body className="font-sans antialiased relative overflow-x-hidden bg-background">
+      <body className="font-sans antialiased relative overflow-x-hidden bg-background text-foreground">
         <Script id="theme-init" strategy="beforeInteractive">
           {`
             (function() {

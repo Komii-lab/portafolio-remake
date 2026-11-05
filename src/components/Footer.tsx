@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Github, Linkedin, Mail, MessageSquare, ArrowUp, Code2, Heart } from 'lucide-react';
+import { Github, Linkedin, Mail, MessageSquare, ArrowUp } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
 
 export default function Footer() {
@@ -12,128 +12,130 @@ export default function Footer() {
   };
 
   return (
-    <footer className="relative border-t border-border-color bg-surface-alt/70 backdrop-blur-lg text-text-secondary transition-colors z-20">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8 lg:gap-12 mb-12">
-          {/* Brand & Bio */}
-          <div className="md:col-span-2 space-y-4">
-            <Link href="/" className="inline-flex items-center gap-2 group">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-400 to-blue-600 text-slate-950 flex items-center justify-center font-mono font-bold shadow-lg shadow-cyan-500/20 group-hover:scale-105 transition-transform">
+    <footer className="relative border-t border-white/10 bg-[#0A0D14]/90 backdrop-blur-xl text-slate-300 transition-colors z-20">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
+        
+        {/* Composición Equilibrada de Tres Columnas */}
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-12 mb-8">
+          
+          {/* Columna 1: Marca & Disponibilidad (5 cols) */}
+          <div className="md:col-span-5 space-y-3.5">
+            <Link href="/" className="inline-flex items-center gap-2.5 group">
+              <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-cyan-400 to-blue-600 text-slate-950 flex items-center justify-center font-mono font-bold text-xs shadow-md shadow-cyan-500/20 group-hover:scale-105 transition-transform">
                 &lt;/&gt;
               </div>
-              <div>
-                <span className="font-bold text-lg tracking-tight text-text-primary group-hover:text-cyan-400 transition-colors">
-                  Marlon Pecho
-                </span>
-                <p className="text-xs text-text-muted font-mono">
-                  Software Engineer &amp; Full-Stack Dev
-                </p>
-              </div>
+              <span className="font-heading font-bold text-base text-white group-hover:text-cyan-400 transition-colors">
+                Marlon Pecho
+              </span>
             </Link>
 
-            <p className="text-sm text-text-muted max-w-md leading-relaxed font-light">
+            <p className="text-xs text-slate-400 max-w-sm leading-relaxed font-normal">
               {language === 'es'
-                ? 'Diseño e implemento software escalable, arquitecturas resilientes con Java/Python y experiencias de usuario modernas con React y Next.js.'
-                : 'Architecting scalable software, resilient backend systems with Java/Python, and ultra-responsive modern frontend with React and Next.js.'}
+                ? 'Ingeniero de software enfocado en arquitecturas escalables con Java y Python, y desarrollo web moderno con React y Next.js.'
+                : 'Software engineer building scalable systems with Java/Python and modern reactive web experiences with React and Next.js.'}
             </p>
 
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-tag-bg border border-border-color text-xs text-cyan-400">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.04] border border-white/10 text-xs text-cyan-300">
               <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-cyan-400 opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-cyan-400"></span>
               </span>
               <span>{t.hero?.available || 'Disponible para proyectos'}</span>
             </div>
           </div>
 
-          {/* Quick Links */}
-          <div className="space-y-3">
-            <h4 className="text-xs font-mono uppercase tracking-wider text-text-muted font-semibold">
+          {/* Columna 2: Enlaces de Navegación (3 cols) */}
+          <div className="md:col-span-3 space-y-3">
+            <h4 className="text-xs font-mono uppercase tracking-wider text-slate-400 font-semibold">
               {language === 'es' ? 'Navegación' : 'Navigation'}
             </h4>
-            <ul className="space-y-2 text-sm">
+            <ul className="space-y-2 text-xs font-medium">
               <li>
-                <Link href="/" className="text-text-muted hover:text-cyan-400 transition-colors">
-                  {t.nav.home}
+                <Link href="/" className="text-slate-400 hover:text-cyan-400 transition-colors">
+                  {t.nav?.home || 'Inicio'}
                 </Link>
               </li>
               <li>
-                <Link href="/sobre-mi" className="text-text-muted hover:text-cyan-400 transition-colors">
-                  {t.nav.about}
+                <Link href="/sobre-mi" className="text-slate-400 hover:text-cyan-400 transition-colors">
+                  {t.nav?.about || 'Sobre Mí'}
                 </Link>
               </li>
               <li>
-                <Link href="/proyectos" className="text-text-muted hover:text-cyan-400 transition-colors">
-                  {t.nav.projects}
+                <Link href="/proyectos" className="text-slate-400 hover:text-cyan-400 transition-colors">
+                  {t.nav?.projects || 'Proyectos'}
                 </Link>
               </li>
               <li>
-                <Link href="/contacto" className="text-text-muted hover:text-cyan-400 transition-colors">
-                  {t.nav.contact}
+                <Link href="/contacto" className="text-slate-400 hover:text-cyan-400 transition-colors">
+                  {t.nav?.contact || 'Contacto'}
                 </Link>
               </li>
             </ul>
           </div>
 
-          {/* Connect */}
-          <div className="space-y-3">
-            <h4 className="text-xs font-mono uppercase tracking-wider text-text-muted font-semibold">
-              {language === 'es' ? 'Conexión Directa' : 'Get in Touch'}
+          {/* Columna 3: Conexión Rápida & Redes (4 cols) */}
+          <div className="md:col-span-4 space-y-3">
+            <h4 className="text-xs font-mono uppercase tracking-wider text-slate-400 font-semibold">
+              {language === 'es' ? 'Conexión Directa' : 'Direct Connect'}
             </h4>
-            <div className="flex flex-wrap gap-2">
+            
+            <div className="flex items-center gap-2">
               <a
                 href="https://github.com/MP-make"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="GitHub"
-                className="w-10 h-10 rounded-xl bg-tag-bg border border-border-color flex items-center justify-center text-text-muted hover:text-cyan-400 hover:border-cyan-400/40 hover:bg-hover-bg transition-all active:scale-95"
+                className="w-9 h-9 rounded-xl bg-white/[0.04] border border-white/10 flex items-center justify-center text-slate-400 hover:text-cyan-400 hover:border-cyan-400/40 hover:bg-white/[0.08] transition-all"
               >
-                <Github size={18} />
+                <Github size={16} />
               </a>
               <a
                 href="https://www.linkedin.com/in/marlon-pecho-530443385/"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="LinkedIn"
-                className="w-10 h-10 rounded-xl bg-tag-bg border border-border-color flex items-center justify-center text-text-muted hover:text-cyan-400 hover:border-cyan-400/40 hover:bg-hover-bg transition-all active:scale-95"
+                className="w-9 h-9 rounded-xl bg-white/[0.04] border border-white/10 flex items-center justify-center text-slate-400 hover:text-cyan-400 hover:border-cyan-400/40 hover:bg-white/[0.08] transition-all"
               >
-                <Linkedin size={18} />
+                <Linkedin size={16} />
               </a>
               <a
                 href="https://wa.me/51907326121"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="WhatsApp"
-                className="w-10 h-10 rounded-xl bg-tag-bg border border-border-color flex items-center justify-center text-text-muted hover:text-emerald-400 hover:border-emerald-400/40 hover:bg-hover-bg transition-all active:scale-95"
+                className="w-9 h-9 rounded-xl bg-white/[0.04] border border-white/10 flex items-center justify-center text-slate-400 hover:text-cyan-400 hover:border-cyan-400/40 hover:bg-white/[0.08] transition-all"
               >
-                <MessageSquare size={18} />
+                <MessageSquare size={16} />
               </a>
               <a
                 href="mailto:marlonpecho264@gmail.com"
                 aria-label="Email"
-                className="w-10 h-10 rounded-xl bg-tag-bg border border-border-color flex items-center justify-center text-text-muted hover:text-cyan-400 hover:border-cyan-400/40 hover:bg-hover-bg transition-all active:scale-95"
+                className="w-9 h-9 rounded-xl bg-white/[0.04] border border-white/10 flex items-center justify-center text-slate-400 hover:text-cyan-400 hover:border-cyan-400/40 hover:bg-white/[0.08] transition-all"
               >
-                <Mail size={18} />
+                <Mail size={16} />
               </a>
             </div>
-            <p className="text-xs text-text-muted font-mono pt-1">
+
+            <p className="text-[11px] text-slate-500 font-mono">
               Lima, Perú • UTC-5
             </p>
           </div>
+
         </div>
 
-        {/* Bottom bar */}
-        <div className="pt-8 border-t border-border-subtle flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-text-muted">
+        {/* Franja horizontal limpia con separador tenue */}
+        <div className="pt-6 border-t border-white/5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
           <p>© {new Date().getFullYear()} Marlon Pecho. {t.footer?.rights || 'Todos los derechos reservados.'}</p>
           
           <button
             onClick={scrollToTop}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-tag-bg border border-border-color hover:border-cyan-400/40 hover:text-cyan-400 transition-all text-xs font-medium cursor-pointer active:scale-95"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/[0.03] border border-white/10 hover:border-cyan-400/40 hover:text-cyan-300 transition-all text-xs font-mono cursor-pointer active:scale-95"
           >
             <span>{language === 'es' ? 'Volver arriba' : 'Back to top'}</span>
-            <ArrowUp size={14} />
+            <ArrowUp size={13} />
           </button>
         </div>
+
       </div>
     </footer>
   );

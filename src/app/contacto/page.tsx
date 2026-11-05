@@ -1,169 +1,218 @@
 'use client';
 
+import { useState } from 'react';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import ContactForm from '@/components/ContactForm';
-import { Mail, Github, ExternalLink, MessageSquare, Linkedin, Sparkles, MapPin } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { Mail, Github, ExternalLink, MessageSquare, Linkedin, Sparkles, MapPin, Copy, Check } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { useLanguage } from '@/contexts/LanguageContext';
 
 export default function Contacto() {
   const { t, language } = useLanguage();
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
+
+  const handleCopy = (text: string, key: string, e?: React.MouseEvent) => {
+    if (e) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+    navigator.clipboard.writeText(text);
+    setCopiedKey(key);
+    setTimeout(() => {
+      setCopiedKey(null);
+    }, 2200);
+  };
+
+  const contactChannels = [
+    {
+      key: 'email',
+      icon: Mail,
+      label: t.contact?.email || 'Correo Electrónico',
+      value: 'marlonpecho264@gmail.com',
+      copyValue: 'marlonpecho264@gmail.com',
+      actionUrl: 'mailto:marlonpecho264@gmail.com',
+      indicator: language === 'es' ? 'Respuesta en < 24h' : 'Response in < 24h',
+      accent: 'cyan'
+    },
+    {
+      key: 'whatsapp',
+      icon: MessageSquare,
+      label: t.contact?.whatsapp || 'WhatsApp Directo',
+      value: '+51 907-326-121',
+      copyValue: '+51907326121',
+      actionUrl: 'https://wa.me/51907326121',
+      indicator: language === 'es' ? 'Mensajería instantánea' : 'Instant messaging',
+      accent: 'emerald'
+    },
+    {
+      key: 'linkedin',
+      icon: Linkedin,
+      label: 'LinkedIn',
+      value: 'in/marlon-pecho-530443385',
+      copyValue: 'https://www.linkedin.com/in/marlon-pecho-530443385/',
+      actionUrl: 'https://www.linkedin.com/in/marlon-pecho-530443385/',
+      indicator: language === 'es' ? 'Red profesional' : 'Professional network',
+      accent: 'blue'
+    },
+    {
+      key: 'github',
+      icon: Github,
+      label: 'GitHub',
+      value: 'github.com/MP-make',
+      copyValue: 'https://github.com/MP-make',
+      actionUrl: 'https://github.com/MP-make',
+      indicator: language === 'es' ? 'Repositorios y código' : 'Code repositories',
+      accent: 'sky'
+    }
+  ];
 
   return (
     <div className="min-h-screen bg-background text-foreground relative selection:bg-cyan-500/30 overflow-x-hidden flex flex-col justify-between">
+      
+      {/* Mallas radiales difusas */}
+      <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+        <div className="absolute top-1/3 left-1/4 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] radial-mesh-cyan" />
+        <div className="absolute bottom-1/4 right-1/4 w-[500px] h-[500px] radial-mesh-blue" />
+      </div>
+
       <Navbar />
 
       <main className="relative z-10 pt-28 sm:pt-36 pb-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full flex-1">
         <div className="max-w-6xl mx-auto">
+          
           {/* Header */}
           <motion.div 
-            className="text-center mb-14 sm:mb-20"
+            className="text-center mb-12 sm:mb-16"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
+            transition={{ duration: 0.5 }}
           >
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 text-xs font-mono font-semibold uppercase tracking-wider mb-4">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 text-xs font-mono font-semibold uppercase tracking-wider mb-4">
               <Sparkles size={14} />
               <span>{language === 'es' ? 'Canal de Comunicación' : 'Direct Channel'}</span>
             </div>
 
-            <h1 className="text-4xl sm:text-6xl font-black tracking-tight mb-4">
-              <span className="bg-gradient-to-r from-cyan-400 via-sky-400 to-blue-600 bg-clip-text text-transparent">
-                {t.contact?.title || 'Contacto'}
-              </span>
+            <h1 className="font-heading text-4xl sm:text-6xl font-extrabold tracking-tight text-white mb-4">
+              {t.contact?.title || 'Contacto'}
             </h1>
 
-            <p className="text-base sm:text-xl text-text-muted max-w-2xl mx-auto font-light leading-relaxed">
-              {t.contact?.description || '¿Tienes un proyecto, propuesta técnica o consulta? Escríbeme y responderé en breve.'}
+            <p className="text-base sm:text-lg text-slate-300 max-w-2xl mx-auto font-normal leading-relaxed">
+              {t.contact?.description || '¿Tienes un proyecto, propuesta técnica o consulta de software? Escríbeme y coordinaremos una llamada o intercambio técnico.'}
             </p>
           </motion.div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
-            {/* Contact Details Column */}
+          {/* DISTRIBUCIÓN EN DOS COLUMNAS (SPLIT 50/50) */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+            
+            {/* Columna Izquierda: Canales Directos con Microinteracción de Copiado */}
             <motion.div
-              className="lg:col-span-5 space-y-6"
+              className="lg:col-span-6 space-y-5"
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.6, delay: 0.2 }}
+              transition={{ duration: 0.5, delay: 0.1 }}
             >
               <div>
-                <h2 className="text-2xl font-bold text-text-primary mb-2">
-                  {t.contact?.contactInfo || 'Información de Contacto'}
+                <h2 className="font-heading text-2xl font-bold text-white mb-2">
+                  {t.contact?.contactInfo || 'Canales Directos'}
                 </h2>
-                <p className="text-sm text-text-muted font-light mb-6">
+                <p className="text-xs sm:text-sm text-slate-400 font-normal">
                   {language === 'es'
-                    ? 'Conéctate a través de cualquiera de los siguientes canales directos:'
-                    : 'Feel free to reach out through any of these direct communication channels:'}
+                    ? 'Haz clic en cualquier tarjeta para abrir o copiar sus datos al portapapeles:'
+                    : 'Click any channel card to open or copy details directly to your clipboard:'}
                 </p>
               </div>
 
               <div className="space-y-3.5">
-                {/* Email Direct */}
-                <a
-                  href="mailto:marlonpecho264@gmail.com"
-                  className="flex items-center gap-4 p-4 sm:p-5 bg-card-bg border border-border-color rounded-2xl hover:border-cyan-400/50 hover:bg-hover-bg transition-all duration-300 group shadow-sm active:scale-98"
-                >
-                  <div className="p-3 bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 rounded-xl group-hover:scale-105 transition-transform">
-                    <Mail size={22} />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="text-xs font-mono text-text-muted uppercase tracking-wider">{t.contact?.email || 'Email'}</p>
-                    <p className="text-sm sm:text-base text-text-primary font-semibold truncate group-hover:text-cyan-400 transition-colors">
-                      marlonpecho264@gmail.com
-                    </p>
-                  </div>
-                </a>
+                {contactChannels.map((channel) => {
+                  const Icon = channel.icon;
+                  const isCopied = copiedKey === channel.key;
 
-                {/* WhatsApp Direct */}
-                <a
-                  href="https://wa.me/51907326121"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-4 p-4 sm:p-5 bg-card-bg border border-border-color rounded-2xl hover:border-emerald-400/50 hover:bg-hover-bg transition-all duration-300 group shadow-sm active:scale-98"
-                >
-                  <div className="p-3 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 rounded-xl group-hover:scale-105 transition-transform">
-                    <MessageSquare size={22} />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="text-xs font-mono text-text-muted uppercase tracking-wider">{t.contact?.whatsapp || 'WhatsApp'}</p>
-                    <p className="text-sm sm:text-base text-text-primary font-semibold group-hover:text-emerald-400 transition-colors">
-                      +51 907-326-121
-                    </p>
-                  </div>
-                </a>
+                  return (
+                    <div
+                      key={channel.key}
+                      className="group relative flex items-center justify-between p-4 sm:p-5 bg-[#101522] border border-white/10 rounded-2xl hover:border-cyan-400/40 hover:bg-white/[0.04] transition-all duration-300 shadow-lg cursor-pointer"
+                      onClick={() => handleCopy(channel.copyValue, channel.key)}
+                    >
+                      <div className="flex items-center gap-4 min-w-0 flex-1">
+                        <div className="p-3 rounded-xl bg-cyan-500/10 border border-cyan-500/25 text-cyan-400 group-hover:scale-105 group-hover:bg-cyan-500/15 transition-all shrink-0">
+                          <Icon size={20} />
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-2 mb-0.5">
+                            <span className="text-xs font-mono uppercase tracking-wider text-slate-400 font-semibold">
+                              {channel.label}
+                            </span>
+                            <span className="inline-flex items-center px-2 py-0.2 rounded-full text-[10px] font-mono bg-cyan-500/10 text-cyan-300 border border-cyan-500/20">
+                              {channel.indicator}
+                            </span>
+                          </div>
+                          <p className="text-sm sm:text-base font-semibold text-white truncate group-hover:text-cyan-300 transition-colors">
+                            {channel.value}
+                          </p>
+                        </div>
+                      </div>
 
-                {/* LinkedIn */}
-                <a
-                  href="https://www.linkedin.com/in/marlon-pecho-530443385/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-4 p-4 sm:p-5 bg-card-bg border border-border-color rounded-2xl hover:border-blue-400/50 hover:bg-hover-bg transition-all duration-300 group shadow-sm active:scale-98"
-                >
-                  <div className="p-3 bg-blue-500/10 text-blue-400 border border-blue-500/20 rounded-xl group-hover:scale-105 transition-transform">
-                    <Linkedin size={22} />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="text-xs font-mono text-text-muted uppercase tracking-wider">{t.contact?.linkedin || 'LinkedIn'}</p>
-                    <p className="text-sm sm:text-base text-text-primary font-semibold flex items-center gap-1 group-hover:text-blue-400 transition-colors">
-                      <span>Marlon Pecho</span>
-                      <ExternalLink size={14} />
-                    </p>
-                  </div>
-                </a>
+                      {/* Botones de Acción: Copiar y Enlace Externo */}
+                      <div className="flex items-center gap-1.5 ml-3 shrink-0">
+                        <button
+                          type="button"
+                          onClick={(e) => handleCopy(channel.copyValue, channel.key, e)}
+                          title="Copiar al portapapeles"
+                          className={`p-2 rounded-lg border transition-all text-xs flex items-center gap-1 font-mono cursor-pointer ${
+                            isCopied
+                              ? 'bg-cyan-400 text-slate-950 border-cyan-400 font-bold scale-105'
+                              : 'bg-white/[0.04] border-white/10 text-slate-300 hover:text-white hover:border-cyan-400/40'
+                          }`}
+                        >
+                          {isCopied ? (
+                            <>
+                              <Check size={14} />
+                              <span className="hidden sm:inline">¡Copiado!</span>
+                            </>
+                          ) : (
+                            <>
+                              <Copy size={14} />
+                              <span className="hidden sm:inline">Copiar</span>
+                            </>
+                          )}
+                        </button>
 
-                {/* GitHub */}
-                <a
-                  href="https://github.com/MP-make"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-4 p-4 sm:p-5 bg-card-bg border border-border-color rounded-2xl hover:border-cyan-400/50 hover:bg-hover-bg transition-all duration-300 group shadow-sm active:scale-98"
-                >
-                  <div className="p-3 bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 rounded-xl group-hover:scale-105 transition-transform">
-                    <Github size={22} />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="text-xs font-mono text-text-muted uppercase tracking-wider">{t.contact?.github || 'GitHub'}</p>
-                    <p className="text-sm sm:text-base text-text-primary font-semibold flex items-center gap-1 group-hover:text-cyan-400 transition-colors">
-                      <span>MP-make</span>
-                      <ExternalLink size={14} />
-                    </p>
-                  </div>
-                </a>
+                        <a
+                          href={channel.actionUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={(e) => e.stopPropagation()}
+                          title="Abrir enlace"
+                          className="p-2 rounded-lg bg-white/[0.04] border border-white/10 text-slate-400 hover:text-cyan-400 hover:border-cyan-400/40 transition-colors"
+                        >
+                          <ExternalLink size={14} />
+                        </a>
+                      </div>
+                    </div>
+                  );
+                })}
 
-                {/* Location */}
-                <div className="flex items-center gap-4 p-4 bg-tag-bg border border-border-subtle rounded-2xl text-xs text-text-muted font-mono">
-                  <MapPin size={18} className="text-cyan-400 shrink-0" />
-                  <span>Lima, Perú • UTC-5 (Disponible remoto / híbrido)</span>
+                {/* Ubicación y Disponibilidad */}
+                <div className="flex items-center gap-3 p-4 bg-[#101522]/80 border border-white/10 rounded-2xl text-xs font-mono text-slate-300">
+                  <MapPin size={16} className="text-cyan-400 shrink-0" />
+                  <span>Lima, Perú • UTC-5 (Disponible para contratación remota / híbrida)</span>
                 </div>
               </div>
             </motion.div>
 
-            {/* Interactive Form Column */}
+            {/* Columna Derecha: Formulario de Contacto (Split 50/50) */}
             <motion.div
-              className="lg:col-span-7"
+              className="lg:col-span-6"
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.6, delay: 0.3 }}
+              transition={{ duration: 0.5, delay: 0.2 }}
             >
-              <div className="bg-card-bg border border-border-color rounded-3xl p-6 sm:p-10 shadow-xl relative overflow-hidden">
-                <div className="absolute top-0 right-0 w-64 h-64 bg-cyan-500/10 blur-[90px] rounded-full pointer-events-none" />
-
-                <div className="relative z-10">
-                  <h2 className="text-2xl sm:text-3xl font-bold text-text-primary mb-2">
-                    {t.contact?.sendMessage || 'Enviar un Mensaje'}
-                  </h2>
-                  <p className="text-sm text-text-muted font-light mb-8">
-                    {language === 'es'
-                      ? 'Completa el formulario y recibirás una respuesta técnica en menos de 24 horas.'
-                      : 'Fill out this form and you will receive a response within 24 hours.'}
-                  </p>
-
-                  <ContactForm />
-                </div>
-              </div>
+              <ContactForm />
             </motion.div>
+
           </div>
+
         </div>
       </main>
 

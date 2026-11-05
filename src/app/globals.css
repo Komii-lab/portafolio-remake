@@ -1,3 +1,8 @@
+@import "@fontsource/plus-jakarta-sans/400.css";
+@import "@fontsource/plus-jakarta-sans/500.css";
+@import "@fontsource/plus-jakarta-sans/600.css";
+@import "@fontsource/plus-jakarta-sans/700.css";
+@import "@fontsource/plus-jakarta-sans/800.css";
 @import "@fontsource/space-grotesk/400.css";
 @import "@fontsource/space-grotesk/500.css";
 @import "@fontsource/space-grotesk/600.css";
@@ -53,31 +58,31 @@
 }
 
 .dark {
-  /* --- MODO OSCURO (Profundo, de alto contraste de ingeniería) --- */
-  --background: #030712;
+  /* --- MODO OSCURO (Profundo, base carbón/zinc #0A0D14 de ingeniería) --- */
+  --background: #0A0D14;
   --foreground: #f8fafc;
   --muted-foreground: #94a3b8;
   --primary: #22d3ee;
   --primary-hover: #06b6d4;
   --secondary: #3b82f6;
-  --on-primary: #030712;
-  --border: #1e293b;
-  --input: #1e293b;
-  --card: #0b0f19;
-  --card-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+  --on-primary: #0A0D14;
+  --border: rgba(255, 255, 255, 0.08);
+  --input: rgba(255, 255, 255, 0.04);
+  --card: #101522;
+  --card-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.6);
 
-  --surface: #070b14;
-  --surface-alt: #0d1322;
+  --surface: #0E121C;
+  --surface-alt: #131826;
   --text-primary: #ffffff;
   --text-secondary: #f1f5f9;
   --text-muted: #94a3b8;
   --border-color: rgba(255, 255, 255, 0.08);
   --border-subtle: rgba(255, 255, 255, 0.04);
-  --card-bg: #0b0f19;
-  --nav-bg: rgba(3, 7, 18, 0.82);
+  --card-bg: #101522;
+  --nav-bg: rgba(10, 13, 20, 0.85);
   --nav-border: rgba(255, 255, 255, 0.08);
-  --overlay: rgba(0, 0, 0, 0.45);
-  --code-bg: #030712;
+  --overlay: rgba(0, 0, 0, 0.55);
+  --code-bg: #0A0D14;
   --badge-bg: rgba(34, 211, 238, 0.12);
   --tag-bg: rgba(255, 255, 255, 0.04);
   --tag-border: rgba(255, 255, 255, 0.08);
@@ -121,8 +126,22 @@
   --color-glow-bg: var(--glow-bg);
   --color-primary-dim: var(--primary-dim);
   --color-hover-bg: var(--hover-bg);
-  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
-  --font-heading: 'Space Grotesk', system-ui, sans-serif;
+  --font-sans: var(--font-sans), 'Inter', system-ui, -apple-system, sans-serif;
+  --font-heading: var(--font-heading), 'Plus Jakarta Sans', system-ui, sans-serif;
+}
+
+/* Mallas de gradientes radiales difusos de alta dispersión */
+.radial-mesh-cyan {
+  background: radial-gradient(circle at 50% 50%, rgba(34, 211, 238, 0.14) 0%, rgba(14, 165, 233, 0.05) 45%, transparent 70%);
+}
+
+.radial-mesh-blue {
+  background: radial-gradient(circle at 50% 50%, rgba(59, 130, 246, 0.14) 0%, rgba(37, 99, 235, 0.04) 50%, transparent 75%);
+}
+
+.radial-mesh-card {
+  background: radial-gradient(circle at 50% 0%, rgba(34, 211, 238, 0.08) 0%, transparent 60%),
+              radial-gradient(circle at 100% 100%, rgba(59, 130, 246, 0.06) 0%, transparent 50%);
 }
 
 /* =========================================
