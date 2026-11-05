@@ -388,11 +388,6 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
       .from('portfolio_project')
       .select('*')
       .order('created_at', { ascending: false });
-    
-    const { data: contactsData } = await supabase
-      .from('portfolio_contact')
-      .select('*')
-      .order('created_at', { ascending: false });
 
     const { data: skillsData } = await supabase
       .from('portfolio_skill')
@@ -405,10 +400,18 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
       .order('order', { ascending: true });
 
     setProjects(projectsData || []);
-    setContacts(contactsData || []);
     setSkills(skillsData || []);
     setHeroImages(heroData || []);
     
+    try {
+      const contactsRes = await fetch('/api/contact');
+      if (contactsRes.ok) {
+        setContacts(await contactsRes.json());
+      }
+    } catch (e) {
+      console.error('Error loading contacts:', e);
+    }
+
     try {
       const companiesRes = await fetch('/api/companies');
       if (companiesRes.ok) {
@@ -447,12 +450,10 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
     }
 
     try {
-      const { data: intrusionData } = await supabase
-        .from('admin_intrusion_log')
-        .select('*')
-        .order('created_at', { ascending: false })
-        .limit(100);
-      setIntrusionLogs(intrusionData || []);
+      const intrusionRes = await fetch('/api/admin/intrusion-log?limit=100');
+      if (intrusionRes.ok) {
+        setIntrusionLogs(await intrusionRes.json());
+      }
     } catch (e) {
       console.error('Error loading intrusion logs:', e);
     }
@@ -476,12 +477,10 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
   }, []);
 
   const reloadIntrusionLogs = async () => {
-    const { data } = await supabase
-      .from('admin_intrusion_log')
-      .select('*')
-      .order('created_at', { ascending: false })
-      .limit(100);
-    setIntrusionLogs(data || []);
+    const res = await fetch('/api/admin/intrusion-log?limit=100');
+    if (res.ok) {
+      setIntrusionLogs(await res.json());
+    }
   };
 
   const purgeIntrusionLogs = async (mode: 'old' | 'noise' | 'all') => {
@@ -1125,23 +1124,21 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
         return;
       }
 
-      if (editingHeroId) {
-        await supabase
-          .from('portfolio_heroimage')
-          .update({
-            image: imageUrl,
-            title: heroFormData.title || null,
-            order: heroFormData.order
-          })
-          .eq('id', editingHeroId);
-      } else {
-        await supabase
-          .from('portfolio_heroimage')
-          .insert([{
-            image: imageUrl,
-            title: heroFormData.title || null,
-            order: heroFormData.order
-          }]);
+      const heroRes = await fetch('/api/hero-images', {
+        method: editingHeroId ? 'PUT' : 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          id: editingHeroId,
+          image: imageUrl,
+          title: heroFormData.title || null,
+          order: heroFormData.order,
+        }),
+      });
+
+      if (!heroRes.ok) {
+        const errorData = await heroRes.json().catch(() => ({}));
+        alert('Error al guardar la imagen: ' + (errorData.error || 'Error desconocido'));
+        return;
       }
 
       setHeroFormData({ title: '', order: 0 });
@@ -1179,7 +1176,11 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
 
   const handleDeleteHero = async (id: number) => {
     if (confirm('¿Estás seguro de eliminar esta imagen del Hero?')) {
-      await supabase.from('portfolio_heroimage').delete().eq('id', id);
+      const res = await fetch(`/api/hero-images?id=${id}`, { method: 'DELETE' });
+      if (!res.ok) {
+        alert('No se pudo eliminar la imagen.');
+        return;
+      }
       loadData();
     }
   };

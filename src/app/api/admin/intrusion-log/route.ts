@@ -33,6 +33,35 @@ const ALLOWLIST = (process.env.INTRUSION_ALLOWLIST || '')
  */
 const INTERNAL_SECRET = process.env.INTRUSION_LOG_SECRET || '';
 
+/**
+ * Lectura para el panel. Usa service_role, así la tabla puede tener RLS
+ * activo sin exponer IPs/user-agents a la anon key.
+ */
+export async function GET(request: NextRequest) {
+  const session = await auth().catch(() => null);
+  if (!session?.user) {
+    return NextResponse.json({ error: 'No autorizado' }, { status: 401 });
+  }
+
+  const limit = Math.min(
+    Math.max(Number(new URL(request.url).searchParams.get('limit')) || 100, 1),
+    500
+  );
+
+  const { data, error } = await supabase
+    .from('admin_intrusion_log')
+    .select('*')
+    .order('created_at', { ascending: false })
+    .limit(limit);
+
+  if (error) {
+    console.error('Error reading intrusion log:', error);
+    return NextResponse.json({ error: 'No se pudo leer el registro' }, { status: 500 });
+  }
+
+  return NextResponse.json(data || []);
+}
+
 type GeoCacheEntry = { location: IntrusionLocation | null; expires: number };
 const geoCache = new Map<string, GeoCacheEntry>();
 const GEO_CACHE_TTL_MS = 24 * 60 * 60 * 1000;

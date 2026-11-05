@@ -4,10 +4,19 @@ import { auth } from '@/lib/auth';
 
 export async function GET() {
   const supabase = createClient();
-  const { data, error } = await supabase
+  const session = await auth().catch(() => null);
+
+  let query = supabase
     .from('portfolio_testimonial')
     .select('*')
     .order('created_at', { ascending: false });
+
+  // El panel (con sesión) ve todos; el público solo los visibles.
+  if (!session?.user) {
+    query = query.eq('is_visible', true);
+  }
+
+  const { data, error } = await query;
 
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 500 });

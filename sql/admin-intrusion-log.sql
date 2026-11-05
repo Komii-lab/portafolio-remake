@@ -20,13 +20,11 @@ CREATE INDEX IF NOT EXISTS idx_intrusion_ip_path_created_at
 
 ALTER TABLE admin_intrusion_log ENABLE ROW LEVEL SECURITY;
 
+-- service_role omite RLS, así que no necesita política.
+-- El panel lee este log a través de una API route con service_role.
+-- No crear políticas abiertas: una política FOR ALL sin TO también aplica a anon.
 DROP POLICY IF EXISTS "Service role full access" ON admin_intrusion_log;
-CREATE POLICY "Service role full access" ON admin_intrusion_log
-  FOR ALL USING (true) WITH CHECK (true);
-
 DROP POLICY IF EXISTS "Authenticated users can read" ON admin_intrusion_log;
-CREATE POLICY "Authenticated users can read" ON admin_intrusion_log
-  FOR SELECT USING (auth.role() = 'authenticated');
 
 -- Retención: el API borra registros con más de 90 días de forma oportunista.
 -- Si prefieres una limpieza programada y tienes pg_cron habilitado:

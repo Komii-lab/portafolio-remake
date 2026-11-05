@@ -1,3 +1,6 @@
+-- NOTA: si site_events ya existía sin el UNIQUE, este script no lo agrega
+-- (CREATE TABLE IF NOT EXISTS no modifica tablas existentes).
+-- Ejecuta también sql/fix-database.sql para agregar el índice único y el RPC.
 CREATE TABLE IF NOT EXISTS site_events (
   id BIGSERIAL PRIMARY KEY,
   event TEXT NOT NULL,
