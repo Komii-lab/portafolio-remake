@@ -95,11 +95,18 @@ export default function HomePage() {
           .order('created_at', { ascending: false });
 
         if (!error && data) {
-          const sorted = [...data].sort((a, b) => {
-            if (a.featured && !b.featured) return -1;
-            if (!a.featured && b.featured) return 1;
-            return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
-          });
+          // La tarjeta grande de la portada es siempre Ventify (proyecto insignia).
+          // Las demás destacadas se ordenan por fecha de creación, de más reciente a más antigua.
+          const PRIMARY_FEATURED_PROJECT_ID = 6;
+          const featured = data.filter((project) => project.featured);
+          const primary = featured.find((project) => project.id === PRIMARY_FEATURED_PROJECT_ID) ?? featured[0];
+          const secondary = featured
+            .filter((project) => project.id !== primary?.id)
+            .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+          const rest = data
+            .filter((project) => !project.featured)
+            .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+          const sorted = primary ? [primary, ...secondary, ...rest] : [...secondary, ...rest];
           setFeaturedProjects(sorted.slice(0, 3));
         }
       } catch (err) {
