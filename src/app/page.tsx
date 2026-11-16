@@ -32,6 +32,7 @@ interface Project {
   created_at: string;
   images?: { image: string }[];
   content_structure?: {
+    official_logo?: string | null;
     sections?: Array<{
       enabled?: boolean;
       desktopImage?: string;
@@ -302,11 +303,20 @@ export default function HomePage() {
                       </span>
                     </div>
 
-                    <h3 className="font-heading text-2xl sm:text-3xl font-bold text-zinc-900 dark:text-zinc-50 group-hover:text-zinc-900 dark:group-hover:text-white transition-colors mb-2">
-                      {featuredProjects[0].title}
-                    </h3>
+                    <div className="flex items-center gap-3.5 mb-2.5">
+                      {featuredProjects[0].content_structure?.official_logo && (
+                        <img
+                          src={featuredProjects[0].content_structure.official_logo}
+                          alt={`Logo de ${featuredProjects[0].title}`}
+                          className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl object-contain bg-zinc-100 dark:bg-white/[0.06] border border-zinc-200 dark:border-white/10 p-1.5 shrink-0 shadow-sm"
+                        />
+                      )}
+                      <h3 className="font-heading text-2xl sm:text-3xl lg:text-4xl font-bold text-zinc-900 dark:text-zinc-50 group-hover:text-zinc-900 dark:group-hover:text-white transition-colors">
+                        {featuredProjects[0].title}
+                      </h3>
+                    </div>
 
-                    <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 line-clamp-2 leading-relaxed mb-6 font-normal">
+                    <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 line-clamp-2 lg:line-clamp-3 leading-relaxed mb-5 font-normal">
                       {featuredProjects[0].description}
                     </p>
 
@@ -349,9 +359,9 @@ export default function HomePage() {
 
                       return (
                         <div className="hidden lg:grid grid-cols-3 gap-3 mt-3">
-                          {extraImages.slice(0, 3).map((imgUrl, idx) => {
-                            const remainingCount = extraImages.length - 3;
-                            const isLastWithMore = idx === 2 && remainingCount > 0;
+                          {extraImages.slice(0, 6).map((imgUrl, idx) => {
+                            const remainingCount = extraImages.length - 6;
+                            const isLastWithMore = idx === 5 && remainingCount > 0;
                             return (
                               <div
                                 key={idx}

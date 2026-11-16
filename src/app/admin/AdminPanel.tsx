@@ -539,8 +539,11 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
     is_full_page: false,
     featured: false,
     display_sections: [] as string[],
+    official_logo: '',
     content_structure: {} as any,
   });
+  const [officialLogoFile, setOfficialLogoFile] = useState<File | null>(null);
+  const officialLogoInputRef = useRef<HTMLInputElement>(null);
   const [isCustomProjectType, setIsCustomProjectType] = useState(false);
   const [isSavingProject, setIsSavingProject] = useState(false);
   const isSavingProjectRef = useRef(false);
@@ -1102,9 +1105,16 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
         };
       }
 
+      let officialLogoUrl = (formData.official_logo || '').trim();
+      if (officialLogoFile) {
+        const uploadedLogo = await uploadFiles([officialLogoFile]);
+        if (uploadedLogo[0]) officialLogoUrl = uploadedLogo[0];
+      }
+
       contentStructure = {
         ...(contentStructure || {}),
         display_sections: formData.display_sections,
+        ...(officialLogoUrl ? { official_logo: officialLogoUrl } : { official_logo: null }),
       };
 
       const normalizedProjectType = formData.project_type.trim() || 'personal';
@@ -1183,7 +1193,8 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
         }
       }
 
-      setFormData({ title: '', description: '', link: '', github_link: '', technologies: '', status: 'COMPLETADO', project_type: 'personal', company: '', is_full_page: false, featured: false, display_sections: [], content_structure: {} });
+      setFormData({ title: '', description: '', link: '', github_link: '', technologies: '', status: 'COMPLETADO', project_type: 'personal', company: '', is_full_page: false, featured: false, display_sections: [], official_logo: '', content_structure: {} });
+      setOfficialLogoFile(null);
       setIsCustomProjectType(false);
       setImageUrls([]);
       setSelectedFiles([]);
@@ -1243,8 +1254,10 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
       is_full_page: isPage,
       featured: project.featured || false,
       display_sections: Array.isArray(project.content_structure?.display_sections) ? project.content_structure.display_sections : [],
+      official_logo: project.content_structure?.official_logo || '',
       content_structure: project.content_structure || {}
     });
+    setOfficialLogoFile(null);
     setIsCustomProjectType(false);
     setEditingId(project.id);
     setShowModal(true);
@@ -2305,7 +2318,8 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
               <button
                 onClick={() => {
                   setEditingId(null);
-                  setFormData({ title: '', description: '', link: '', github_link: '', technologies: '', status: 'COMPLETADO', project_type: 'personal', company: '', is_full_page: false, featured: false, display_sections: [], content_structure: {} });
+                  setFormData({ title: '', description: '', link: '', github_link: '', technologies: '', status: 'COMPLETADO', project_type: 'personal', company: '', is_full_page: false, featured: false, display_sections: [], official_logo: '', content_structure: {} });
+      setOfficialLogoFile(null);
                   setIsCustomProjectType(false);
                   setImageUrls([]);
                   setSelectedFiles([]);
@@ -2380,7 +2394,8 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
                       onClick={() => {
                         setShowModal(false);
                         setEditingId(null);
-                        setFormData({ title: '', description: '', link: '', github_link: '', technologies: '', status: 'COMPLETADO', project_type: 'personal', company: '', is_full_page: false, featured: false, display_sections: [], content_structure: {} });
+                        setFormData({ title: '', description: '', link: '', github_link: '', technologies: '', status: 'COMPLETADO', project_type: 'personal', company: '', is_full_page: false, featured: false, display_sections: [], official_logo: '', content_structure: {} });
+      setOfficialLogoFile(null);
                         setIsCustomProjectType(false);
                         setImageUrls([]);
                         setSelectedFiles([]);
@@ -2824,6 +2839,68 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
                               </div>
                             </div>
                           )}
+
+                          {/* Official Logo (for featured flagship card) */}
+                          <div className="mt-4 pt-3.5 border-t border-border-color">
+                            <div className="flex items-center justify-between mb-1.5">
+                              <label className={`text-xs font-semibold ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
+                                Logo Oficial <span className="text-[11px] font-normal text-text-muted">(opcional · portada)</span>
+                              </label>
+                              {(formData.official_logo || officialLogoFile) && (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setFormData({ ...formData, official_logo: '' });
+                                    setOfficialLogoFile(null);
+                                    if (officialLogoInputRef.current) officialLogoInputRef.current.value = '';
+                                  }}
+                                  className="text-[11px] text-red-400 hover:text-red-300 cursor-pointer"
+                                >
+                                  Quitar
+                                </button>
+                              )}
+                            </div>
+                            <div className="flex items-center gap-2">
+                              {(officialLogoFile || formData.official_logo) && (
+                                <img
+                                  src={officialLogoFile ? URL.createObjectURL(officialLogoFile) : formData.official_logo}
+                                  alt="Logo oficial"
+                                  className="w-9 h-9 rounded-lg object-contain bg-white/5 border border-border-color p-1 shrink-0"
+                                />
+                              )}
+                              <input
+                                type="url"
+                                value={formData.official_logo}
+                                onChange={(e) => {
+                                  setOfficialLogoFile(null);
+                                  setFormData({ ...formData, official_logo: e.target.value });
+                                }}
+                                placeholder="URL del logo (o sube uno)"
+                                className={`flex-1 min-w-0 px-3 py-2 text-xs ${
+                                  theme === 'dark' ? 'bg-[#0f1419]' : 'bg-white'
+                                } border border-border-color rounded-xl focus:outline-none focus:border-primary transition-all duration-200 ${
+                                  theme === 'dark' ? 'text-white placeholder-gray-500' : 'text-gray-900 placeholder-gray-400'
+                                }`}
+                              />
+                              <input
+                                ref={officialLogoInputRef}
+                                type="file"
+                                accept="image/png,image/jpeg,image/webp,image/svg+xml"
+                                onChange={(e) => {
+                                  const f = e.target.files?.[0];
+                                  if (f) setOfficialLogoFile(f);
+                                }}
+                                className="hidden"
+                              />
+                              <button
+                                type="button"
+                                onClick={() => officialLogoInputRef.current?.click()}
+                                className="px-3 py-2 rounded-xl bg-primary/10 hover:bg-primary/20 border border-primary/20 hover:border-primary/50 text-primary font-semibold text-xs transition-all shrink-0 cursor-pointer"
+                              >
+                                Subir
+                              </button>
+                            </div>
+                          </div>
                         </div>
                       </div>
                     </div>
@@ -2833,7 +2910,8 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
                       <button
                         type="button"
                         onClick={() => {
-                          setFormData({ title: '', description: '', link: '', github_link: '', technologies: '', status: 'COMPLETADO', project_type: 'personal', company: '', is_full_page: false, featured: false, display_sections: [], content_structure: {} });
+                          setFormData({ title: '', description: '', link: '', github_link: '', technologies: '', status: 'COMPLETADO', project_type: 'personal', company: '', is_full_page: false, featured: false, display_sections: [], official_logo: '', content_structure: {} });
+      setOfficialLogoFile(null);
                           setIsCustomProjectType(false);
                           setImageUrls([]);
                           setSelectedFiles([]);
