@@ -898,142 +898,112 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
     return () => window.removeEventListener('paste', onWindowPaste, true);
   }, [activeTab, editingId, pagePasteTarget]);
 
-  // Load data function
-  const loadData = async () => {
-    setLoading(true);
-    
-    let projectsList: Project[] = [];
-    try {
-      const res = await fetch('/api/projects');
-      if (res.ok) {
-        const json = await res.json();
-        if (Array.isArray(json?.data)) projectsList = json.data;
-      }
-    } catch {}
-
-    if (projectsList.length === 0) {
-      try {
-        const { data } = await supabase
-          .from('portfolio_project')
-          .select('*')
-          .order('created_at', { ascending: false });
-        if (data) projectsList = data;
-      } catch {}
+  // Load data function (parallel + silent background refresh by default)
+  const loadData = async (silent = true) => {
+    if (!silent) {
+      setLoading(true);
     }
 
-    let skillsList: Skill[] = [];
-    try {
-      const res = await fetch('/api/skills');
-      if (res.ok) {
-        const json = await res.json();
-        if (Array.isArray(json)) skillsList = json;
-      }
-    } catch {}
+    const [
+      projectsRes,
+      skillsRes,
+      heroRes,
+      contactsRes,
+      companiesRes,
+      testimonialsRes,
+      timelineRes,
+      cvRes,
+      intrusionRes,
+      analyticsRes,
+    ] = await Promise.allSettled([
+      (async () => {
+        let projectsList: Project[] = [];
+        try {
+          const res = await fetch('/api/projects');
+          if (res.ok) {
+            const json = await res.json();
+            if (Array.isArray(json?.data)) projectsList = json.data;
+          }
+        } catch {}
+        if (projectsList.length === 0) {
+          try {
+            const { data } = await supabase
+              .from('portfolio_project')
+              .select('*')
+              .order('created_at', { ascending: false });
+            if (data) projectsList = data;
+          } catch {}
+        }
+        return projectsList;
+      })(),
+      (async () => {
+        let skillsList: Skill[] = [];
+        try {
+          const res = await fetch('/api/skills');
+          if (res.ok) {
+            const json = await res.json();
+            if (Array.isArray(json)) skillsList = json;
+          }
+        } catch {}
+        if (skillsList.length === 0) {
+          try {
+            const { data } = await supabase
+              .from('portfolio_skill')
+              .select('*')
+              .order('category', { ascending: true });
+            if (data) skillsList = data;
+          } catch {}
+        }
+        return skillsList;
+      })(),
+      (async () => {
+        let heroList: HeroImage[] = [];
+        try {
+          const res = await fetch('/api/hero-images');
+          if (res.ok) {
+            const json = await res.json();
+            if (Array.isArray(json)) heroList = json;
+          }
+        } catch {}
+        if (heroList.length === 0) {
+          try {
+            const { data } = await supabase
+              .from('portfolio_heroimage')
+              .select('*')
+              .order('order', { ascending: true });
+            if (data) heroList = data;
+          } catch {}
+        }
+        return heroList;
+      })(),
+      fetch('/api/contact').then((r) => (r.ok ? r.json() : null)),
+      fetch('/api/companies').then((r) => (r.ok ? r.json() : null)),
+      fetch('/api/testimonials').then((r) => (r.ok ? r.json() : null)),
+      fetch('/api/timeline').then((r) => (r.ok ? r.json() : null)),
+      fetch('/api/cv').then((r) => (r.ok ? r.json() : null)),
+      fetch('/api/admin/intrusion-log?limit=100').then((r) => (r.ok ? r.json() : null)),
+      fetch('/api/analytics?days=30').then((r) => (r.ok ? r.json() : null)),
+    ]);
 
-    if (skillsList.length === 0) {
-      try {
-        const { data } = await supabase
-          .from('portfolio_skill')
-          .select('*')
-          .order('category', { ascending: true });
-        if (data) skillsList = data;
-      } catch {}
+    if (projectsRes.status === 'fulfilled') setProjects(projectsRes.value);
+    if (skillsRes.status === 'fulfilled') setSkills(skillsRes.value);
+    if (heroRes.status === 'fulfilled') setHeroImages(heroRes.value);
+    if (contactsRes.status === 'fulfilled' && contactsRes.value) setContacts(contactsRes.value);
+    if (companiesRes.status === 'fulfilled' && companiesRes.value) setCompanies(companiesRes.value);
+    if (testimonialsRes.status === 'fulfilled' && testimonialsRes.value) setTestimonials(testimonialsRes.value);
+    if (timelineRes.status === 'fulfilled' && timelineRes.value) setTimelineEvents(timelineRes.value);
+    if (cvRes.status === 'fulfilled' && cvRes.value?.url) setCurrentCvUrl(cvRes.value.url);
+    if (intrusionRes.status === 'fulfilled' && intrusionRes.value) setIntrusionLogs(intrusionRes.value);
+    if (analyticsRes.status === 'fulfilled' && analyticsRes.value) setSiteEvents(analyticsRes.value.events || []);
+
+    if (!silent) {
+      setLoading(false);
     }
-
-    let heroList: HeroImage[] = [];
-    try {
-      const res = await fetch('/api/hero-images');
-      if (res.ok) {
-        const json = await res.json();
-        if (Array.isArray(json)) heroList = json;
-      }
-    } catch {}
-
-    if (heroList.length === 0) {
-      try {
-        const { data } = await supabase
-          .from('portfolio_heroimage')
-          .select('*')
-          .order('order', { ascending: true });
-        if (data) heroList = data;
-      } catch {}
-    }
-
-    setProjects(projectsList);
-    setSkills(skillsList);
-    setHeroImages(heroList);
-    
-    try {
-      const contactsRes = await fetch('/api/contact');
-      if (contactsRes.ok) {
-        setContacts(await contactsRes.json());
-      }
-    } catch (e) {
-      console.error('Error loading contacts:', e);
-    }
-
-    try {
-      const companiesRes = await fetch('/api/companies');
-      if (companiesRes.ok) {
-        setCompanies(await companiesRes.json());
-      }
-    } catch (e) {
-      console.error('Error loading companies:', e);
-    }
-
-    try {
-      const testimonialsRes = await fetch('/api/testimonials');
-      if (testimonialsRes.ok) {
-        setTestimonials(await testimonialsRes.json());
-      }
-    } catch (e) {
-      console.error('Error loading testimonials:', e);
-    }
-
-    try {
-      const timelineRes = await fetch('/api/timeline');
-      if (timelineRes.ok) {
-        setTimelineEvents(await timelineRes.json());
-      }
-    } catch (e) {
-      console.error('Error loading timeline:', e);
-    }
-
-    try {
-      const cvRes = await fetch('/api/cv');
-      if (cvRes.ok) {
-        const cvData = await cvRes.json();
-        if (cvData?.url) setCurrentCvUrl(cvData.url);
-      }
-    } catch (e) {
-      console.error('Error loading CV:', e);
-    }
-
-    try {
-      const intrusionRes = await fetch('/api/admin/intrusion-log?limit=100');
-      if (intrusionRes.ok) {
-        setIntrusionLogs(await intrusionRes.json());
-      }
-    } catch (e) {
-      console.error('Error loading intrusion logs:', e);
-    }
-
-    try {
-      const res = await fetch('/api/analytics?days=30');
-      if (res.ok) {
-        const data = await res.json();
-        setSiteEvents(data.events || []);
-      }
-    } catch (e) {
-      console.error('Error loading site events:', e);
-    }
-    
-    setLoading(false);
   };
 
-  // Load data
+  // Load data on initial mount
   useEffect(() => {
-    loadData();
+    loadData(false);
   }, []);
 
   const reloadIntrusionLogs = async () => {
@@ -1273,7 +1243,7 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
       setAuthImages([]);
       setAuthNewImageUrl('');
       setAuthSelectedFiles([]);
-      await loadData();
+      void loadData(true);
       
       showFeedbackToast('success', wasEditing ? 'Proyecto actualizado exitosamente.' : 'Proyecto creado exitosamente.');
     } catch (error) {
@@ -6080,7 +6050,7 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
                           setCurrentCvUrl(data.url);
                           setCvFile(null);
                           if (cvFileInputRef.current) cvFileInputRef.current.value = '';
-                          await loadData();
+                          void loadData(true);
                           showFeedbackToast('success', 'CV actualizado exitosamente.');
                           uploaded = true;
                         }
@@ -6115,7 +6085,7 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
                           setCurrentCvUrl(data.url);
                           setCvFile(null);
                           if (cvFileInputRef.current) cvFileInputRef.current.value = '';
-                          await loadData();
+                          void loadData(true);
                           showFeedbackToast('success', 'CV actualizado exitosamente.');
                         } else {
                           const err = await res.json();
