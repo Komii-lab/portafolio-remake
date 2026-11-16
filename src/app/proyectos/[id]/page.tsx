@@ -215,7 +215,7 @@ export default function ProjectDetailPage() {
                   className="btn-theme-primary min-h-[42px] inline-flex items-center justify-center gap-2 font-semibold px-5 py-2.5 rounded-lg text-sm active:scale-95 shadow-sm"
                 >
                   <ExternalLink size={15} />
-                  <span>{language === 'es' ? 'Ver Demo en Vivo' : 'Live Demo'}</span>
+                  <span>{language === 'es' ? 'Visitar en Vivo' : 'Visit Live Site'}</span>
                 </a>
               )}
 

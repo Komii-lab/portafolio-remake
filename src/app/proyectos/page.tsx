@@ -227,7 +227,7 @@ export default function ProyectosPage() {
                                 href={project.link}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                aria-label="Demo en vivo"
+                                aria-label={language === 'es' ? 'Ver en vivo' : 'Live site'}
                                 className="min-w-[34px] min-h-[34px] flex items-center justify-center p-2 rounded-lg bg-black/80 backdrop-blur-md border border-white/10 text-zinc-300 hover:text-white transition-colors"
                               >
                                 <ExternalLink size={14} />
@@ -299,7 +299,7 @@ export default function ProyectosPage() {
                               rel="noopener noreferrer"
                               className="text-xs font-mono text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-300 transition-colors inline-flex items-center gap-1"
                             >
-                              <span>Demo</span>
+                              <span>{language === 'es' ? 'Ver en vivo' : 'Live'}</span>
                               <ExternalLink size={12} />
                             </a>
                           )}
@@ -353,7 +353,7 @@ export default function ProyectosPage() {
                                 href={project.link}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                aria-label="Demo en vivo"
+                                aria-label={language === 'es' ? 'Ver en vivo' : 'Live site'}
                                 className="min-w-[34px] min-h-[34px] flex items-center justify-center p-2 rounded-lg bg-black/80 backdrop-blur-md border border-white/10 text-zinc-300 hover:text-white transition-colors"
                               >
                                 <ExternalLink size={14} />
@@ -408,7 +408,7 @@ export default function ProyectosPage() {
                               rel="noopener noreferrer"
                               className="text-xs font-mono text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-300 transition-colors inline-flex items-center gap-1"
                             >
-                              <span>Demo</span>
+                              <span>{language === 'es' ? 'Ver en vivo' : 'Live'}</span>
                               <ExternalLink size={12} />
                             </a>
                           )}
@@ -585,7 +585,7 @@ export default function ProyectosPage() {
                           href={project.link}
                           target="_blank"
                           rel="noopener noreferrer"
-                          aria-label="Demo en vivo"
+                          aria-label={language === 'es' ? 'Ver en vivo' : 'Live site'}
                           className="min-w-[34px] min-h-[34px] flex items-center justify-center p-2 rounded-lg bg-black/80 backdrop-blur-md border border-white/10 text-zinc-300 hover:text-white transition-colors"
                         >
                           <ExternalLink size={14} />
@@ -644,7 +644,7 @@ export default function ProyectosPage() {
                         rel="noopener noreferrer"
                         className="text-xs font-mono text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-300 transition-colors inline-flex items-center gap-1"
                       >
-                        <span>Demo</span>
+                        <span>{language === 'es' ? 'Ver en vivo' : 'Live'}</span>
                         <ExternalLink size={12} />
                       </a>
                     )}
