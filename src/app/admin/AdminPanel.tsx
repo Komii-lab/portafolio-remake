@@ -507,6 +507,8 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
   // CV state
   const [cvFile, setCvFile] = useState<File | null>(null);
   const [cvUploading, setCvUploading] = useState(false);
+  const cvUploadingRef = useRef(false);
+  const cvFileInputRef = useRef<HTMLInputElement>(null);
   const [currentCvUrl, setCurrentCvUrl] = useState('/cv-marlon-pecho.pdf');
   const [cvPreviewUrl, setCvPreviewUrl] = useState('');
 
@@ -539,6 +541,10 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
     content_structure: {} as any,
   });
   const [isCustomProjectType, setIsCustomProjectType] = useState(false);
+  const [isSavingProject, setIsSavingProject] = useState(false);
+  const isSavingProjectRef = useRef(false);
+  const [feedbackToast, setFeedbackToast] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
+  const feedbackToastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [showModal, setShowModal] = useState(false);
   const [imageUrls, setImageUrls] = useState<string[]>([]);
@@ -1016,9 +1022,24 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
     return null;
   }
 
+  const showFeedbackToast = (type: 'success' | 'error', message: string) => {
+    if (feedbackToastTimerRef.current) {
+      clearTimeout(feedbackToastTimerRef.current);
+    }
+    setFeedbackToast({ type, message });
+    feedbackToastTimerRef.current = setTimeout(() => {
+      setFeedbackToast(null);
+    }, 4500);
+  };
+
   const handleSubmit = async (e?: React.FormEvent | React.MouseEvent) => {
     e?.preventDefault?.();
-    
+    if (isSavingProjectRef.current) return;
+
+    isSavingProjectRef.current = true;
+    setIsSavingProject(true);
+    const wasEditing = Boolean(editingId);
+
     const techArray = (formData.technologies || '').trim() 
       ? (formData.technologies || '').split(',').map(t => t.trim()).filter(t => t.length > 0)
       : [];
@@ -1178,16 +1199,20 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
       setAuthImages([]);
       setAuthNewImageUrl('');
       setAuthSelectedFiles([]);
-      loadData();
+      await loadData();
       
-      alert('Proyecto guardado exitosamente.');
+      showFeedbackToast('success', wasEditing ? 'Proyecto actualizado exitosamente.' : 'Proyecto creado exitosamente.');
     } catch (error) {
       console.error('Error saving project:', error);
       if (error instanceof Error) {
         console.error('Error message:', error.message);
       }
       console.error('Full error object:', JSON.stringify(error, null, 2));
-      alert('Error al guardar el proyecto. Revisa la consola para más detalles.');
+      const errMsg = error instanceof Error ? error.message : 'Error al guardar el proyecto.';
+      showFeedbackToast('error', `Error al guardar el proyecto: ${errMsg}`);
+    } finally {
+      isSavingProjectRef.current = false;
+      setIsSavingProject(false);
     }
   };
 
@@ -1724,6 +1749,34 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
         <div className="absolute -top-40 -right-40 w-80 h-80 bg-primary/5 rounded-full blur-3xl animate-pulse"></div>
         <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-secondary/5 rounded-full blur-3xl animate-pulse" style={{animationDelay: '1s'}}></div>
       </div>
+
+      {/* Global Feedback Toast */}
+      {feedbackToast && (
+        <div className="fixed top-4 right-4 z-[80] max-w-md w-[calc(100%-2rem)] sm:w-auto animate-fade-in">
+          <div
+            className={`flex items-center gap-3 px-4 py-3 rounded-2xl border shadow-2xl backdrop-blur-md text-sm font-semibold ${
+              feedbackToast.type === 'success'
+                ? 'bg-emerald-950/90 border-emerald-500/40 text-emerald-200'
+                : 'bg-red-950/90 border-red-500/40 text-red-200'
+            }`}
+          >
+            {feedbackToast.type === 'success' ? (
+              <CheckCircle2 size={18} className="text-emerald-400 shrink-0" />
+            ) : (
+              <X size={18} className="text-red-400 shrink-0" />
+            )}
+            <span className="flex-1">{feedbackToast.message}</span>
+            <button
+              type="button"
+              onClick={() => setFeedbackToast(null)}
+              className="p-1 rounded-lg hover:bg-white/10 transition-colors cursor-pointer"
+              aria-label="Cerrar notificación"
+            >
+              <X size={14} />
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Mobile overlay */}
       {sidebarOpen && (
@@ -2746,14 +2799,22 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
                       </button>
                       <button
                         type="submit"
-                        className="flex-1 lg:flex-initial lg:min-w-[200px] px-6 py-2.5 rounded-xl font-semibold shadow-lg transition-all duration-300 active:scale-98 cursor-pointer text-sm"
+                        disabled={isSavingProject}
+                        className="flex-1 lg:flex-initial lg:min-w-[200px] px-6 py-2.5 rounded-xl font-semibold shadow-lg transition-all duration-300 active:scale-98 cursor-pointer text-sm inline-flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
                         style={{
                           backgroundColor: themeSettings.primary_color,
                           color: themeSettings.primary_foreground,
                           boxShadow: `0 4px 20px ${themeSettings.primary_color}40`
                         }}
                       >
-                        {editingId ? 'Guardar Cambios' : 'Crear Proyecto'}
+                        {isSavingProject ? (
+                          <>
+                            <div className="w-4 h-4 border-2 border-current/30 border-t-current rounded-full animate-spin" />
+                            <span>Guardando...</span>
+                          </>
+                        ) : (
+                          <span>{editingId ? 'Guardar Cambios' : 'Crear Proyecto'}</span>
+                        )}
                       </button>
                     </div>
                   </form>
@@ -3825,15 +3886,25 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
                       <button
                         type="button"
                         onClick={handleSubmit}
-                        className="px-4 py-2 rounded-xl text-xs font-bold shadow-lg transition-all active:scale-95 flex items-center gap-1.5"
+                        disabled={isSavingProject}
+                        className="px-4 py-2 rounded-xl text-xs font-bold shadow-lg transition-all active:scale-95 flex items-center gap-1.5 disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
                         style={{
                           backgroundColor: themeSettings.primary_color,
                           color: themeSettings.primary_foreground,
                           boxShadow: `0 4px 14px ${themeSettings.primary_color}40`
                         }}
                       >
-                        <Save size={14} />
-                        <span>Guardar Cambios</span>
+                        {isSavingProject ? (
+                          <>
+                            <div className="w-3.5 h-3.5 border-2 border-current/30 border-t-current rounded-full animate-spin" />
+                            <span>Guardando...</span>
+                          </>
+                        ) : (
+                          <>
+                            <Save size={14} />
+                            <span>Guardar Cambios</span>
+                          </>
+                        )}
                       </button>
 
                       <button
@@ -4537,15 +4608,25 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
                     <button
                       type="button"
                       onClick={handleSubmit}
-                      className="w-full sm:flex-1 py-3.5 px-6 rounded-xl font-bold text-sm shadow-xl transition-all active:scale-95 cursor-pointer flex items-center justify-center gap-2"
+                      disabled={isSavingProject}
+                      className="w-full sm:flex-1 py-3.5 px-6 rounded-xl font-bold text-sm shadow-xl transition-all active:scale-95 cursor-pointer flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
                       style={{
                         backgroundColor: themeSettings.primary_color,
                         color: themeSettings.primary_foreground,
                         boxShadow: `0 4px 24px ${themeSettings.primary_color}40`
                       }}
                     >
-                      <Check size={18} />
-                      <span>Guardar Todos los Cambios en la Página</span>
+                      {isSavingProject ? (
+                        <>
+                          <div className="w-4 h-4 border-2 border-current/30 border-t-current rounded-full animate-spin" />
+                          <span>Guardando cambios...</span>
+                        </>
+                      ) : (
+                        <>
+                          <Check size={18} />
+                          <span>Guardar Todos los Cambios en la Página</span>
+                        </>
+                      )}
                     </button>
 
                     <button
@@ -5604,6 +5685,7 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
                 <div>
                   <label className={`block mb-2 font-semibold ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>Seleccionar archivo PDF</label>
                   <input
+                    ref={cvFileInputRef}
                     type="file"
                     accept=".pdf,application/pdf"
                     onChange={(e) => setCvFile(e.target.files?.[0] || null)}
@@ -5617,23 +5699,27 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
                 </div>
 
                 <button
+                  type="button"
                   onClick={async () => {
+                    if (cvUploadingRef.current) return;
+
                     if (!cvFile) {
-                      alert('Por favor selecciona un archivo PDF');
+                      showFeedbackToast('error', 'Por favor selecciona un archivo PDF.');
                       return;
                     }
 
                     const isPdf = cvFile.type === 'application/pdf' || cvFile.type === 'application/x-pdf' || cvFile.name.toLowerCase().endsWith('.pdf');
                     if (!isPdf) {
-                      alert('Solo se permiten archivos PDF');
+                      showFeedbackToast('error', 'Solo se permiten archivos PDF.');
                       return;
                     }
 
                     if (cvFile.size > 10 * 1024 * 1024) {
-                      alert('El archivo es demasiado grande. Máximo 10MB.');
+                      showFeedbackToast('error', 'El archivo es demasiado grande. Máximo 10MB.');
                       return;
                     }
 
+                    cvUploadingRef.current = true;
                     setCvUploading(true);
                     try {
                       let uploaded = false;
@@ -5650,8 +5736,9 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
                           const data = await res.json();
                           setCurrentCvUrl(data.url);
                           setCvFile(null);
-                          loadData();
-                          alert('CV actualizado exitosamente.');
+                          if (cvFileInputRef.current) cvFileInputRef.current.value = '';
+                          await loadData();
+                          showFeedbackToast('success', 'CV actualizado exitosamente.');
                           uploaded = true;
                         }
                       } catch (err) {
@@ -5684,21 +5771,23 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
                           const data = await res.json();
                           setCurrentCvUrl(data.url);
                           setCvFile(null);
-                          loadData();
-                          alert('CV actualizado exitosamente.');
+                          if (cvFileInputRef.current) cvFileInputRef.current.value = '';
+                          await loadData();
+                          showFeedbackToast('success', 'CV actualizado exitosamente.');
                         } else {
                           const err = await res.json();
-                          alert('Error: ' + (err.error || 'No se pudo actualizar el CV'));
+                          showFeedbackToast('error', err.error || 'No se pudo actualizar el CV.');
                         }
                       }
                     } catch (e) {
-                      alert('Error: ' + (e instanceof Error ? e.message : 'Error al actualizar el CV'));
+                      showFeedbackToast('error', e instanceof Error ? e.message : 'Error al actualizar el CV.');
                     } finally {
+                      cvUploadingRef.current = false;
                       setCvUploading(false);
                     }
                   }}
                   disabled={cvUploading}
-                  className="flex items-center justify-center gap-2 w-full px-6 py-4 rounded-xl font-semibold shadow-xl transition-all duration-300 disabled:opacity-50 cursor-pointer"
+                  className="flex items-center justify-center gap-2 w-full px-6 py-4 rounded-xl font-semibold shadow-xl transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                   style={{
                     backgroundColor: themeSettings.primary_color,
                     color: themeSettings.primary_foreground,
