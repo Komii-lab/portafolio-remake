@@ -315,6 +315,35 @@ export default function HomePage() {
                       )}
                       <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent pointer-events-none" />
                     </div>
+
+                    {/* Galería adicional SOLO para el proyecto principal (Ventify / featuredProjects[0]) en desktop */}
+                    {featuredProjects[0].images && featuredProjects[0].images.length > 1 && (
+                      <div className="hidden lg:grid grid-cols-3 gap-3 mt-3">
+                        {featuredProjects[0].images.slice(1, 4).map((imgObj, idx) => {
+                          const remainingCount = (featuredProjects[0].images?.length || 0) - 4;
+                          const isLastWithMore = idx === 2 && remainingCount > 0;
+                          return (
+                            <div
+                              key={idx}
+                              className="relative rounded-xl border border-zinc-200 dark:border-white/[0.08] bg-zinc-100 dark:bg-zinc-950 overflow-hidden aspect-[16/10] group-hover:border-zinc-300 dark:group-hover:border-white/15 transition-colors"
+                            >
+                              <img
+                                src={imgObj.image}
+                                alt={`${featuredProjects[0].title} vista ${idx + 2}`}
+                                className="w-full h-full object-cover object-top group-hover:scale-[1.03] transition-transform duration-500"
+                              />
+                              {isLastWithMore && (
+                                <div className="absolute inset-0 bg-black/60 backdrop-blur-[1px] flex items-center justify-center">
+                                  <span className="text-xs font-mono font-semibold text-white">
+                                    +{remainingCount}
+                                  </span>
+                                </div>
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
                   </div>
 
                   {/* Tech stack pills (máximo 3, limpias sin +N) */}

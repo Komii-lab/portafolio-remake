@@ -28,7 +28,7 @@ export default function ProyectosPage() {
   const { t, language } = useLanguage();
   const [projects, setProjects] = useState<Project[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [activeCategory, setActiveCategory] = useState<'all' | 'saas' | 'custom' | 'corporate'>('all');
+  const [activeCategory, setActiveCategory] = useState<string>('all');
 
   useEffect(() => {
     let ignore = false;
@@ -72,12 +72,21 @@ export default function ProyectosPage() {
     return 'corporate';
   };
 
+  const customProjectTypes = Array.from(
+    new Set(
+      projects
+        .map((p) => p.project_type)
+        .filter((t): t is string => Boolean(t) && t !== 'personal' && t !== 'company')
+    )
+  );
+
   const categories = [
     { id: 'all', label: language === 'es' ? 'Todos los Proyectos' : 'All Projects' },
     { id: 'saas', label: language === 'es' ? 'Productos SaaS' : 'SaaS Products' },
     { id: 'custom', label: language === 'es' ? 'Plataformas y E-commerce' : 'Platforms and E-commerce' },
     { id: 'corporate', label: language === 'es' ? 'Sitios Corporativos' : 'Corporate Sites' },
-  ] as const;
+    ...customProjectTypes.map((type) => ({ id: `type:${type}`, label: type })),
+  ];
 
   const containerVariants: Variants = {
     hidden: { opacity: 0 },
@@ -95,6 +104,9 @@ export default function ProyectosPage() {
 
   const filteredProjects = projects.filter(project => {
     if (activeCategory === 'all') return true;
+    if (activeCategory.startsWith('type:')) {
+      return project.project_type === activeCategory.slice(5);
+    }
     return getProjectCategory(project) === activeCategory;
   });
 
@@ -509,7 +521,11 @@ export default function ProyectosPage() {
                   <div className="p-5 sm:p-6">
                     <div className="flex items-center gap-2 mb-1.5">
                       <span className="text-[11px] font-mono text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">
-                        {project.company ? project.company : 'Proyecto'}
+                        {project.project_type && project.project_type !== 'personal' && project.project_type !== 'company'
+                          ? project.project_type
+                          : project.company
+                            ? project.company
+                            : 'Proyecto'}
                       </span>
                     </div>
 
