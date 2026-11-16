@@ -316,7 +316,13 @@ export default function HomePage() {
                       </h3>
                     </div>
 
-                    <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 line-clamp-2 lg:line-clamp-3 leading-relaxed mb-5 font-normal">
+                    <p
+                      className={`text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-5 font-normal ${
+                        featuredProjects[0].id === 6 || featuredProjects[0].title?.toLowerCase().includes('ventify')
+                          ? ''
+                          : 'line-clamp-2 lg:line-clamp-3'
+                      }`}
+                    >
                       {featuredProjects[0].description}
                     </p>
 
