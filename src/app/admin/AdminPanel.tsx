@@ -11,6 +11,7 @@ import { useSession, signOut } from 'next-auth/react';
 import Carousel from '@/components/Carousel';
 import { classifyIntrusion, LEVEL_LABEL, LEVEL_STYLE, type ThreatLevel } from '@/lib/intrusion-detection';
 import { type AdminTab, tabUrl } from '@/lib/admin-tabs';
+import { isAnalyticsIgnored, setAnalyticsIgnored } from '@/lib/analytics';
 // Navbar removed
 
 /**
@@ -559,6 +560,17 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
   const [pagePasteTarget, setPagePasteTarget] = useState<PagePasteTarget>('gallery');
   const projectFileInputRef = useRef<HTMLInputElement>(null);
   const pageEditorRef = useRef<HTMLDivElement>(null);
+
+  const [deviceExcluded, setDeviceExcluded] = useState(false);
+
+  useEffect(() => {
+    if (session?.user) {
+      setAnalyticsIgnored(true);
+      setDeviceExcluded(true);
+    } else {
+      setDeviceExcluded(isAnalyticsIgnored());
+    }
+  }, [session]);
 
   useEffect(() => {
     if (activeTab !== 'pages' || !editingId) return;
@@ -2176,8 +2188,59 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
             <div>
               <h2 className={`text-2xl font-bold mb-1 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>Actividad</h2>
               <p className={`text-sm ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
-                Visitas y eventos clave de los últimos 30 días. No se guardan IPs ni datos personales, y tus propias visitas/clics (con sesión de admin) no se cuentan.
+                Visitas y eventos clave de los últimos 30 días. No se guardan IPs ni datos personales, y tus propias visitas/clics (con sesión de admin o dispositivo excluido) no se cuentan.
               </p>
+
+              <div className={`mt-3 p-3.5 rounded-2xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+                theme === 'dark' ? 'bg-[#151c2c] border-primary/20' : 'bg-white border-blue-100'
+              }`}>
+                <div className="flex items-center gap-2.5 text-xs sm:text-sm">
+                  <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${deviceExcluded ? 'bg-emerald-400' : 'bg-amber-400'}`} />
+                  <span className={theme === 'dark' ? 'text-gray-200' : 'text-gray-800'}>
+                    {deviceExcluded
+                      ? 'Este navegador/dispositivo está excluido (tus visitas aquí no se cuentan aunque cierres sesión).'
+                      : 'Este navegador aún no está marcado como dispositivo propio.'}
+                  </span>
+                </div>
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const next = !deviceExcluded;
+                      setAnalyticsIgnored(next);
+                      setDeviceExcluded(next);
+                      showFeedbackToast('success', next ? 'Dispositivo excluido de las visitas.' : 'Exclusión desactivada en este dispositivo.');
+                    }}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors cursor-pointer ${
+                      deviceExcluded
+                        ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-300 hover:bg-emerald-500/25'
+                        : 'bg-primary text-white border-primary hover:bg-primary/90'
+                    }`}
+                  >
+                    {deviceExcluded ? 'Excluido ✓ (quitar)' : 'Excluir este dispositivo'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      const url = `${window.location.origin}/?ignore_analytics=1`;
+                      try {
+                        await navigator.clipboard.writeText(url);
+                        showFeedbackToast('success', 'Enlace copiado. Ábrelo una vez en tu celular u otro navegador para excluirlo.');
+                      } catch {
+                        showFeedbackToast('error', `Abre este enlace en tu otro dispositivo: ${url}`);
+                      }
+                    }}
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors cursor-pointer ${
+                      theme === 'dark'
+                        ? 'bg-white/5 border-white/10 text-gray-300 hover:bg-white/10 hover:text-white'
+                        : 'bg-gray-50 border-gray-200 text-gray-700 hover:bg-gray-100'
+                    }`}
+                  >
+                    <Copy size={13} className="text-primary" />
+                    <span>Copiar enlace para otro dispositivo</span>
+                  </button>
+                </div>
+              </div>
             </div>
 
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">

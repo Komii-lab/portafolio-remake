@@ -50,6 +50,11 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ success: true, ignored: 'admin-session' });
     }
 
+    // Excluir dispositivos marcados del dueño aunque haya expirado la sesión.
+    if (request.cookies.get('mp_analytics_ignore')?.value === '1') {
+      return NextResponse.json({ success: true, ignored: 'owner-device-cookie' });
+    }
+
     // Respetar Do Not Track / Global Privacy Control.
     if (request.headers.get('dnt') === '1' || request.headers.get('sec-gpc') === '1') {
       return NextResponse.json({ success: true, ignored: 'dnt' });

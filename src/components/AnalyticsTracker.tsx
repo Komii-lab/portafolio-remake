@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react';
 import { usePathname } from 'next/navigation';
-import { trackEvent } from '@/lib/analytics';
+import { setAnalyticsIgnored, trackEvent } from '@/lib/analytics';
 
 /**
  * Captura visitas de página y clics en enlaces clave (WhatsApp, CV, email)
@@ -13,6 +13,26 @@ export default function AnalyticsTracker() {
 
   // Visitas: una por navegación (no se ejecuta dentro del panel).
   useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      const ignoreParam = params.get('ignore_analytics');
+      if (ignoreParam === '1' || ignoreParam === 'true') {
+        setAnalyticsIgnored(true);
+        params.delete('ignore_analytics');
+        const nextSearch = params.toString();
+        const cleanUrl = `${window.location.pathname}${nextSearch ? `?${nextSearch}` : ''}${window.location.hash}`;
+        window.history.replaceState({}, '', cleanUrl);
+        return;
+      }
+      if (ignoreParam === '0' || ignoreParam === 'false') {
+        setAnalyticsIgnored(false);
+        params.delete('ignore_analytics');
+        const nextSearch = params.toString();
+        const cleanUrl = `${window.location.pathname}${nextSearch ? `?${nextSearch}` : ''}${window.location.hash}`;
+        window.history.replaceState({}, '', cleanUrl);
+      }
+    }
+
     if (pathname) trackEvent('page_view', pathname);
   }, [pathname]);
 
