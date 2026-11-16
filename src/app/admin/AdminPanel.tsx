@@ -32,7 +32,7 @@ interface Project {
   github_link?: string;
   technologies: string[];
   status: 'COMPLETADO' | 'EN DESARROLLO';
-  project_type: 'personal' | 'company';
+  project_type: string;
   company?: string;
   created_at: string;
   images?: { image: string }[];
@@ -532,12 +532,13 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
     github_link: '',
     technologies: '',
     status: 'COMPLETADO',
-    project_type: 'personal' as 'personal' | 'company',
+    project_type: 'personal' as string,
     company: '',
     is_full_page: false,
     featured: false,
     content_structure: {} as any,
   });
+  const [isCustomProjectType, setIsCustomProjectType] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [showModal, setShowModal] = useState(false);
   const [imageUrls, setImageUrls] = useState<string[]>([]);
@@ -560,7 +561,7 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
   // Filter & Search states for Projects
   const [projectSearchQuery, setProjectSearchQuery] = useState('');
   const [projectFilterStatus, setProjectFilterStatus] = useState<'all' | 'COMPLETADO' | 'EN DESARROLLO'>('all');
-  const [projectFilterType, setProjectFilterType] = useState<'all' | 'personal' | 'company'>('all');
+  const [projectFilterType, setProjectFilterType] = useState<string>('all');
   const [projectFilterFeatured, setProjectFilterFeatured] = useState<'all' | 'featured' | 'unfeatured'>('all');
 
   // Filter & Search states for Experience / Timeline
@@ -1078,6 +1079,7 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
         };
       }
 
+      const normalizedProjectType = formData.project_type.trim() || 'personal';
       if (editingId) {
         const response = await fetch('/api/projects', {
           method: 'PUT',
@@ -1090,8 +1092,8 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
             github_link: formData.github_link || null,
             technologies: techArray,
             status: formData.status,
-            project_type: formData.project_type,
-            company: formData.project_type === 'company' ? formData.company : null,
+            project_type: normalizedProjectType,
+            company: normalizedProjectType === 'company' ? formData.company : null,
             is_full_page: isPage,
             featured: formData.featured,
             content_structure: contentStructure
@@ -1112,8 +1114,8 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
             github_link: formData.github_link || null,
             technologies: techArray,
             status: formData.status,
-            project_type: formData.project_type,
-            company: formData.project_type === 'company' ? formData.company : null,
+            project_type: normalizedProjectType,
+            company: normalizedProjectType === 'company' ? formData.company : null,
             is_full_page: isPage,
             featured: formData.featured,
             content_structure: contentStructure,
@@ -1154,6 +1156,7 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
       }
 
       setFormData({ title: '', description: '', link: '', github_link: '', technologies: '', status: 'COMPLETADO', project_type: 'personal', company: '', is_full_page: false, featured: false, content_structure: {} });
+      setIsCustomProjectType(false);
       setImageUrls([]);
       setSelectedFiles([]);
       setEditingId(null);
@@ -1209,6 +1212,7 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
       featured: project.featured || false,
       content_structure: project.content_structure || {}
     });
+    setIsCustomProjectType(false);
     setEditingId(project.id);
     setShowModal(true);
 
@@ -1448,6 +1452,14 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
       alert('Presiona Ctrl+V (o Cmd+V) para pegar la imagen copiada en este modal.');
     }
   };
+
+  const customProjectTypes = Array.from(
+    new Set(
+      projects
+        .map((p) => p.project_type)
+        .filter((t): t is string => Boolean(t) && t !== 'personal' && t !== 'company')
+    )
+  );
 
   // Filtros del listado de proyectos (cálculo simple: no usar hooks aquí,
   // porque este punto se ejecuta después de returns condicionales).
@@ -2233,6 +2245,7 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
                 onClick={() => {
                   setEditingId(null);
                   setFormData({ title: '', description: '', link: '', github_link: '', technologies: '', status: 'COMPLETADO', project_type: 'personal', company: '', is_full_page: false, featured: false, content_structure: {} });
+                  setIsCustomProjectType(false);
                   setImageUrls([]);
                   setSelectedFiles([]);
                   setShowModal(true);
@@ -2251,15 +2264,16 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
 
             {/* Modal */}
             {showModal && (
-              <div className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/70 backdrop-blur-sm"
+              <div className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/75 backdrop-blur-md"
                 onClick={(e) => {
                   if (e.target === e.currentTarget) {
                     setShowModal(false);
                     setEditingId(null);
+                    setIsCustomProjectType(false);
                   }
                 }}
               >
-                <div className={`relative w-full sm:max-w-2xl max-h-[92dvh] sm:max-h-[88vh] flex flex-col rounded-t-3xl sm:rounded-2xl ${theme === 'dark' ? 'bg-[#151c2c] border border-primary/30' : 'bg-white border border-blue-200'} shadow-2xl overflow-hidden`}
+                <div className={`relative w-full sm:max-w-2xl lg:max-w-5xl xl:max-w-6xl max-h-[92dvh] lg:max-h-[90vh] flex flex-col rounded-t-3xl sm:rounded-2xl ${theme === 'dark' ? 'bg-[#131926] border border-primary/25' : 'bg-white border border-blue-200'} shadow-2xl overflow-hidden`}
                   onClick={(e) => e.stopPropagation()}
                   onPaste={handlePasteIntoProject}
                 >
@@ -2277,11 +2291,11 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
                   )}
 
                   {/* Modal Header */}
-                  <div className="flex items-center justify-between p-5 sm:p-6 border-b border-border-color shrink-0">
+                  <div className="flex items-center justify-between px-5 py-4 sm:px-6 sm:py-4 border-b border-border-color shrink-0">
                     <div className="flex items-center gap-3">
                       {editingId ? (
                         <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-yellow-500 to-orange-500 flex items-center justify-center shrink-0">
-                          <Edit2 size={20} className="text-white" />
+                          <Edit2 size={18} className="text-white" />
                         </div>
                       ) : (
                         <div
@@ -2295,358 +2309,444 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
                         </div>
                       )}
                       <div>
-                        <h2 className="text-xl sm:text-2xl font-bold">{editingId ? 'Editar Proyecto' : 'Nuevo Proyecto'}</h2>
-                        <p className="text-xs text-text-muted">Detalles y configuración del proyecto</p>
+                        <h2 className="text-lg sm:text-xl font-bold leading-tight">{editingId ? 'Editar Proyecto' : 'Nuevo Proyecto'}</h2>
+                        <p className="text-xs text-text-muted">Detalles, clasificación y galería multimedia</p>
                       </div>
                     </div>
 
                     <button
+                      type="button"
                       onClick={() => {
                         setShowModal(false);
                         setEditingId(null);
                         setFormData({ title: '', description: '', link: '', github_link: '', technologies: '', status: 'COMPLETADO', project_type: 'personal', company: '', is_full_page: false, featured: false, content_structure: {} });
+                        setIsCustomProjectType(false);
                         setImageUrls([]);
                         setSelectedFiles([]);
                       }}
-                      className="p-2 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-400 transition-colors"
+                      className="p-2 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-400 transition-colors cursor-pointer"
                       aria-label="Cerrar"
                     >
-                      <X size={20} />
+                      <X size={18} />
                     </button>
                   </div>
                   
                   <form onSubmit={handleSubmit} className="flex-1 flex flex-col min-h-0">
-                    <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-5">
-                    <div>
-                      <label className={`block mb-2 font-semibold ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'} flex items-center gap-2`}>
-                        <Tag size={16} className="text-primary" />
-                        Título
-                      </label>
-                      <input
-                        type="text"
-                        value={formData.title}
-                        onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                        className={`w-full px-4 py-3 ${theme === 'dark' ? 'bg-[#0f1419]' : 'bg-white'} border-2 border-primary/30 rounded-xl focus:outline-none focus:border-primary transition-all duration-300 ${theme === 'dark' ? 'text-white placeholder-gray-500' : 'text-gray-900 placeholder-gray-400'}`}
-                        placeholder="Nombre del proyecto"
-                        required
-                      />
-                    </div>
-                    
-                    <div>
-                      <label className={`block mb-2 font-semibold ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>Descripción</label>
-                      <textarea
-                        value={formData.description}
-                        onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                        className={`w-full px-4 py-3 ${theme === 'dark' ? 'bg-[#0f1419]' : 'bg-white'} border-2 border-primary/30 rounded-xl focus:outline-none focus:border-primary transition-all duration-300 ${theme === 'dark' ? 'text-white placeholder-gray-500' : 'text-gray-900 placeholder-gray-400'}`}
-                        rows={4}
-                        placeholder="Describe tu proyecto..."
-                        required
-                      />
-                    </div>
-                    
-                    <div>
-                      <label className={`block mb-2 font-semibold ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'} flex items-center gap-2`}>
-                        <ExternalLink size={16} className="text-primary" />
-                        Link (opcional)
-                      </label>
-                      <input
-                        type="url"
-                        value={formData.link}
-                        onChange={(e) => setFormData({ ...formData, link: e.target.value })}
-                        className={`w-full px-4 py-3 ${theme === 'dark' ? 'bg-[#0f1419]' : 'bg-white'} border-2 border-primary/30 rounded-xl focus:outline-none focus:border-primary transition-all duration-300 ${theme === 'dark' ? 'text-white placeholder-gray-500' : 'text-gray-900 placeholder-gray-400'}`}
-                        placeholder="https://ejemplo.com"
-                      />
-                    </div>
-                    
-                    <div>
-                      <label className={`block mb-2 font-semibold ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'} flex items-center gap-2`}>
-                        <Github size={16} className="text-primary" />
-                        Link de GitHub (opcional)
-                      </label>
-                      <input
-                        type="url"
-                        value={formData.github_link}
-                        onChange={(e) => setFormData({ ...formData, github_link: e.target.value })}
-                        className={`w-full px-4 py-3 ${theme === 'dark' ? 'bg-[#0f1419]' : 'bg-white'} border-2 border-primary/30 rounded-xl focus:outline-none focus:border-primary transition-all duration-300 ${theme === 'dark' ? 'text-white placeholder-gray-500' : 'text-gray-900 placeholder-gray-400'}`}
-                        placeholder="https://github.com/username/repo"
-                      />
-                    </div>
-                    
-                    <div>
-                      <label className={`block mb-2 font-semibold ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>Tecnologías</label>
-                      <input
-                        type="text"
-                        value={formData.technologies}
-                        onChange={(e) => setFormData({ ...formData, technologies: e.target.value })}
-                        className={`w-full px-4 py-3 ${theme === 'dark' ? 'bg-[#0f1419]' : 'bg-white'} border-2 border-primary/30 rounded-xl focus:outline-none focus:border-primary transition-all duration-300 ${theme === 'dark' ? 'text-white placeholder-gray-500' : 'text-gray-900 placeholder-gray-400'}`}
-                        placeholder="React, Node.js, PostgreSQL"
-                      />
-                    </div>
-                    
-                    <div>
-                      <label className={`block mb-2 font-semibold ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>Estado</label>
-                      <select
-                        value={formData.status}
-                        onChange={(e) => setFormData({ ...formData, status: e.target.value })}
-                        className={`w-full px-4 py-3 ${theme === 'dark' ? 'bg-[#0f1419]' : 'bg-white'} border-2 border-primary/30 rounded-xl focus:outline-none focus:border-primary transition-all duration-300 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}
-                      >
-                        <option value="COMPLETADO">Completado</option>
-                        <option value="EN DESARROLLO">En Progreso</option>
-                      </select>
-                    </div>
-
-                    <div>
-                      <label className={`block mb-2 font-semibold ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'} flex items-center gap-2`}>
-                        <FolderOpen size={16} className="text-primary" />
-                        Tipo de Proyecto
-                      </label>
-                      <select
-                        value={formData.project_type}
-                        onChange={(e) => setFormData({ ...formData, project_type: e.target.value as 'personal' | 'company' })}
-                        className={`w-full px-4 py-3 ${theme === 'dark' ? 'bg-[#0f1419]' : 'bg-white'} border-2 border-primary/30 rounded-xl focus:outline-none focus:border-primary transition-all duration-300 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}
-                      >
-                        <option value="personal">Personal</option>
-                        <option value="company">Empresa</option>
-                      </select>
-                    </div>
-
-                    {formData.project_type === 'company' && (
-                      <div>
-                        <label className={`block mb-2 font-semibold ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'} flex items-center gap-2`}>
-                          <Users size={16} className="text-primary" />
-                          Empresa
-                        </label>
-                        <input
-                          type="text"
-                          value={formData.company}
-                          onChange={(e) => setFormData({ ...formData, company: e.target.value })}
-                          list="companies-list"
-                          className={`w-full px-4 py-3 ${theme === 'dark' ? 'bg-[#0f1419]' : 'bg-white'} border-2 border-primary/30 rounded-xl focus:outline-none focus:border-primary transition-all duration-300 ${theme === 'dark' ? 'text-white placeholder-gray-500' : 'text-gray-900 placeholder-gray-400'}`}
-                          placeholder="Nombre de la empresa"
-                        />
-                    <datalist id="companies-list">
-                      {companies.map((c) => (
-                        <option key={c.id} value={c.name} />
-                      ))}
-                    </datalist>
-                      </div>
-                    )}
-
-                    <div>
-                      <div className="flex items-center justify-between mb-2">
-                        <label className={`font-semibold text-sm ${theme === 'dark' ? 'text-gray-200' : 'text-gray-800'} flex items-center gap-2`}>
-                          <ImageIcon size={18} className="text-primary" />
-                          <span>Galería de Imágenes</span>
-                          <span className="text-xs px-2 py-0.5 rounded-full bg-primary/15 text-primary font-mono font-medium">
-                            {imageUrls.length + selectedFiles.length} total
-                          </span>
-                        </label>
-                        {(imageUrls.length > 0 || selectedFiles.length > 0) && (
-                          <span className="text-xs text-text-secondary font-mono">
-                            {imageUrls.length} guardadas · {selectedFiles.length} por subir
-                          </span>
-                        )}
-                      </div>
-
-                      {/* Dropzone & Paste Area */}
-                      <div
-                        id="image-dropzone"
-                        onDragOver={(e) => { e.preventDefault(); e.stopPropagation(); setIsDraggingProjectImg(true); }}
-                        onDragLeave={(e) => { e.preventDefault(); e.stopPropagation(); setIsDraggingProjectImg(false); }}
-                        onDrop={(e) => {
-                          e.preventDefault();
-                          e.stopPropagation();
-                          setIsDraggingProjectImg(false);
-                          if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
-                            const incoming = Array.from(e.dataTransfer.files).filter(f => f.type.startsWith('image/'));
-                            if (incoming.length > 0) {
-                              setSelectedFiles(prev => [...prev, ...incoming]);
-                              setPasteSuccessNotice(`¡${incoming.length} imagen(es) agregada(s)!`);
-                              setTimeout(() => setPasteSuccessNotice(null), 3000);
-                            }
-                          }
-                        }}
-                        className={`p-4 sm:p-5 rounded-2xl border-2 border-dashed transition-all duration-200 text-center ${
-                          isDraggingProjectImg
-                            ? 'border-primary bg-primary/10 scale-[1.01]'
-                            : theme === 'dark'
-                              ? 'border-white/15 bg-white/[0.02] hover:border-primary/50 hover:bg-white/[0.04]'
-                              : 'border-blue-200 bg-blue-50/30 hover:border-primary/50 hover:bg-blue-50/60'
-                        }`}
-                      >
-                        <input
-                          ref={projectFileInputRef}
-                          type="file"
-                          multiple
-                          accept="image/jpeg,image/png,image/gif,image/webp"
-                          onChange={handleFileSelect}
-                          className="hidden"
-                        />
-
-                        <div className="flex flex-col items-center justify-center gap-2">
-                          <div className="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center text-primary">
-                            <Upload size={22} />
-                          </div>
+                    <div className="flex-1 overflow-y-auto lg:overflow-y-visible p-5 sm:p-6">
+                      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
+                        {/* Left Column: Project Details */}
+                        <div className="lg:col-span-7 space-y-4">
                           <div>
-                            <p className={`text-sm font-semibold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-                              Arrastra tus imágenes aquí o pégalas con <kbd className="px-1.5 py-0.5 rounded bg-primary/20 text-primary font-mono text-xs">Ctrl + V</kbd>
-                            </p>
-                            <p className={`text-xs mt-1 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`}>
-                              Puedes copiar imágenes desde cualquier página web o captura y pegarlas aquí directamente.
-                            </p>
+                            <label className={`block mb-1.5 text-xs sm:text-sm font-semibold ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'} flex items-center gap-2`}>
+                              <Tag size={15} className="text-primary" />
+                              Título
+                            </label>
+                            <input
+                              type="text"
+                              value={formData.title}
+                              onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                              className={`w-full px-3.5 py-2.5 text-sm ${theme === 'dark' ? 'bg-[#0f1419]' : 'bg-white'} border border-primary/25 rounded-xl focus:outline-none focus:border-primary transition-all duration-200 ${theme === 'dark' ? 'text-white placeholder-gray-500' : 'text-gray-900 placeholder-gray-400'}`}
+                              placeholder="Nombre del proyecto"
+                              required
+                            />
+                          </div>
+                          
+                          <div>
+                            <label className={`block mb-1.5 text-xs sm:text-sm font-semibold ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>Descripción</label>
+                            <textarea
+                              value={formData.description}
+                              onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                              className={`w-full px-3.5 py-2.5 text-sm ${theme === 'dark' ? 'bg-[#0f1419]' : 'bg-white'} border border-primary/25 rounded-xl focus:outline-none focus:border-primary transition-all duration-200 ${theme === 'dark' ? 'text-white placeholder-gray-500' : 'text-gray-900 placeholder-gray-400'} lg:h-[88px] resize-y lg:resize-none`}
+                              rows={4}
+                              placeholder="Describe tu proyecto..."
+                              required
+                            />
                           </div>
 
-                          <div className="flex flex-wrap items-center justify-center gap-2 mt-2">
-                            <button
-                              type="button"
-                              onClick={() => projectFileInputRef.current?.click()}
-                              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-primary text-white hover:bg-primary/90 transition-all shadow-md shadow-primary/20 active:scale-95 cursor-pointer"
-                            >
-                              <Plus size={14} />
-                              <span>Adjuntar archivos</span>
-                            </button>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                            <div>
+                              <label className={`block mb-1.5 text-xs sm:text-sm font-semibold ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'} flex items-center gap-1.5`}>
+                                <ExternalLink size={14} className="text-primary" />
+                                Link (opcional)
+                              </label>
+                              <input
+                                type="url"
+                                value={formData.link}
+                                onChange={(e) => setFormData({ ...formData, link: e.target.value })}
+                                className={`w-full px-3.5 py-2.5 text-sm ${theme === 'dark' ? 'bg-[#0f1419]' : 'bg-white'} border border-primary/25 rounded-xl focus:outline-none focus:border-primary transition-all duration-200 ${theme === 'dark' ? 'text-white placeholder-gray-500' : 'text-gray-900 placeholder-gray-400'}`}
+                                placeholder="https://ejemplo.com"
+                              />
+                            </div>
+                            
+                            <div>
+                              <label className={`block mb-1.5 text-xs sm:text-sm font-semibold ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'} flex items-center gap-1.5`}>
+                                <Github size={14} className="text-primary" />
+                                Link de GitHub (opcional)
+                              </label>
+                              <input
+                                type="url"
+                                value={formData.github_link}
+                                onChange={(e) => setFormData({ ...formData, github_link: e.target.value })}
+                                className={`w-full px-3.5 py-2.5 text-sm ${theme === 'dark' ? 'bg-[#0f1419]' : 'bg-white'} border border-primary/25 rounded-xl focus:outline-none focus:border-primary transition-all duration-200 ${theme === 'dark' ? 'text-white placeholder-gray-500' : 'text-gray-900 placeholder-gray-400'}`}
+                                placeholder="https://github.com/username/repo"
+                              />
+                            </div>
+                          </div>
+                          
+                          <div>
+                            <label className={`block mb-1.5 text-xs sm:text-sm font-semibold ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>Tecnologías</label>
+                            <input
+                              type="text"
+                              value={formData.technologies}
+                              onChange={(e) => setFormData({ ...formData, technologies: e.target.value })}
+                              className={`w-full px-3.5 py-2.5 text-sm ${theme === 'dark' ? 'bg-[#0f1419]' : 'bg-white'} border border-primary/25 rounded-xl focus:outline-none focus:border-primary transition-all duration-200 ${theme === 'dark' ? 'text-white placeholder-gray-500' : 'text-gray-900 placeholder-gray-400'}`}
+                              placeholder="React, Node.js, PostgreSQL"
+                            />
+                          </div>
 
-                            <button
-                              type="button"
-                              onClick={handlePasteFromClipboardBtn}
-                              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border transition-all active:scale-95 cursor-pointer ${
+                          <div className={`grid grid-cols-1 sm:grid-cols-2 ${formData.project_type === 'company' ? 'lg:grid-cols-3' : 'lg:grid-cols-2'} gap-3.5`}>
+                            <div>
+                              <label className={`block mb-1.5 text-xs sm:text-sm font-semibold ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>Estado</label>
+                              <select
+                                value={formData.status}
+                                onChange={(e) => setFormData({ ...formData, status: e.target.value })}
+                                className={`w-full px-3.5 py-2.5 text-sm ${theme === 'dark' ? 'bg-[#0f1419]' : 'bg-white'} border border-primary/25 rounded-xl focus:outline-none focus:border-primary transition-all duration-200 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}
+                              >
+                                <option value="COMPLETADO">Completado</option>
+                                <option value="EN DESARROLLO">En Progreso</option>
+                              </select>
+                            </div>
+
+                            <div>
+                              <label className={`block mb-1.5 text-xs sm:text-sm font-semibold ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'} flex items-center gap-1.5`}>
+                                <FolderOpen size={14} className="text-primary" />
+                                Tipo de Proyecto
+                              </label>
+                              {!isCustomProjectType ? (
+                                <select
+                                  value={formData.project_type}
+                                  onChange={(e) => {
+                                    const val = e.target.value;
+                                    if (val === '__new__') {
+                                      setIsCustomProjectType(true);
+                                      setFormData({ ...formData, project_type: '' });
+                                    } else {
+                                      setFormData({ ...formData, project_type: val });
+                                    }
+                                  }}
+                                  className={`w-full px-3.5 py-2.5 text-sm ${theme === 'dark' ? 'bg-[#0f1419]' : 'bg-white'} border border-primary/25 rounded-xl focus:outline-none focus:border-primary transition-all duration-200 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}
+                                >
+                                  <option value="personal">Personal</option>
+                                  <option value="company">Empresa</option>
+                                  {customProjectTypes.map((customType) => (
+                                    <option key={customType} value={customType}>
+                                      {customType}
+                                    </option>
+                                  ))}
+                                  <option value="__new__">+ Crear nuevo tipo...</option>
+                                </select>
+                              ) : (
+                                <div className="flex items-center gap-1.5">
+                                  <input
+                                    type="text"
+                                    value={formData.project_type}
+                                    onChange={(e) => setFormData({ ...formData, project_type: e.target.value })}
+                                    maxLength={20}
+                                    autoFocus
+                                    required
+                                    placeholder="Ej: Freelance, SaaS..."
+                                    className={`flex-1 min-w-0 px-3.5 py-2.5 text-sm ${theme === 'dark' ? 'bg-[#0f1419]' : 'bg-white'} border border-primary rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/25 transition-all duration-200 ${theme === 'dark' ? 'text-white placeholder-gray-500' : 'text-gray-900 placeholder-gray-400'}`}
+                                  />
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setIsCustomProjectType(false);
+                                      setFormData({ ...formData, project_type: 'personal' });
+                                    }}
+                                    title="Volver a tipos predefinidos"
+                                    className={`p-2.5 rounded-xl border transition-colors cursor-pointer shrink-0 ${
+                                      theme === 'dark'
+                                        ? 'bg-white/5 border-white/10 text-gray-300 hover:bg-white/10 hover:text-white'
+                                        : 'bg-gray-100 border-gray-200 text-gray-600 hover:bg-gray-200'
+                                    }`}
+                                  >
+                                    <X size={16} />
+                                  </button>
+                                </div>
+                              )}
+                            </div>
+
+                            {formData.project_type === 'company' && (
+                              <div>
+                                <label className={`block mb-1.5 text-xs sm:text-sm font-semibold ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'} flex items-center gap-1.5`}>
+                                  <Users size={14} className="text-primary" />
+                                  Empresa
+                                </label>
+                                <input
+                                  type="text"
+                                  value={formData.company}
+                                  onChange={(e) => setFormData({ ...formData, company: e.target.value })}
+                                  list="companies-list"
+                                  className={`w-full px-3.5 py-2.5 text-sm ${theme === 'dark' ? 'bg-[#0f1419]' : 'bg-white'} border border-primary/25 rounded-xl focus:outline-none focus:border-primary transition-all duration-200 ${theme === 'dark' ? 'text-white placeholder-gray-500' : 'text-gray-900 placeholder-gray-400'}`}
+                                  placeholder="Nombre de la empresa"
+                                />
+                                <datalist id="companies-list">
+                                  {companies.map((c) => (
+                                    <option key={c.id} value={c.name} />
+                                  ))}
+                                </datalist>
+                              </div>
+                            )}
+                          </div>
+
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                            <label className={`flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition-colors ${
+                              theme === 'dark'
+                                ? 'bg-white/[0.03] border-white/10 hover:border-primary/40'
+                                : 'bg-gray-50 border-gray-200 hover:border-primary/40'
+                            }`}>
+                              <input
+                                type="checkbox"
+                                checked={formData.is_full_page}
+                                onChange={(e) => setFormData({ ...formData, is_full_page: e.target.checked })}
+                                className="form-checkbox h-4 w-4 text-primary rounded transition-all duration-200 cursor-pointer"
+                              />
+                              <span className={`font-semibold text-xs sm:text-sm ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
+                                ¿Es una página completa?
+                              </span>
+                            </label>
+
+                            <label
+                              htmlFor="featured-checkbox"
+                              className={`flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition-colors ${
                                 theme === 'dark'
-                                  ? 'bg-white/5 border-white/10 text-gray-300 hover:bg-white/10 hover:text-white'
-                                  : 'bg-white border-blue-200 text-gray-700 hover:bg-blue-50'
+                                  ? 'bg-white/[0.03] border-white/10 hover:border-amber-400/40'
+                                  : 'bg-gray-50 border-gray-200 hover:border-amber-400/40'
                               }`}
                             >
-                              <Clipboard size={14} className="text-primary" />
-                              <span>Pegar del portapapeles</span>
+                              <input
+                                type="checkbox"
+                                id="featured-checkbox"
+                                checked={formData.featured}
+                                onChange={(e) => {
+                                  const willBeFeatured = e.target.checked;
+                                  if (willBeFeatured) {
+                                    const count = projects.filter(p => p.featured && p.id !== editingId).length;
+                                    if (count >= 3) {
+                                      alert('Ya hay 3 proyectos destacados. Desmarca uno en la lista antes de destacar este.');
+                                      return;
+                                    }
+                                  }
+                                  setFormData({ ...formData, featured: willBeFeatured });
+                                }}
+                                className="form-checkbox h-4 w-4 text-amber-400 rounded transition-all duration-200 cursor-pointer"
+                              />
+                              <span className={`font-semibold text-xs sm:text-sm ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
+                                Destacar en Portada ({projects.filter(p => p.featured && p.id !== editingId).length}/3)
+                              </span>
+                            </label>
+                          </div>
+                        </div>
+
+                        {/* Right Column: Media & Gallery */}
+                        <div className={`lg:col-span-5 lg:p-4 lg:rounded-2xl lg:border ${
+                          theme === 'dark' ? 'lg:bg-[#0f1419]/60 lg:border-white/10' : 'lg:bg-slate-50/70 lg:border-blue-100'
+                        }`}>
+                          <div className="flex items-center justify-between mb-2.5">
+                            <label className={`font-semibold text-xs sm:text-sm ${theme === 'dark' ? 'text-gray-200' : 'text-gray-800'} flex items-center gap-2`}>
+                              <ImageIcon size={16} className="text-primary" />
+                              <span>Galería de Imágenes</span>
+                              <span className="text-xs px-2 py-0.5 rounded-full bg-primary/15 text-primary font-mono font-medium">
+                                {imageUrls.length + selectedFiles.length}
+                              </span>
+                            </label>
+                            {(imageUrls.length > 0 || selectedFiles.length > 0) && (
+                              <span className="text-[11px] text-text-secondary font-mono">
+                                {imageUrls.length} guardadas · {selectedFiles.length} nuevas
+                              </span>
+                            )}
+                          </div>
+
+                          {/* Dropzone & Paste Area */}
+                          <div
+                            id="image-dropzone"
+                            onDragOver={(e) => { e.preventDefault(); e.stopPropagation(); setIsDraggingProjectImg(true); }}
+                            onDragLeave={(e) => { e.preventDefault(); e.stopPropagation(); setIsDraggingProjectImg(false); }}
+                            onDrop={(e) => {
+                              e.preventDefault();
+                              e.stopPropagation();
+                              setIsDraggingProjectImg(false);
+                              if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+                                const incoming = Array.from(e.dataTransfer.files).filter(f => f.type.startsWith('image/'));
+                                if (incoming.length > 0) {
+                                  setSelectedFiles(prev => [...prev, ...incoming]);
+                                  setPasteSuccessNotice(`¡${incoming.length} imagen(es) agregada(s)!`);
+                                  setTimeout(() => setPasteSuccessNotice(null), 3000);
+                                }
+                              }
+                            }}
+                            className={`p-4 rounded-2xl border-2 border-dashed transition-all duration-200 text-center ${
+                              isDraggingProjectImg
+                                ? 'border-primary bg-primary/10 scale-[1.01]'
+                                : theme === 'dark'
+                                  ? 'border-white/15 bg-white/[0.02] hover:border-primary/50 hover:bg-white/[0.04]'
+                                  : 'border-blue-200 bg-blue-50/30 hover:border-primary/50 hover:bg-blue-50/60'
+                            }`}
+                          >
+                            <input
+                              ref={projectFileInputRef}
+                              type="file"
+                              multiple
+                              accept="image/jpeg,image/png,image/gif,image/webp"
+                              onChange={handleFileSelect}
+                              className="hidden"
+                            />
+
+                            <div className="flex flex-col items-center justify-center gap-2">
+                              <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary">
+                                <Upload size={20} />
+                              </div>
+                              <div>
+                                <p className={`text-xs sm:text-sm font-semibold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+                                  Arrastra imágenes o pega con <kbd className="px-1.5 py-0.5 rounded bg-primary/20 text-primary font-mono text-[11px]">Ctrl + V</kbd>
+                                </p>
+                                <p className={`text-[11px] mt-0.5 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`}>
+                                  JPG, PNG, GIF o WebP desde archivo o portapapeles.
+                                </p>
+                              </div>
+
+                              <div className="flex flex-wrap items-center justify-center gap-2 mt-1">
+                                <button
+                                  type="button"
+                                  onClick={() => projectFileInputRef.current?.click()}
+                                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-primary text-white hover:bg-primary/90 transition-all shadow-md shadow-primary/20 active:scale-95 cursor-pointer"
+                                >
+                                  <Plus size={14} />
+                                  <span>Adjuntar archivos</span>
+                                </button>
+
+                                <button
+                                  type="button"
+                                  onClick={handlePasteFromClipboardBtn}
+                                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all active:scale-95 cursor-pointer ${
+                                    theme === 'dark'
+                                      ? 'bg-white/5 border-white/10 text-gray-300 hover:bg-white/10 hover:text-white'
+                                      : 'bg-white border-blue-200 text-gray-700 hover:bg-blue-50'
+                                  }`}
+                                >
+                                  <Clipboard size={13} className="text-primary" />
+                                  <span>Pegar</span>
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+
+                          {/* URL direct input */}
+                          <div className="flex items-center gap-2 mt-3">
+                            <input
+                              type="url"
+                              value={newImageUrl}
+                              onChange={(e) => setNewImageUrl(e.target.value)}
+                              onKeyDown={(e) => {
+                                if (e.key === 'Enter') {
+                                  e.preventDefault();
+                                  addImageUrl();
+                                }
+                              }}
+                              placeholder="O pega un enlace directo (https://.../foto.webp)"
+                              className={`flex-1 min-w-0 px-3 py-2 text-xs ${
+                                theme === 'dark' ? 'bg-[#0f1419]' : 'bg-white'
+                              } border border-border-color rounded-xl focus:outline-none focus:border-primary transition-all duration-200 ${
+                                theme === 'dark' ? 'text-white placeholder-gray-500' : 'text-gray-900 placeholder-gray-400'
+                              }`}
+                            />
+                            <button
+                              type="button"
+                              onClick={addImageUrl}
+                              className="px-3 py-2 rounded-xl bg-primary/10 hover:bg-primary/20 border border-primary/20 hover:border-primary/50 text-primary font-semibold text-xs transition-all duration-200 shrink-0 flex items-center gap-1 cursor-pointer"
+                            >
+                              <Plus size={13} />
+                              <span>Agregar</span>
                             </button>
                           </div>
-                        </div>
-                      </div>
 
-                      {/* URL direct input */}
-                      <div className="flex items-center gap-2 mt-3">
-                        <input
-                          type="url"
-                          value={newImageUrl}
-                          onChange={(e) => setNewImageUrl(e.target.value)}
-                          onKeyDown={(e) => {
-                            if (e.key === 'Enter') {
-                              e.preventDefault();
-                              addImageUrl();
-                            }
-                          }}
-                          placeholder="O escribe/pega un enlace directo (ej: https://.../foto.webp)"
-                          className={`flex-1 px-4 py-2.5 text-xs sm:text-sm ${
-                            theme === 'dark' ? 'bg-[#0f1419]' : 'bg-white'
-                          } border border-border-color rounded-xl focus:outline-none focus:border-primary transition-all duration-300 ${
-                            theme === 'dark' ? 'text-white placeholder-gray-500' : 'text-gray-900 placeholder-gray-400'
-                          }`}
-                        />
-                        <button
-                          type="button"
-                          onClick={addImageUrl}
-                          className="px-4 py-2.5 rounded-xl bg-primary/10 hover:bg-primary/20 border border-primary/20 hover:border-primary/50 text-primary font-semibold text-xs sm:text-sm transition-all duration-300 shrink-0 flex items-center gap-1 cursor-pointer"
-                        >
-                          <Plus size={14} />
-                          <span>Agregar</span>
-                        </button>
-                      </div>
+                          {/* Carousel of existing images (mobile only to keep desktop scroll-free) */}
+                          {imageUrls.length > 1 && (
+                            <div className="mt-4 lg:hidden">
+                              <p className={`text-xs font-medium mb-1.5 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>Vista previa en carrusel:</p>
+                              <Carousel images={imageUrls} />
+                            </div>
+                          )}
 
-                      {/* Carousel of existing images */}
-                      {imageUrls.length > 1 && (
-                        <div className="mt-4">
-                          <p className={`text-xs font-medium mb-1.5 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>Vista previa en carrusel:</p>
-                          <Carousel images={imageUrls} />
-                        </div>
-                      )}
-
-                      {/* Thumbnails Grid: Staged files + Saved URLs */}
-                      {(imageUrls.length > 0 || selectedFiles.length > 0) && (
-                        <div className="mt-4">
-                          <p className={`text-xs font-semibold mb-2 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
-                            Imágenes preparadas ({imageUrls.length + selectedFiles.length}):
-                          </p>
-                          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 max-h-60 overflow-y-auto p-1">
-                            {/* Saved / remote images */}
-                            {imageUrls.map((url, index) => (
-                              <div
-                                key={`url-${index}`}
-                                className="relative group rounded-xl overflow-hidden border border-primary/30 bg-black/40 aspect-video flex items-center justify-center shadow-md"
-                              >
-                                <img src={url} alt={`Imagen ${index + 1}`} className="w-full h-full object-cover" />
-                                <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-black/60 opacity-90 group-hover:opacity-100 transition-opacity p-2 flex flex-col justify-between">
-                                  <div className="flex items-center justify-between">
-                                    <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-primary/80 text-white">
-                                      Guardada
-                                    </span>
-                                    <button
-                                      type="button"
-                                      onClick={() => removeImageUrl(index)}
-                                      className="w-6 h-6 rounded-md bg-red-500/90 hover:bg-red-600 text-white flex items-center justify-center transition-colors shadow-sm cursor-pointer"
-                                      title="Quitar imagen"
-                                    >
-                                      <Trash2 size={12} />
-                                    </button>
+                          {/* Thumbnails Grid: Staged files + Saved URLs */}
+                          {(imageUrls.length > 0 || selectedFiles.length > 0) && (
+                            <div className="mt-3">
+                              <p className={`text-xs font-semibold mb-2 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
+                                Imágenes preparadas ({imageUrls.length + selectedFiles.length}):
+                              </p>
+                              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-2 gap-2 max-h-60 lg:max-h-52 overflow-y-auto p-0.5">
+                                {/* Saved / remote images */}
+                                {imageUrls.map((url, index) => (
+                                  <div
+                                    key={`url-${index}`}
+                                    className="relative group rounded-xl overflow-hidden border border-primary/30 bg-black/40 aspect-video flex items-center justify-center shadow-sm"
+                                  >
+                                    <img src={url} alt={`Imagen ${index + 1}`} className="w-full h-full object-cover" />
+                                    <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-black/60 opacity-90 group-hover:opacity-100 transition-opacity p-2 flex flex-col justify-between">
+                                      <div className="flex items-center justify-between">
+                                        <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-primary/80 text-white">
+                                          Guardada
+                                        </span>
+                                        <button
+                                          type="button"
+                                          onClick={() => removeImageUrl(index)}
+                                          className="w-6 h-6 rounded-md bg-red-500/90 hover:bg-red-600 text-white flex items-center justify-center transition-colors shadow-sm cursor-pointer"
+                                          title="Quitar imagen"
+                                        >
+                                          <Trash2 size={12} />
+                                        </button>
+                                      </div>
+                                      <p className="text-[10px] text-gray-300 font-mono truncate" title={url}>
+                                        {url.split('/').pop() || `img-${index + 1}`}
+                                      </p>
+                                    </div>
                                   </div>
-                                  <p className="text-[10px] text-gray-300 font-mono truncate" title={url}>
-                                    {url.split('/').pop() || `img-${index + 1}`}
-                                  </p>
-                                </div>
+                                ))}
+
+                                {/* Locally queued files (attached or pasted) */}
+                                {selectedFiles.map((file, index) => (
+                                  <LocalFileThumbnail
+                                    key={`file-${index}-${file.name}`}
+                                    file={file}
+                                    onRemove={() => removeSelectedFile(index)}
+                                  />
+                                ))}
                               </div>
-                            ))}
-
-                            {/* Locally queued files (attached or pasted) */}
-                            {selectedFiles.map((file, index) => (
-                              <LocalFileThumbnail
-                                key={`file-${index}-${file.name}`}
-                                file={file}
-                                onRemove={() => removeSelectedFile(index)}
-                              />
-                            ))}
-                          </div>
+                            </div>
+                          )}
                         </div>
-                      )}
-                    </div>
-
-                    <div className="flex items-center gap-3">
-                      <input
-                        type="checkbox"
-                        checked={formData.is_full_page}
-                        onChange={(e) => setFormData({ ...formData, is_full_page: e.target.checked })}
-                        className="form-checkbox h-5 w-5 text-primary transition-all duration-300"
-                      />
-                      <label className={`font-semibold ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>¿Es una página completa?</label>
-                    </div>
-
-                    <div className="flex items-center gap-3 p-3 rounded-xl bg-white/5 border border-white/10">
-                      <input
-                        type="checkbox"
-                        id="featured-checkbox"
-                        checked={formData.featured}
-                        onChange={(e) => {
-                          const willBeFeatured = e.target.checked;
-                          if (willBeFeatured) {
-                            const count = projects.filter(p => p.featured && p.id !== editingId).length;
-                            if (count >= 3) {
-                              alert('Ya hay 3 proyectos destacados. Desmarca uno en la lista antes de destacar este.');
-                              return;
-                            }
-                          }
-                          setFormData({ ...formData, featured: willBeFeatured });
-                        }}
-                        className="form-checkbox h-5 w-5 text-amber-400 transition-all duration-300 cursor-pointer"
-                      />
-                      <label htmlFor="featured-checkbox" className={`font-semibold cursor-pointer text-sm ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
-                        Destacar en Portada (Máximo 3 en inicio: {projects.filter(p => p.featured && p.id !== editingId).length}/3 ocupados)
-                      </label>
-                    </div>
-
+                      </div>
                     </div>
 
                     {/* Fixed Action Footer */}
-                    <div className="p-4 sm:p-5 border-t border-border-color shrink-0 bg-surface/80 backdrop-blur-md flex items-center gap-3">
+                    <div className="px-5 py-3.5 sm:px-6 sm:py-4 border-t border-border-color shrink-0 bg-surface/80 backdrop-blur-md flex items-center justify-end gap-3">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setFormData({ title: '', description: '', link: '', github_link: '', technologies: '', status: 'COMPLETADO', project_type: 'personal', company: '', is_full_page: false, featured: false, content_structure: {} });
+                          setIsCustomProjectType(false);
+                          setImageUrls([]);
+                          setSelectedFiles([]);
+                          setEditingId(null);
+                          setShowModal(false);
+                        }}
+                        className="px-5 py-2.5 rounded-xl bg-tag-bg border border-border-color text-text-secondary hover:bg-hover-bg transition-all text-sm font-medium cursor-pointer"
+                      >
+                        Cancelar
+                      </button>
                       <button
                         type="submit"
-                        className="flex-1 px-6 py-3 rounded-xl font-semibold shadow-lg transition-all duration-300 active:scale-98 cursor-pointer"
+                        className="flex-1 lg:flex-initial lg:min-w-[200px] px-6 py-2.5 rounded-xl font-semibold shadow-lg transition-all duration-300 active:scale-98 cursor-pointer text-sm"
                         style={{
                           backgroundColor: themeSettings.primary_color,
                           color: themeSettings.primary_foreground,
@@ -2654,19 +2754,6 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
                         }}
                       >
                         {editingId ? 'Guardar Cambios' : 'Crear Proyecto'}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setFormData({ title: '', description: '', link: '', github_link: '', technologies: '', status: 'COMPLETADO', project_type: 'personal', company: '', is_full_page: false, featured: false, content_structure: {} });
-                          setImageUrls([]);
-                          setSelectedFiles([]);
-                          setEditingId(null);
-                          setShowModal(false);
-                        }}
-                        className="px-5 py-3 rounded-xl bg-tag-bg border border-border-color text-text-secondary hover:bg-hover-bg transition-all text-sm font-medium"
-                      >
-                        Cancelar
                       </button>
                     </div>
                   </form>
@@ -2745,6 +2832,11 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
                     <option value="all">Tipo: Todos</option>
                     <option value="personal">Personales</option>
                     <option value="company">Empresa</option>
+                    {customProjectTypes.map((customType) => (
+                      <option key={customType} value={customType}>
+                        {customType}
+                      </option>
+                    ))}
                   </select>
 
                   {/* Featured filter */}
@@ -2837,9 +2929,13 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
                         <span className="px-2.5 py-0.5 bg-purple-500/20 text-purple-300 border border-purple-500/30 text-xs rounded-full font-medium">
                           {project.company ? `Empresa: ${project.company}` : 'Empresa'}
                         </span>
-                      ) : (
+                      ) : project.project_type === 'personal' ? (
                         <span className="px-2.5 py-0.5 bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 text-xs rounded-full font-medium">
                           Personal
+                        </span>
+                      ) : (
+                        <span className="px-2.5 py-0.5 bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 text-xs rounded-full font-medium">
+                          {project.project_type}
                         </span>
                       )}
                       {project.is_full_page && (

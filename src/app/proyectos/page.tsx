@@ -17,7 +17,7 @@ interface Project {
   github_link?: string;
   technologies: string[];
   status: 'COMPLETADO' | 'EN DESARROLLO';
-  project_type: 'personal' | 'company';
+  project_type: string;
   company?: string;
   created_at: string;
   images?: { image: string }[];

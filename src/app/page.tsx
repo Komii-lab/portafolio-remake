@@ -27,7 +27,7 @@ interface Project {
   github_link?: string;
   technologies: string[];
   status: 'COMPLETADO' | 'EN DESARROLLO';
-  project_type: 'personal' | 'company';
+  project_type: string;
   company?: string;
   created_at: string;
   images?: { image: string }[];
@@ -282,7 +282,9 @@ export default function HomePage() {
                       <span className="text-xs font-mono uppercase tracking-wider text-zinc-500 dark:text-zinc-400 font-medium">
                         {featuredProjects[0].project_type === 'company'
                           ? (featuredProjects[0].company || 'Cliente')
-                          : 'SaaS Propio · En Producción'}
+                          : featuredProjects[0].project_type === 'personal'
+                            ? 'SaaS Propio · En Producción'
+                            : featuredProjects[0].project_type}
                       </span>
                       <span className="text-xs text-zinc-500 dark:text-zinc-400 group-hover:text-zinc-900 dark:group-hover:text-white transition-colors flex items-center gap-1 font-medium">
                         <span>Ver caso</span>
@@ -345,7 +347,9 @@ export default function HomePage() {
                         <span className="text-[11px] font-mono uppercase tracking-wider text-zinc-500 dark:text-zinc-400 font-medium">
                           {project.project_type === 'company'
                             ? (project.company || 'Cliente')
-                            : 'Plataforma Web'}
+                            : project.project_type === 'personal'
+                              ? 'Plataforma Web'
+                              : project.project_type}
                         </span>
                         <span className="text-xs text-zinc-500 dark:text-zinc-400 group-hover:text-zinc-900 dark:group-hover:text-white transition-colors flex items-center gap-1 font-medium">
                           <span>Ver caso</span>

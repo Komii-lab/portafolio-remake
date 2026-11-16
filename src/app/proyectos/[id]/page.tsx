@@ -42,7 +42,7 @@ interface Project {
   github_link?: string;
   technologies: string[];
   status: 'COMPLETADO' | 'EN DESARROLLO';
-  project_type: 'personal' | 'company';
+  project_type: string;
   company?: string;
   created_at: string;
   is_full_page?: boolean;
@@ -170,10 +170,15 @@ export default function ProjectDetailPage() {
                       <Briefcase size={12} />
                       <span>{project.company || 'Empresa'}</span>
                     </>
-                  ) : (
+                  ) : project.project_type === 'personal' ? (
                     <>
                       <User size={12} />
                       <span>Personal</span>
+                    </>
+                  ) : (
+                    <>
+                      <Layers size={12} />
+                      <span>{project.project_type}</span>
                     </>
                   )}
                 </span>
