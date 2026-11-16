@@ -1311,9 +1311,6 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
         setAuthImages(auth.images || []);
       }
     }
-
-    setActiveTab(isPage ? 'pages' : 'projects');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleDelete = async (id: number) => {
@@ -2842,7 +2839,7 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
 
                           {/* Official Logo (for featured flagship card) */}
                           <div className="mt-4 pt-3.5 border-t border-border-color">
-                            <div className="flex items-center justify-between mb-1.5">
+                            <div className="flex items-center justify-between mb-2">
                               <label className={`text-xs font-semibold ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
                                 Logo Oficial <span className="text-[11px] font-normal text-text-muted">(opcional · portada)</span>
                               </label>
@@ -2860,44 +2857,87 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
                                 </button>
                               )}
                             </div>
-                            <div className="flex items-center gap-2">
-                              {(officialLogoFile || formData.official_logo) && (
+
+                            <input
+                              ref={officialLogoInputRef}
+                              type="file"
+                              accept="image/png,image/jpeg,image/webp,image/svg+xml"
+                              onChange={(e) => {
+                                const f = e.target.files?.[0];
+                                if (f) setOfficialLogoFile(f);
+                              }}
+                              className="hidden"
+                            />
+
+                            <div className="flex items-center gap-2.5">
+                              {(officialLogoFile || formData.official_logo) ? (
                                 <img
                                   src={officialLogoFile ? URL.createObjectURL(officialLogoFile) : formData.official_logo}
                                   alt="Logo oficial"
-                                  className="w-9 h-9 rounded-lg object-contain bg-white/5 border border-border-color p-1 shrink-0"
+                                  className="w-10 h-10 rounded-xl object-contain bg-white/5 border border-border-color p-1 shrink-0"
                                 />
+                              ) : (
+                                <div className={`w-10 h-10 rounded-xl border border-dashed flex items-center justify-center shrink-0 ${
+                                  theme === 'dark' ? 'border-white/15 bg-white/[0.02] text-gray-500' : 'border-blue-200 bg-blue-50/40 text-gray-400'
+                                }`}>
+                                  <ImageIcon size={16} />
+                                </div>
                               )}
-                              <input
-                                type="url"
-                                value={formData.official_logo}
-                                onChange={(e) => {
-                                  setOfficialLogoFile(null);
-                                  setFormData({ ...formData, official_logo: e.target.value });
-                                }}
-                                placeholder="URL del logo (o sube uno)"
-                                className={`flex-1 min-w-0 px-3 py-2 text-xs ${
-                                  theme === 'dark' ? 'bg-[#0f1419]' : 'bg-white'
-                                } border border-border-color rounded-xl focus:outline-none focus:border-primary transition-all duration-200 ${
-                                  theme === 'dark' ? 'text-white placeholder-gray-500' : 'text-gray-900 placeholder-gray-400'
-                                }`}
-                              />
-                              <input
-                                ref={officialLogoInputRef}
-                                type="file"
-                                accept="image/png,image/jpeg,image/webp,image/svg+xml"
-                                onChange={(e) => {
-                                  const f = e.target.files?.[0];
-                                  if (f) setOfficialLogoFile(f);
-                                }}
-                                className="hidden"
-                              />
+
                               <button
                                 type="button"
                                 onClick={() => officialLogoInputRef.current?.click()}
-                                className="px-3 py-2 rounded-xl bg-primary/10 hover:bg-primary/20 border border-primary/20 hover:border-primary/50 text-primary font-semibold text-xs transition-all shrink-0 cursor-pointer"
+                                className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-primary text-white hover:bg-primary/90 transition-all shadow-sm active:scale-95 cursor-pointer"
                               >
-                                Subir
+                                <Plus size={14} />
+                                <span>Adjuntar logo</span>
+                              </button>
+
+                              <button
+                                type="button"
+                                onClick={async () => {
+                                  try {
+                                    if (!navigator.clipboard) {
+                                      showFeedbackToast('error', 'Tu navegador no permite leer el portapapeles desde el botón.');
+                                      return;
+                                    }
+                                    if (navigator.clipboard.read) {
+                                      const clipboardItems = await navigator.clipboard.read();
+                                      for (const item of clipboardItems) {
+                                        const imageType = item.types.find((t) => t.startsWith('image/'));
+                                        if (imageType) {
+                                          const blob = await item.getType(imageType);
+                                          const ext = imageType.split('/')[1] || 'png';
+                                          const file = new File([blob], `logo_${Date.now()}.${ext}`, { type: imageType });
+                                          setOfficialLogoFile(file);
+                                          setPasteSuccessNotice('¡Logo pegado desde el portapapeles!');
+                                          setTimeout(() => setPasteSuccessNotice(null), 3000);
+                                          return;
+                                        }
+                                      }
+                                    }
+                                    const text = await navigator.clipboard.readText();
+                                    const trimmed = text?.trim() || '';
+                                    if (trimmed.startsWith('http://') || trimmed.startsWith('https://') || trimmed.startsWith('data:image/')) {
+                                      setOfficialLogoFile(null);
+                                      setFormData({ ...formData, official_logo: trimmed });
+                                      setPasteSuccessNotice('¡Enlace de logo pegado desde el portapapeles!');
+                                      setTimeout(() => setPasteSuccessNotice(null), 3000);
+                                    } else {
+                                      showFeedbackToast('error', 'No se encontró una imagen en el portapapeles.');
+                                    }
+                                  } catch {
+                                    showFeedbackToast('error', 'No se pudo acceder al portapapeles. Usa Adjuntar logo.');
+                                  }
+                                }}
+                                className={`flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border transition-all active:scale-95 cursor-pointer ${
+                                  theme === 'dark'
+                                    ? 'bg-white/5 border-white/10 text-gray-300 hover:bg-white/10 hover:text-white'
+                                    : 'bg-white border-blue-200 text-gray-700 hover:bg-blue-50'
+                                }`}
+                              >
+                                <Clipboard size={13} className="text-primary" />
+                                <span>Pegar</span>
                               </button>
                             </div>
                           </div>
