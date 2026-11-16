@@ -538,6 +538,7 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
     company: '',
     is_full_page: false,
     featured: false,
+    display_sections: [] as string[],
     content_structure: {} as any,
   });
   const [isCustomProjectType, setIsCustomProjectType] = useState(false);
@@ -1091,6 +1092,7 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
 
         // Construir la estructura de la página
         contentStructure = {
+          ...(contentStructure || {}),
           sections: [
             { type: 'landing', text: landingText, desktopImage: landingDesktopUrl, mobileImage: landingMobileUrl },
             { type: 'paneles', text: panelesText, images: panelesAllImages },
@@ -1099,6 +1101,11 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
           ]
         };
       }
+
+      contentStructure = {
+        ...(contentStructure || {}),
+        display_sections: formData.display_sections,
+      };
 
       const normalizedProjectType = formData.project_type.trim() || 'personal';
       if (editingId) {
@@ -1176,7 +1183,7 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
         }
       }
 
-      setFormData({ title: '', description: '', link: '', github_link: '', technologies: '', status: 'COMPLETADO', project_type: 'personal', company: '', is_full_page: false, featured: false, content_structure: {} });
+      setFormData({ title: '', description: '', link: '', github_link: '', technologies: '', status: 'COMPLETADO', project_type: 'personal', company: '', is_full_page: false, featured: false, display_sections: [], content_structure: {} });
       setIsCustomProjectType(false);
       setImageUrls([]);
       setSelectedFiles([]);
@@ -1235,6 +1242,7 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
       company: project.company || '',
       is_full_page: isPage,
       featured: project.featured || false,
+      display_sections: Array.isArray(project.content_structure?.display_sections) ? project.content_structure.display_sections : [],
       content_structure: project.content_structure || {}
     });
     setIsCustomProjectType(false);
@@ -2297,7 +2305,7 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
               <button
                 onClick={() => {
                   setEditingId(null);
-                  setFormData({ title: '', description: '', link: '', github_link: '', technologies: '', status: 'COMPLETADO', project_type: 'personal', company: '', is_full_page: false, featured: false, content_structure: {} });
+                  setFormData({ title: '', description: '', link: '', github_link: '', technologies: '', status: 'COMPLETADO', project_type: 'personal', company: '', is_full_page: false, featured: false, display_sections: [], content_structure: {} });
                   setIsCustomProjectType(false);
                   setImageUrls([]);
                   setSelectedFiles([]);
@@ -2372,7 +2380,7 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
                       onClick={() => {
                         setShowModal(false);
                         setEditingId(null);
-                        setFormData({ title: '', description: '', link: '', github_link: '', technologies: '', status: 'COMPLETADO', project_type: 'personal', company: '', is_full_page: false, featured: false, content_structure: {} });
+                        setFormData({ title: '', description: '', link: '', github_link: '', technologies: '', status: 'COMPLETADO', project_type: 'personal', company: '', is_full_page: false, featured: false, display_sections: [], content_structure: {} });
                         setIsCustomProjectType(false);
                         setImageUrls([]);
                         setSelectedFiles([]);
@@ -2550,6 +2558,45 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
                                 </datalist>
                               </div>
                             )}
+                          </div>
+
+                          <div>
+                            <label className={`block mb-1.5 text-xs sm:text-sm font-semibold ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
+                              Secciones en /proyectos <span className="text-[11px] font-normal text-text-muted">(1 o más)</span>
+                            </label>
+                            <div className="flex flex-wrap gap-2">
+                              {[
+                                { id: 'saas', label: 'Productos SaaS' },
+                                { id: 'custom', label: 'Plataformas y E-commerce' },
+                                { id: 'corporate', label: 'Sitios Corporativos' },
+                              ].map((sec) => {
+                                const selected = formData.display_sections.includes(sec.id);
+                                return (
+                                  <button
+                                    key={sec.id}
+                                    type="button"
+                                    onClick={() => {
+                                      setFormData((prev) => ({
+                                        ...prev,
+                                        display_sections: selected
+                                          ? prev.display_sections.filter((s) => s !== sec.id)
+                                          : [...prev.display_sections, sec.id],
+                                      }));
+                                    }}
+                                    className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer flex items-center gap-1.5 ${
+                                      selected
+                                        ? 'bg-primary/20 border-primary text-primary shadow-sm'
+                                        : theme === 'dark'
+                                          ? 'bg-white/[0.03] border-white/10 text-gray-300 hover:border-primary/40'
+                                          : 'bg-gray-50 border-gray-200 text-gray-700 hover:border-primary/40'
+                                    }`}
+                                  >
+                                    {selected && <Check size={12} />}
+                                    <span>{sec.label}</span>
+                                  </button>
+                                );
+                              })}
+                            </div>
                           </div>
 
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
@@ -2786,7 +2833,7 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
                       <button
                         type="button"
                         onClick={() => {
-                          setFormData({ title: '', description: '', link: '', github_link: '', technologies: '', status: 'COMPLETADO', project_type: 'personal', company: '', is_full_page: false, featured: false, content_structure: {} });
+                          setFormData({ title: '', description: '', link: '', github_link: '', technologies: '', status: 'COMPLETADO', project_type: 'personal', company: '', is_full_page: false, featured: false, display_sections: [], content_structure: {} });
                           setIsCustomProjectType(false);
                           setImageUrls([]);
                           setSelectedFiles([]);

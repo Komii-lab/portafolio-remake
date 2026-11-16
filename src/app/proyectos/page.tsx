@@ -21,6 +21,10 @@ interface Project {
   company?: string;
   created_at: string;
   images?: { image: string }[];
+  content_structure?: {
+    display_sections?: string[];
+    [key: string]: any;
+  };
   featured?: boolean;
 }
 
@@ -98,16 +102,28 @@ export default function ProyectosPage() {
     visible: { opacity: 1, y: 0, transition: { duration: 0.4, ease: 'easeOut' } }
   };
 
-  const saasProjects = projects.filter(p => getProjectCategory(p) === 'saas');
-  const customProjects = projects.filter(p => getProjectCategory(p) === 'custom');
-  const corporateProjects = projects.filter(p => getProjectCategory(p) === 'corporate');
+  const getProjectSections = (project: Project): string[] => {
+    const explicit = project.content_structure?.display_sections;
+    if (Array.isArray(explicit)) {
+      return explicit;
+    }
+    if (project.project_type && project.project_type !== 'personal' && project.project_type !== 'company') {
+      return [];
+    }
+    return [getProjectCategory(project)];
+  };
+
+  const saasProjects = projects.filter(p => getProjectSections(p).includes('saas'));
+  const customProjects = projects.filter(p => getProjectSections(p).includes('custom'));
+  const corporateProjects = projects.filter(p => getProjectSections(p).includes('corporate'));
+  const otherTypeProjects = projects.filter(p => getProjectSections(p).length === 0);
 
   const filteredProjects = projects.filter(project => {
     if (activeCategory === 'all') return true;
     if (activeCategory.startsWith('type:')) {
       return project.project_type === activeCategory.slice(5);
     }
-    return getProjectCategory(project) === activeCategory;
+    return getProjectSections(project).includes(activeCategory);
   });
 
   return (
@@ -473,6 +489,66 @@ export default function ProyectosPage() {
                         </div>
                       </div>
                     </div>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {/* TIER 4: PROYECTOS CON TIPO PERSONALIZADO SIN SECCIÓN FIJA */}
+            {otherTypeProjects.length > 0 && (
+              <section>
+                <div className="flex items-baseline justify-between mb-6 pb-3 border-b border-zinc-200 dark:border-white/[0.08]">
+                  <div>
+                    <h2 className="font-heading text-xl sm:text-2xl font-bold text-zinc-900 dark:text-zinc-50">
+                      {language === 'es' ? 'Proyectos Especializados' : 'Specialized Projects'}
+                    </h2>
+                    <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400">
+                      {language === 'es' ? 'Proyectos clasificados por tipo personalizado.' : 'Projects grouped by custom type.'}
+                    </p>
+                  </div>
+                  <span className="text-xs font-mono text-zinc-500">04 / ESPECIALIZADOS</span>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {otherTypeProjects.map((project) => (
+                    <article
+                      key={project.id}
+                      className="group rounded-2xl overflow-hidden bg-white dark:bg-zinc-900/50 border border-zinc-200 dark:border-white/[0.08] hover:border-zinc-300 dark:hover:border-white/20 transition-all duration-300 flex flex-col justify-between p-5"
+                    >
+                      <div>
+                        <div className="aspect-[16/10] rounded-xl overflow-hidden bg-zinc-100 dark:bg-zinc-950 border border-zinc-200 dark:border-white/[0.08] mb-4">
+                          {project.images?.[0]?.image ? (
+                            <img
+                              src={project.images[0].image}
+                              alt={project.title}
+                              className="w-full h-full object-cover object-top group-hover:scale-[1.03] transition-transform duration-500"
+                            />
+                          ) : (
+                            <div className="w-full h-full flex items-center justify-center text-zinc-400">
+                              <Code2 size={28} className="opacity-40" />
+                            </div>
+                          )}
+                        </div>
+                        <span className="text-[11px] font-mono text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">
+                          {project.project_type}
+                        </span>
+                        <h3 className="font-heading text-lg font-bold text-zinc-900 dark:text-zinc-50 mt-1 mb-1.5">
+                          {project.title}
+                        </h3>
+                        <p className="text-xs text-zinc-600 dark:text-zinc-400 line-clamp-2 mb-4">
+                          {project.description}
+                        </p>
+                      </div>
+                      <div className="pt-3 border-t border-zinc-200 dark:border-white/[0.08] flex items-center justify-between">
+                        <Link
+                          href={`/proyectos/${project.id}`}
+                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-900 dark:text-zinc-200 hover:text-zinc-600 dark:hover:text-white transition-colors"
+                        >
+                          <span>{language === 'es' ? 'Ver caso de estudio' : 'View case study'}</span>
+                          <span>→</span>
+                        </Link>
+                      </div>
+                    </article>
                   ))}
                 </div>
               </section>
