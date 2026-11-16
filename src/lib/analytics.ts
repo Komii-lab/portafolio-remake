@@ -48,8 +48,9 @@ export function setAnalyticsIgnored(ignored: boolean): void {
 export function trackEvent(event: TrackedEvent, path?: string): void {
   if (typeof window === 'undefined') return;
 
-  // No rastrear dentro del propio panel ni en dispositivos excluidos del dueño.
+  // No rastrear dentro del propio panel ni desde la app Android del dueño ni en dispositivos excluidos.
   if (window.location.pathname.startsWith('/admin')) return;
+  if (typeof navigator !== 'undefined' && navigator.userAgent.includes('MPAdminAndroidApp')) return;
   if (isAnalyticsIgnored()) return;
 
   const payload = JSON.stringify({

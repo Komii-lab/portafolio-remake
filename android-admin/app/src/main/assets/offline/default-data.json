@@ -1,0 +1,37 @@
+{
+  "syncedAt": null,
+  "projects": [
+    {
+      "id": 6,
+      "title": "Ventify",
+      "description": "Ventify es una solución integral SaaS diseñada para optimizar la gestión operativa de pequeños y medianos negocios. Centraliza el control de inventarios, registro de ventas y administración de clientes en una interfaz intuitiva y rápida.",
+      "link": "https://ventify.com.pe",
+      "github_link": "https://github.com/Arcay322/Ventify",
+      "technologies": ["Next.js", "TypeScript", "Firebase", "Tailwind CSS", "React"],
+      "status": "COMPLETADO",
+      "project_type": "personal",
+      "featured": true,
+      "images": [],
+      "content_structure": {
+        "display_sections": ["saas"]
+      }
+    }
+  ],
+  "skills": [
+    { "name": "React / Next.js", "category": "Frontend", "level": 95 },
+    { "name": "TypeScript", "category": "Frontend", "level": 92 },
+    { "name": "Tailwind CSS", "category": "Frontend", "level": 94 },
+    { "name": "Java / Spring Boot", "category": "Backend", "level": 88 },
+    { "name": "Python / FastAPI", "category": "Backend", "level": 88 },
+    { "name": "Node.js", "category": "Backend", "level": 90 },
+    { "name": "PostgreSQL / Supabase", "category": "Database", "level": 90 },
+    { "name": "Firebase", "category": "Database", "level": 88 },
+    { "name": "Docker", "category": "DevOps", "level": 84 }
+  ],
+  "timeline": [],
+  "companies": [],
+  "testimonials": [],
+  "heroImages": [],
+  "cvUrl": "https://offline.mp.engineer/cv-marlon-pecho.pdf",
+  "themeSettings": null
+}

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Marlon Pecho · Portafolio Offline</title>
+  <link rel="stylesheet" href="https://offline.mp.engineer/styles.css" />
+</head>
+<body>
+  <canvas id="particles-bg" class="particles-canvas"></canvas>
+  <div class="hero-glow"></div>
+
+  <!-- Floating Navbar -->
+  <header class="navbar-wrap">
+    <nav class="navbar">
+      <button type="button" class="brand" data-nav="home">
+        <span class="brand-badge">&lt;/&gt;</span>
+        <span class="brand-text">
+          <strong>Marlon Pecho</strong>
+          <small>Software Engineer</small>
+        </span>
+      </button>
+
+      <div class="nav-links" id="nav-links">
+        <button type="button" class="nav-link active" data-nav="home" data-i18n="navHome">Inicio</button>
+        <button type="button" class="nav-link" data-nav="about" data-i18n="navAbout">Sobre Mí</button>
+        <button type="button" class="nav-link" data-nav="projects" data-i18n="navProjects">Proyectos</button>
+        <button type="button" class="nav-link" data-nav="contact" data-i18n="navContact">Contacto</button>
+      </div>
+
+      <div class="nav-actions">
+        <span class="offline-pill" id="sync-badge" title="Modo sin internet">● Offline</span>
+        <button type="button" class="icon-btn" id="btn-lang" title="Cambiar idioma">ES</button>
+        <button type="button" class="icon-btn" id="btn-theme" title="Cambiar tema">☀</button>
+        <button type="button" class="admin-btn" id="btn-go-admin" title="Ir al panel Admin">Admin</button>
+      </div>
+    </nav>
+  </header>
+
+  <main id="app-main" class="main-container"></main>
+
+  <!-- Project Detail Modal -->
+  <div id="project-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <span id="modal-badge" class="mono-badge"></span>
+          <h2 id="modal-title" class="modal-title"></h2>
+        </div>
+        <button type="button" id="modal-close" class="modal-close" aria-label="Cerrar">✕</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="https://offline.mp.engineer/app.js"></script>
+</body>
+</html>

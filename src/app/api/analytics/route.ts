@@ -67,6 +67,9 @@ export async function POST(request: NextRequest) {
     }
 
     const userAgent = request.headers.get('user-agent') || '';
+    if (userAgent.includes('MPAdminAndroidApp')) {
+      return NextResponse.json({ success: true, ignored: 'admin-android-app' });
+    }
     if (!userAgent || isBenignBot(userAgent) || isAutomatedClient(userAgent)) {
       return NextResponse.json({ success: true, ignored: 'bot' });
     }

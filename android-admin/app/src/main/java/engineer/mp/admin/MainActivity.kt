@@ -7,6 +7,8 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -18,6 +20,7 @@ import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -153,6 +156,11 @@ class MainActivity : AppCompatActivity() {
             binding.webView.scrollY > 0
         }
 
+        binding.btnOpenOffline.setOnClickListener {
+            binding.errorView.visibility = View.GONE
+            binding.webView.loadUrl(OfflinePortfolioManager.OFFLINE_ENTRY_URL)
+        }
+
         binding.btnRetry.setOnClickListener {
             binding.errorView.visibility = View.GONE
             loadTargetAdminUrl()
@@ -214,10 +222,33 @@ class MainActivity : AppCompatActivity() {
         loadTargetAdminUrl()
     }
 
+    private fun isNetworkAvailable(): Boolean {
+        val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager ?: return false
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            val network = cm.activeNetwork ?: return false
+            val caps = cm.getNetworkCapabilities(network) ?: return false
+            return caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+        }
+        @Suppress("DEPRECATION")
+        return cm.activeNetworkInfo?.isConnected == true
+    }
+
     private fun loadTargetAdminUrl() {
         val prefs = getSharedPreferences(AdminApp.PREFS_NAME, Context.MODE_PRIVATE)
         val serverUrl = prefs.getString(AdminApp.KEY_SERVER_URL, AdminApp.DEFAULT_SERVER_URL) ?: AdminApp.DEFAULT_SERVER_URL
         val deepLink = intent.getStringExtra("deep_link") ?: intent.getStringExtra("deepLink")
+
+        if (!isNetworkAvailable() && deepLink.isNullOrEmpty()) {
+            binding.errorView.visibility = View.GONE
+            binding.webView.loadUrl(OfflinePortfolioManager.OFFLINE_ENTRY_URL)
+            Toast.makeText(this, "Sin internet: abriendo Portafolio Offline", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        // Sincronizar copia offline en segundo plano cuando hay conexión
+        if (isNetworkAvailable()) {
+            OfflinePortfolioManager.syncInBackground(this, serverUrl)
+        }
 
         val targetUrl = if (!deepLink.isNullOrEmpty()) {
             if (deepLink.startsWith("http")) deepLink else "${serverUrl.trimEnd('/')}$deepLink"
@@ -304,6 +335,17 @@ class MainActivity : AppCompatActivity() {
         }
 
         binding.webView.webViewClient = object : WebViewClient() {
+            override fun shouldInterceptRequest(
+                view: WebView?,
+                request: WebResourceRequest?
+            ): WebResourceResponse? {
+                val url = request?.url?.toString() ?: return null
+                if (url.startsWith("https://${OfflinePortfolioManager.OFFLINE_HOST}")) {
+                    return OfflinePortfolioManager.interceptRequest(this@MainActivity, url)
+                }
+                return super.shouldInterceptRequest(view, request)
+            }
+
             override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
                 super.onPageStarted(view, url, favicon)
                 binding.errorView.visibility = View.GONE
@@ -319,6 +361,10 @@ class MainActivity : AppCompatActivity() {
                 val url = request?.url?.toString() ?: return false
                 val prefs = getSharedPreferences(AdminApp.PREFS_NAME, Context.MODE_PRIVATE)
                 val serverUrl = prefs.getString(AdminApp.KEY_SERVER_URL, AdminApp.DEFAULT_SERVER_URL) ?: AdminApp.DEFAULT_SERVER_URL
+
+                if (url.startsWith("https://${OfflinePortfolioManager.OFFLINE_HOST}")) {
+                    return false
+                }
 
                 if (url.startsWith(serverUrl) || url.contains("/admin")) {
                     return false
@@ -337,8 +383,11 @@ class MainActivity : AppCompatActivity() {
                 if (request?.isForMainFrame == true) {
                     binding.progressBar.visibility = View.GONE
                     binding.swipeRefresh.isRefreshing = false
-                    binding.errorView.visibility = View.VISIBLE
-                    binding.txtErrorDetails.text = "No se pudo conectar a:\n${request.url}\n(${error?.description ?: "Servidor no disponible"})"
+                    val failedUrl = request.url?.toString() ?: ""
+                    if (!failedUrl.startsWith("https://${OfflinePortfolioManager.OFFLINE_HOST}")) {
+                        binding.errorView.visibility = View.VISIBLE
+                        binding.txtErrorDetails.text = "No se pudo conectar a:\n$failedUrl\n(${error?.description ?: "Sin conexión"})\n\nPuedes abrir tu Portafolio Offline sin internet."
+                    }
                 }
             }
         }
@@ -385,8 +434,37 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+        val btnSyncOffline = Button(this).apply {
+            text = "Sincronizar Offline"
+            textSize = 12f
+            setOnClickListener {
+                val url = inputUrl.text.toString().trim().ifEmpty { AdminApp.DEFAULT_SERVER_URL }.trimEnd('/')
+                Toast.makeText(this@MainActivity, "Sincronizando portafolio offline...", Toast.LENGTH_SHORT).show()
+                OfflinePortfolioManager.syncInBackground(this@MainActivity, url) { ok ->
+                    runOnUiThread {
+                        Toast.makeText(
+                            this@MainActivity,
+                            if (ok) "Portafolio offline actualizado ✓" else "No se pudo sincronizar ahora",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
+                }
+            }
+        }
+
+        val btnOpenOfflineMode = Button(this).apply {
+            text = "Ver Offline"
+            textSize = 12f
+            setOnClickListener {
+                binding.errorView.visibility = View.GONE
+                binding.webView.loadUrl(OfflinePortfolioManager.OFFLINE_ENTRY_URL)
+            }
+        }
+
         presetsLayout.addView(btnPresetProd)
         presetsLayout.addView(btnPresetAlt)
+        presetsLayout.addView(btnSyncOffline)
+        presetsLayout.addView(btnOpenOfflineMode)
 
         val txtTip = TextView(this).apply {
             text = "El servicio de notificaciones se conecta a esta URL y revisa novedades cada 8 segundos."
