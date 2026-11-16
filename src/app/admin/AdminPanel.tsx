@@ -172,7 +172,27 @@ interface TimelineEvent {
   sort_order: number;
 }
 
-function LocalFileThumbnail({ file, onRemove }: { file: File; onRemove: () => void }) {
+function LocalFileThumbnail({
+  file,
+  orderNumber,
+  onRemove,
+  onDragStart,
+  onDragOver,
+  onDragLeave,
+  onDrop,
+  onDragEnd,
+  isDragOver,
+}: {
+  file: File;
+  orderNumber?: number;
+  onRemove: () => void;
+  onDragStart?: () => void;
+  onDragOver?: (e: React.DragEvent) => void;
+  onDragLeave?: () => void;
+  onDrop?: (e: React.DragEvent) => void;
+  onDragEnd?: () => void;
+  isDragOver?: boolean;
+}) {
   const [preview, setPreview] = useState<string>('');
   useEffect(() => {
     const url = URL.createObjectURL(file);
@@ -184,9 +204,24 @@ function LocalFileThumbnail({ file, onRemove }: { file: File; onRemove: () => vo
   const sizeText = sizeKb > 1024 ? `${(sizeKb / 1024).toFixed(1)} MB` : `${sizeKb} KB`;
 
   return (
-    <div className="relative group rounded-xl overflow-hidden border border-emerald-500/50 bg-black/40 aspect-video flex items-center justify-center shadow-md">
+    <div
+      draggable={Boolean(onDragStart)}
+      onDragStart={onDragStart}
+      onDragOver={onDragOver}
+      onDragLeave={onDragLeave}
+      onDrop={onDrop}
+      onDragEnd={onDragEnd}
+      title="Arrastra para reordenar"
+      className={`relative group rounded-xl overflow-hidden border bg-black/40 aspect-video flex items-center justify-center shadow-md transition-all ${
+        onDragStart ? 'cursor-grab active:cursor-grabbing' : ''
+      } ${
+        isDragOver
+          ? 'border-primary ring-2 ring-primary scale-[1.02]'
+          : 'border-emerald-500/50'
+      }`}
+    >
       {preview ? (
-        <img src={preview} alt={file.name} className="w-full h-full object-cover" />
+        <img src={preview} alt={file.name} className="w-full h-full object-cover pointer-events-none" />
       ) : (
         <div className="text-xs text-gray-400">Cargando...</div>
       )}
@@ -196,14 +231,21 @@ function LocalFileThumbnail({ file, onRemove }: { file: File; onRemove: () => vo
             <Check size={10} />
             Por subir
           </span>
-          <button
-            type="button"
-            onClick={onRemove}
-            className="w-6 h-6 rounded-md bg-red-500/90 hover:bg-red-600 text-white flex items-center justify-center transition-colors shadow-sm"
-            title="Quitar imagen"
-          >
-            <Trash2 size={12} />
-          </button>
+          <div className="flex items-center gap-1">
+            {orderNumber !== undefined && (
+              <span className="px-1.5 py-0.5 rounded-md text-[10px] font-mono font-bold bg-black/75 border border-white/25 text-white shadow-sm">
+                #{orderNumber}
+              </span>
+            )}
+            <button
+              type="button"
+              onClick={onRemove}
+              className="w-6 h-6 rounded-md bg-red-500/90 hover:bg-red-600 text-white flex items-center justify-center transition-colors shadow-sm cursor-pointer"
+              title="Quitar imagen"
+            >
+              <Trash2 size={12} />
+            </button>
+          </div>
         </div>
         <div className="min-w-0">
           <p className="text-[11px] text-white font-mono truncate" title={file.name}>{file.name}</p>
@@ -555,6 +597,8 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
   const [imageUrls, setImageUrls] = useState<string[]>([]);
   const [newImageUrl, setNewImageUrl] = useState('');
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
+  const [draggedGalleryItem, setDraggedGalleryItem] = useState<{ kind: 'url' | 'file'; index: number } | null>(null);
+  const [dragOverGalleryItem, setDragOverGalleryItem] = useState<{ kind: 'url' | 'file'; index: number } | null>(null);
   const [isDraggingProjectImg, setIsDraggingProjectImg] = useState(false);
   const [pasteSuccessNotice, setPasteSuccessNotice] = useState<string | null>(null);
   const [pagePasteTarget, setPagePasteTarget] = useState<PagePasteTarget>('gallery');
@@ -1068,7 +1112,7 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
         uploadedUrls.push(...uploaded);
       }
       
-      const allImageUrls = [...uploadedUrls, ...imageUrls];
+      const allImageUrls = [...imageUrls, ...uploadedUrls];
       let projectId = editingId;
 
       const isPage = activeTab === 'pages' || Boolean(formData.is_full_page);
@@ -2856,44 +2900,115 @@ export default function AdminPanel({ section }: { section: AdminTab }) {
                           {/* Thumbnails Grid: Staged files + Saved URLs */}
                           {(imageUrls.length > 0 || selectedFiles.length > 0) && (
                             <div className="mt-3">
-                              <p className={`text-xs font-semibold mb-2 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
-                                Imágenes preparadas ({imageUrls.length + selectedFiles.length}):
-                              </p>
+                              <div className="flex items-center justify-between gap-2 mb-2">
+                                <p className={`text-xs font-semibold ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
+                                  Imágenes preparadas ({imageUrls.length + selectedFiles.length}):
+                                </p>
+                                <span className="text-[11px] text-text-muted">
+                                  Arrastra para ordenar (#1 principal)
+                                </span>
+                              </div>
                               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-2 gap-2 max-h-60 lg:max-h-52 overflow-y-auto p-0.5">
                                 {/* Saved / remote images */}
-                                {imageUrls.map((url, index) => (
-                                  <div
-                                    key={`url-${index}`}
-                                    className="relative group rounded-xl overflow-hidden border border-primary/30 bg-black/40 aspect-video flex items-center justify-center shadow-sm"
-                                  >
-                                    <img src={url} alt={`Imagen ${index + 1}`} className="w-full h-full object-cover" />
-                                    <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-black/60 opacity-90 group-hover:opacity-100 transition-opacity p-2 flex flex-col justify-between">
-                                      <div className="flex items-center justify-between">
-                                        <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-primary/80 text-white">
-                                          Guardada
-                                        </span>
-                                        <button
-                                          type="button"
-                                          onClick={() => removeImageUrl(index)}
-                                          className="w-6 h-6 rounded-md bg-red-500/90 hover:bg-red-600 text-white flex items-center justify-center transition-colors shadow-sm cursor-pointer"
-                                          title="Quitar imagen"
-                                        >
-                                          <Trash2 size={12} />
-                                        </button>
+                                {imageUrls.map((url, index) => {
+                                  const isDragOver = dragOverGalleryItem?.kind === 'url' && dragOverGalleryItem.index === index;
+                                  return (
+                                    <div
+                                      key={`url-${index}-${url}`}
+                                      draggable
+                                      onDragStart={() => setDraggedGalleryItem({ kind: 'url', index })}
+                                      onDragOver={(e) => {
+                                        e.preventDefault();
+                                        if (draggedGalleryItem?.kind === 'url') {
+                                          setDragOverGalleryItem({ kind: 'url', index });
+                                        }
+                                      }}
+                                      onDragLeave={() => setDragOverGalleryItem(null)}
+                                      onDrop={(e) => {
+                                        e.preventDefault();
+                                        if (draggedGalleryItem?.kind === 'url' && draggedGalleryItem.index !== index) {
+                                          setImageUrls((prev) => {
+                                            const copy = [...prev];
+                                            const [moved] = copy.splice(draggedGalleryItem.index, 1);
+                                            copy.splice(index, 0, moved);
+                                            return copy;
+                                          });
+                                        }
+                                        setDraggedGalleryItem(null);
+                                        setDragOverGalleryItem(null);
+                                      }}
+                                      onDragEnd={() => {
+                                        setDraggedGalleryItem(null);
+                                        setDragOverGalleryItem(null);
+                                      }}
+                                      title="Arrastra para reordenar"
+                                      className={`relative group rounded-xl overflow-hidden border bg-black/40 aspect-video flex items-center justify-center shadow-sm cursor-grab active:cursor-grabbing transition-all ${
+                                        isDragOver
+                                          ? 'border-primary ring-2 ring-primary scale-[1.02]'
+                                          : 'border-primary/30'
+                                      }`}
+                                    >
+                                      <img src={url} alt={`Imagen ${index + 1}`} className="w-full h-full object-cover pointer-events-none" />
+                                      <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-black/60 opacity-90 group-hover:opacity-100 transition-opacity p-2 flex flex-col justify-between">
+                                        <div className="flex items-center justify-between gap-1">
+                                          <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-primary/80 text-white">
+                                            Guardada
+                                          </span>
+                                          <div className="flex items-center gap-1">
+                                            <span className="px-1.5 py-0.5 rounded-md text-[10px] font-mono font-bold bg-black/75 border border-white/25 text-white shadow-sm">
+                                              #{index + 1}
+                                            </span>
+                                            <button
+                                              type="button"
+                                              onClick={() => removeImageUrl(index)}
+                                              className="w-6 h-6 rounded-md bg-red-500/90 hover:bg-red-600 text-white flex items-center justify-center transition-colors shadow-sm cursor-pointer"
+                                              title="Quitar imagen"
+                                            >
+                                              <Trash2 size={12} />
+                                            </button>
+                                          </div>
+                                        </div>
+                                        <p className="text-[10px] text-gray-300 font-mono truncate" title={url}>
+                                          {url.split('/').pop() || `img-${index + 1}`}
+                                        </p>
                                       </div>
-                                      <p className="text-[10px] text-gray-300 font-mono truncate" title={url}>
-                                        {url.split('/').pop() || `img-${index + 1}`}
-                                      </p>
                                     </div>
-                                  </div>
-                                ))}
+                                  );
+                                })}
 
                                 {/* Locally queued files (attached or pasted) */}
                                 {selectedFiles.map((file, index) => (
                                   <LocalFileThumbnail
                                     key={`file-${index}-${file.name}`}
                                     file={file}
+                                    orderNumber={imageUrls.length + index + 1}
                                     onRemove={() => removeSelectedFile(index)}
+                                    isDragOver={dragOverGalleryItem?.kind === 'file' && dragOverGalleryItem.index === index}
+                                    onDragStart={() => setDraggedGalleryItem({ kind: 'file', index })}
+                                    onDragOver={(e) => {
+                                      e.preventDefault();
+                                      if (draggedGalleryItem?.kind === 'file') {
+                                        setDragOverGalleryItem({ kind: 'file', index });
+                                      }
+                                    }}
+                                    onDragLeave={() => setDragOverGalleryItem(null)}
+                                    onDrop={(e) => {
+                                      e.preventDefault();
+                                      if (draggedGalleryItem?.kind === 'file' && draggedGalleryItem.index !== index) {
+                                        setSelectedFiles((prev) => {
+                                          const copy = [...prev];
+                                          const [moved] = copy.splice(draggedGalleryItem.index, 1);
+                                          copy.splice(index, 0, moved);
+                                          return copy;
+                                        });
+                                      }
+                                      setDraggedGalleryItem(null);
+                                      setDragOverGalleryItem(null);
+                                    }}
+                                    onDragEnd={() => {
+                                      setDraggedGalleryItem(null);
+                                      setDragOverGalleryItem(null);
+                                    }}
                                   />
                                 ))}
                               </div>

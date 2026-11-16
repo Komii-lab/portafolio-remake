@@ -11,7 +11,8 @@ export async function GET(request: NextRequest) {
 
     let query = supabase
       .from('portfolio_projectimage')
-      .select('*');
+      .select('*')
+      .order('id', { ascending: true });
 
     if (projectId) {
       query = query.eq('project_id', parseInt(projectId));
