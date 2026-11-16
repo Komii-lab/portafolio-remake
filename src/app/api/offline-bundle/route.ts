@@ -28,7 +28,7 @@ export async function GET() {
       supabase
         .from('portfolio_timeline')
         .select('*')
-        .order('start_date', { ascending: false }),
+        .order('sort_order', { ascending: true }),
       supabase
         .from('portfolio_company')
         .select('*')

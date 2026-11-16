@@ -4,7 +4,6 @@ import android.content.Context
 import android.webkit.WebResourceResponse
 import org.json.JSONArray
 import org.json.JSONObject
-import java.io.ByteArrayInputStream
 import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
@@ -39,11 +38,6 @@ object OfflinePortfolioManager {
         return File(getOfflineDir(context), "data.json")
     }
 
-    fun hasSyncedData(context: Context): Boolean {
-        val f = getSyncedDataFile(context)
-        return f.exists() && f.length() > 10
-    }
-
     fun syncInBackground(context: Context, serverUrl: String, onDone: ((Boolean) -> Unit)? = null) {
         if (isSyncing) return
         val appContext = context.applicationContext
@@ -58,10 +52,16 @@ object OfflinePortfolioManager {
                 if (!rawJson.isNullOrBlank()) {
                     val root = JSONObject(rawJson)
                     val mediaDir = getMediaDir(appContext)
-                    val urlMap = mutableMapOf<String, String>()
+                    val urlCache = mutableMapOf<String, String>()
 
-                    val collectAndDownload: (String?) -> Unit = { rawUrl ->
-                        if (!rawUrl.isNullOrBlank() && !urlMap.containsKey(rawUrl)) {
+                    val localizeUrl: (String?) -> String? = { rawUrl ->
+                        if (rawUrl.isNullOrBlank()) {
+                            rawUrl
+                        } else if (rawUrl.startsWith("data:image/")) {
+                            rawUrl
+                        } else if (urlCache.containsKey(rawUrl)) {
+                            urlCache[rawUrl]
+                        } else {
                             val absoluteUrl = when {
                                 rawUrl.startsWith("http://") || rawUrl.startsWith("https://") -> rawUrl
                                 rawUrl.startsWith("/") -> "$cleanBase$rawUrl"
@@ -70,21 +70,31 @@ object OfflinePortfolioManager {
                             if (absoluteUrl != null) {
                                 val cachedName = downloadMediaIfNeeded(absoluteUrl, mediaDir)
                                 if (cachedName != null) {
-                                    urlMap[rawUrl] = "https://$OFFLINE_HOST/offline-media/$cachedName"
+                                    val local = "https://$OFFLINE_HOST/offline-media/$cachedName"
+                                    urlCache[rawUrl] = local
+                                    local
+                                } else {
+                                    rawUrl
                                 }
+                            } else {
+                                rawUrl
                             }
                         }
                     }
 
                     // 1. CV URL
-                    collectAndDownload(root.optString("cvUrl", ""))
+                    val cvUrl = root.optString("cvUrl", "")
+                    if (cvUrl.isNotBlank()) {
+                        localizeUrl(cvUrl)?.let { root.put("cvUrl", it) }
+                    }
 
                     // 2. Hero Images
                     val heroImages = root.optJSONArray("heroImages")
                     if (heroImages != null) {
                         for (i in 0 until heroImages.length()) {
                             val item = heroImages.optJSONObject(i) ?: continue
-                            collectAndDownload(item.optString("image", ""))
+                            val img = item.optString("image", "")
+                            if (img.isNotBlank()) localizeUrl(img)?.let { item.put("image", it) }
                         }
                     }
 
@@ -93,7 +103,8 @@ object OfflinePortfolioManager {
                     if (testimonials != null) {
                         for (i in 0 until testimonials.length()) {
                             val item = testimonials.optJSONObject(i) ?: continue
-                            collectAndDownload(item.optString("avatar_url", ""))
+                            val avatar = item.optString("avatar_url", "")
+                            if (avatar.isNotBlank()) localizeUrl(avatar)?.let { item.put("avatar_url", it) }
                         }
                     }
 
@@ -106,22 +117,30 @@ object OfflinePortfolioManager {
                             if (images != null) {
                                 for (j in 0 until images.length()) {
                                     val imgObj = images.optJSONObject(j) ?: continue
-                                    collectAndDownload(imgObj.optString("image", ""))
+                                    val img = imgObj.optString("image", "")
+                                    if (img.isNotBlank()) localizeUrl(img)?.let { imgObj.put("image", it) }
                                 }
                             }
                             val cs = proj.optJSONObject("content_structure")
                             if (cs != null) {
-                                collectAndDownload(cs.optString("official_logo", ""))
+                                val logo = cs.optString("official_logo", "")
+                                if (logo.isNotBlank()) localizeUrl(logo)?.let { cs.put("official_logo", it) }
+
                                 val sections = cs.optJSONArray("sections")
                                 if (sections != null) {
                                     for (s in 0 until sections.length()) {
                                         val sec = sections.optJSONObject(s) ?: continue
-                                        collectAndDownload(sec.optString("desktopImage", ""))
-                                        collectAndDownload(sec.optString("mobileImage", ""))
+                                        val dImg = sec.optString("desktopImage", "")
+                                        if (dImg.isNotBlank()) localizeUrl(dImg)?.let { sec.put("desktopImage", it) }
+
+                                        val mImg = sec.optString("mobileImage", "")
+                                        if (mImg.isNotBlank()) localizeUrl(mImg)?.let { sec.put("mobileImage", it) }
+
                                         val secImages = sec.optJSONArray("images")
                                         if (secImages != null) {
                                             for (k in 0 until secImages.length()) {
-                                                collectAndDownload(secImages.optString(k, ""))
+                                                val sImg = secImages.optString(k, "")
+                                                if (sImg.isNotBlank()) localizeUrl(sImg)?.let { secImages.put(k, it) }
                                             }
                                         }
                                         val roles = sec.optJSONArray("roles")
@@ -131,7 +150,8 @@ object OfflinePortfolioManager {
                                                 val roleImgs = role.optJSONArray("images")
                                                 if (roleImgs != null) {
                                                     for (ri in 0 until roleImgs.length()) {
-                                                        collectAndDownload(roleImgs.optString(ri, ""))
+                                                        val rImg = roleImgs.optString(ri, "")
+                                                        if (rImg.isNotBlank()) localizeUrl(rImg)?.let { roleImgs.put(ri, it) }
                                                     }
                                                 }
                                             }
@@ -142,15 +162,9 @@ object OfflinePortfolioManager {
                         }
                     }
 
-                    // Rewrite remote URLs to offline local URLs inside the JSON
-                    var rewrittenJson = root.toString()
-                    for ((remote, local) in urlMap) {
-                        rewrittenJson = rewrittenJson.replace(remote, local)
-                    }
-
                     val targetFile = getSyncedDataFile(appContext)
                     val tmpFile = File(targetFile.parentFile, "data.json.tmp")
-                    tmpFile.writeText(rewrittenJson, Charsets.UTF_8)
+                    tmpFile.writeText(root.toString(), Charsets.UTF_8)
                     tmpFile.renameTo(targetFile)
                     ok = true
                 }
@@ -181,7 +195,7 @@ object OfflinePortfolioManager {
                 path.startsWith("/offline-media/") -> {
                     val fileName = path.removePrefix("/offline-media/").replace("/", "")
                     val file = File(getMediaDir(context), fileName)
-                    if (file.exists()) {
+                    if (file.exists() && file.length() > 0) {
                         WebResourceResponse(guessMimeType(fileName), null, FileInputStream(file))
                     } else {
                         null
@@ -203,7 +217,7 @@ object OfflinePortfolioManager {
         return try {
             conn = (URL(urlString).openConnection() as HttpURLConnection).apply {
                 connectTimeout = 15000
-                readTimeout = 20000
+                readTimeout = 25000
                 requestMethod = "GET"
                 setRequestProperty("User-Agent", "MPAdminAndroidApp/1.0")
             }
@@ -227,36 +241,48 @@ object OfflinePortfolioManager {
             return fileName
         }
 
-        var conn: HttpURLConnection? = null
-        return try {
-            conn = (URL(urlString).openConnection() as HttpURLConnection).apply {
-                connectTimeout = 15000
-                readTimeout = 25000
-                instanceFollowRedirects = true
-                setRequestProperty("User-Agent", "MPAdminAndroidApp/1.0")
-            }
-            if (conn.responseCode in 200..299) {
-                val tmp = File(mediaDir, "$fileName.tmp")
-                conn.inputStream.use { input ->
-                    FileOutputStream(tmp).use { output ->
-                        input.copyTo(output)
+        var currentUrl = urlString
+        for (hop in 0 until 5) {
+            var conn: HttpURLConnection? = null
+            try {
+                conn = (URL(currentUrl).openConnection() as HttpURLConnection).apply {
+                    connectTimeout = 15000
+                    readTimeout = 30000
+                    instanceFollowRedirects = false
+                    setRequestProperty(
+                        "User-Agent",
+                        "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36"
+                    )
+                }
+                val code = conn.responseCode
+                if (code in 300..399) {
+                    val location = conn.getHeaderField("Location") ?: return null
+                    currentUrl = URL(URL(currentUrl), location).toString()
+                    continue
+                }
+                if (code in 200..299) {
+                    val tmp = File(mediaDir, "$fileName.tmp")
+                    conn.inputStream.use { input ->
+                        FileOutputStream(tmp).use { output ->
+                            input.copyTo(output)
+                        }
+                    }
+                    return if (tmp.length() > 0) {
+                        tmp.renameTo(destFile)
+                        fileName
+                    } else {
+                        tmp.delete()
+                        null
                     }
                 }
-                if (tmp.length() > 0) {
-                    tmp.renameTo(destFile)
-                    fileName
-                } else {
-                    tmp.delete()
-                    null
-                }
-            } else {
-                null
+                return null
+            } catch (_: Exception) {
+                return null
+            } finally {
+                conn?.disconnect()
             }
-        } catch (_: Exception) {
-            null
-        } finally {
-            conn?.disconnect()
         }
+        return null
     }
 
     private fun sha256(input: String): String {

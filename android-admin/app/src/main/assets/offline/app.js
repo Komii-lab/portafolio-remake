@@ -15,16 +15,17 @@
       navAbout: 'Sobre Mí',
       navProjects: 'Proyectos',
       navContact: 'Contacto',
-      kickerHero: 'Portafolio de Ingeniería · Modo Reunión Offline',
-      heroDesc: 'Software Engineer y cofundador de Ventify. Construyo sistemas SaaS, plataformas web y automatizaciones en producción para negocios reales.',
+      kickerHero: 'Software Engineer · Lima, Perú',
+      heroTitle: 'Construyo software que automatiza la operación de tu negocio',
+      heroDesc: 'Software Engineer y cofundador de Ventify. Sistemas SaaS, plataformas web y automatización de procesos en producción.',
       btnProjects: 'Ver Proyectos',
       btnContact: 'Contactar',
-      btnCv: 'Ver CV (PDF)',
+      btnCv: 'Descargar CV',
       featuredTitle: 'Proyectos Destacados',
       viewCase: 'Ver caso →',
       stackTitle: 'Stack Tecnológico',
       aboutTitle: 'Sobre Mí',
-      aboutLead: 'Experiencia profesional, formación e ingeniería de software aplicada a producción.',
+      aboutLead: 'Experiencia profesional, formación académica e ingeniería de software aplicada a producción.',
       timelineTitle: 'Experiencia y Educación',
       skillsTitle: 'Habilidades Técnicas',
       projectsTitle: 'Proyectos',
@@ -33,9 +34,8 @@
       saas: 'Productos SaaS',
       custom: 'Plataformas y E-commerce',
       corporate: 'Sitios Corporativos',
-      contactTitle: 'Contacto Directo',
-      contactLead: 'Disponible para proyectos, consultoría y desarrollo de software a medida.',
-      offlineNote: 'Estás viendo la versión offline sincronizada en tu dispositivo. No se envían datos ni se cuentan visitas.',
+      contactTitle: 'Contacto',
+      contactLead: '¿Tienes un proyecto o necesitas automatizar la operación de tu empresa? Hablemos directamente.',
       copy: 'Copiar',
       copied: 'Copiado al portapapeles',
       liveSite: 'Visitar en vivo',
@@ -43,14 +43,15 @@
     },
     en: {
       navHome: 'Home',
-      navAbout: 'About',
+      navAbout: 'About Me',
       navProjects: 'Projects',
       navContact: 'Contact',
-      kickerHero: 'Engineering Portfolio · Offline Meeting Mode',
-      heroDesc: 'Software Engineer & co-founder of Ventify. I build production SaaS systems, web platforms, and business automation tools.',
+      kickerHero: 'Software Engineer · Lima, Peru',
+      heroTitle: 'I build software that automates your business operations',
+      heroDesc: 'Software Engineer & co-founder of Ventify. Production SaaS systems, web platforms, and process automation.',
       btnProjects: 'View Projects',
       btnContact: 'Contact',
-      btnCv: 'View CV (PDF)',
+      btnCv: 'Download CV',
       featuredTitle: 'Featured Projects',
       viewCase: 'View case →',
       stackTitle: 'Tech Stack',
@@ -64,12 +65,11 @@
       saas: 'SaaS Products',
       custom: 'Platforms & E-commerce',
       corporate: 'Corporate Sites',
-      contactTitle: 'Direct Contact',
-      contactLead: 'Available for projects, consulting, and custom software engineering.',
-      offlineNote: 'Viewing the offline synced snapshot on your device. No data is sent and no visits are counted.',
+      contactTitle: 'Contact',
+      contactLead: 'Have a project in mind or need to automate your business operations? Let us talk directly.',
       copy: 'Copy',
       copied: 'Copied to clipboard',
-      liveSite: 'Live site',
+      liveSite: 'Visit Live Site',
       code: 'GitHub Code',
     },
   };
@@ -92,13 +92,24 @@
       .replace(/"/g, '&quot;');
   }
 
+  function renderImage(src, alt) {
+    if (!src) {
+      return '<div class="media-frame"><span class="img-fallback">&lt;/&gt;</span></div>';
+    }
+    return `
+      <div class="media-frame">
+        <img src="${escapeHtml(src)}" alt="${escapeHtml(alt)}" onerror="this.style.display='none';this.parentElement.innerHTML='<span class=\\'img-fallback\\'>&lt;/&gt;</span>';" />
+      </div>
+    `;
+  }
+
   function showToast(msg) {
     const el = document.getElementById('toast');
     if (!el) return;
     el.textContent = msg;
     el.classList.remove('hidden');
     clearTimeout(el._timer);
-    el._timer = setTimeout(() => el.classList.add('hidden'), 2600);
+    el._timer = setTimeout(() => el.classList.add('hidden'), 2400);
   }
 
   function getProjectSections(p) {
@@ -149,11 +160,7 @@
       <p style="font-size:14px;color:var(--text-muted);line-height:1.65;white-space:pre-line;">${escapeHtml(p.description)}</p>
       ${allImgs.length > 0 ? `
         <div class="modal-gallery">
-          ${allImgs.map((src) => `
-            <div class="media-frame">
-              <img src="${escapeHtml(src)}" alt="${escapeHtml(p.title)}" />
-            </div>
-          `).join('')}
+          ${allImgs.map((src) => renderImage(src, p.title)).join('')}
         </div>
       ` : ''}
       ${techs.length > 0 ? `
@@ -186,8 +193,8 @@
     return `
       <section class="hero-grid">
         <div>
-          <span class="mono-kicker">${escapeHtml(t('kickerHero'))}</span>
-          <h1 class="h1">Marlon Pecho</h1>
+          <span class="mono-kicker"><span class="dot-live"></span>${escapeHtml(t('kickerHero'))}</span>
+          <h1 class="h1">${escapeHtml(t('heroTitle'))}</h1>
           <div id="role-rotator" class="role-rotator">${escapeHtml(ROLES[state.roleIdx])}</div>
           <p class="lead">${escapeHtml(t('heroDesc'))}</p>
           <div class="cta-row">
@@ -213,20 +220,16 @@
                 <span>${escapeHtml(t('viewCase'))}</span>
               </div>
               <div class="title-row">
-                ${primaryLogo ? `<img src="${escapeHtml(primaryLogo)}" alt="Logo" class="official-logo" />` : ''}
+                ${primaryLogo ? `<img src="${escapeHtml(primaryLogo)}" alt="Logo" class="official-logo" onerror="this.style.display='none'" />` : ''}
                 <h3 class="card-title-lg">${escapeHtml(primary.title)}</h3>
               </div>
               <p class="card-desc ${isVentify ? '' : 'clamp-2'}">${escapeHtml(primary.description)}</p>
-              ${primaryImgs[0] ? `
-                <div class="media-frame">
-                  <img src="${escapeHtml(primaryImgs[0])}" alt="${escapeHtml(primary.title)}" />
-                </div>
-              ` : ''}
+              ${renderImage(primaryImgs[0], primary.title)}
               ${primaryExtra.length > 0 ? `
                 <div class="mini-gallery">
                   ${primaryExtra.map((src, idx) => `
                     <div class="mini-thumb">
-                      <img src="${escapeHtml(src)}" alt="Vista ${idx + 2}" />
+                      <img src="${escapeHtml(src)}" alt="Vista ${idx + 2}" onerror="this.parentElement.style.display='none'" />
                       ${idx === 5 && primaryImgs.length > 7 ? `<div class="mini-more">+${primaryImgs.length - 7}</div>` : ''}
                     </div>
                   `).join('')}
@@ -248,7 +251,7 @@
                     </div>
                     <h3 class="card-title">${escapeHtml(p.title)}</h3>
                     <p class="card-desc clamp-2">${escapeHtml(p.description)}</p>
-                    ${img ? `<div class="media-frame"><img src="${escapeHtml(img)}" alt="${escapeHtml(p.title)}" /></div>` : ''}
+                    ${renderImage(img, p.title)}
                     <div class="tags-row">
                       ${(p.technologies || []).slice(0, 3).map((tech) => `<span class="tag">${escapeHtml(tech)}</span>`).join('')}
                     </div>
@@ -266,7 +269,7 @@
             <h2 class="h2">${escapeHtml(t('stackTitle'))}</h2>
           </div>
           <div class="tags-row" style="border-top:none;padding-top:0;">
-            ${skills.slice(0, 14).map((s) => `<span class="tag">${escapeHtml(s.name)}</span>`).join('')}
+            ${skills.slice(0, 16).map((s) => `<span class="tag">${escapeHtml(s.name)}</span>`).join('')}
           </div>
         </section>
       ` : ''}
@@ -277,6 +280,13 @@
     const timeline = (state.data && state.data.timeline) || [];
     const skills = (state.data && state.data.skills) || [];
     const filteredTimeline = timeline.filter((e) => state.timelineFilter === 'all' || e.type === state.timelineFilter);
+
+    const groupedSkills = {};
+    skills.forEach((s) => {
+      const cat = s.category || 'General';
+      if (!groupedSkills[cat]) groupedSkills[cat] = [];
+      groupedSkills[cat].push(s);
+    });
 
     return `
       <section class="section-header">
@@ -292,31 +302,36 @@
           <button type="button" class="filter-pill ${state.timelineFilter === 'work' ? 'active' : ''}" data-tl-filter="work">Experiencia</button>
           <button type="button" class="filter-pill ${state.timelineFilter === 'education' ? 'active' : ''}" data-tl-filter="education">Educación</button>
         </div>
-        <div class="timeline-list">
-          ${filteredTimeline.length === 0 ? `<div class="card"><p class="card-desc">Sin registros sincronizados.</p></div>` : filteredTimeline.map((item) => `
-            <article class="card">
-              <div class="card-meta">
-                <span>${escapeHtml(item.type === 'education' ? 'Educación' : 'Experiencia')}</span>
-                <span>${escapeHtml(item.start_date || '')}${item.end_date ? ` - ${escapeHtml(item.end_date)}` : ' - Actualidad'}</span>
-              </div>
-              <h3 class="card-title">${escapeHtml(item.title)}</h3>
-              ${item.subtitle ? `<p style="font-size:13px;color:var(--primary);font-weight:600;margin-bottom:6px;">${escapeHtml(item.subtitle)}</p>` : ''}
-              ${item.description ? `<p class="card-desc" style="margin-bottom:0;">${escapeHtml(item.description)}</p>` : ''}
-            </article>
-          `).join('')}
-        </div>
+        ${filteredTimeline.length === 0 ? `<div class="card"><p class="card-desc" style="margin-bottom:0;">Experiencia profesional en desarrollo Full-Stack y sistemas SaaS.</p></div>` : `
+          <div class="timeline-wrap">
+            ${filteredTimeline.map((item) => `
+              <article class="card timeline-item">
+                <span class="timeline-dot"></span>
+                <div class="card-meta">
+                  <span>${escapeHtml(item.type === 'education' ? 'Educación' : 'Experiencia')}</span>
+                  <span>${escapeHtml(item.start_date || '')}${item.end_date ? ` - ${escapeHtml(item.end_date)}` : ' - Actualidad'}</span>
+                </div>
+                <h3 class="card-title">${escapeHtml(item.title)}</h3>
+                ${item.subtitle ? `<p style="font-size:13px;color:var(--primary);font-weight:600;margin-bottom:6px;">${escapeHtml(item.subtitle)}</p>` : ''}
+                ${item.description ? `<p class="card-desc" style="margin-bottom:0;">${escapeHtml(item.description)}</p>` : ''}
+              </article>
+            `).join('')}
+          </div>
+        `}
       </section>
 
       <section>
         <h2 class="h2">${escapeHtml(t('skillsTitle'))}</h2>
-        <div class="skills-grid">
-          ${skills.map((s) => `
-            <div class="card" style="padding:14px 16px;">
-              <div class="card-meta" style="margin-bottom:4px;">
-                <span>${escapeHtml(s.category || 'Skill')}</span>
-                <span>${escapeHtml(s.level ? `${s.level}%` : '')}</span>
+        <div class="skills-group-grid">
+          ${Object.keys(groupedSkills).map((cat) => `
+            <div class="card">
+              <div class="card-meta" style="margin-bottom:10px;">
+                <span>${escapeHtml(cat)}</span>
+                <span>${groupedSkills[cat].length}</span>
               </div>
-              <strong style="font-size:14px;">${escapeHtml(s.name)}</strong>
+              <div class="tags-row" style="border-top:none;padding-top:0;margin-top:0;">
+                ${groupedSkills[cat].map((s) => `<span class="tag">${escapeHtml(s.name)}</span>`).join('')}
+              </div>
             </div>
           `).join('')}
         </div>
@@ -367,7 +382,7 @@
             : (p.company || 'Proyecto');
           return `
             <article class="card clickable" data-project-id="${p.id}">
-              ${img ? `<div class="media-frame" style="margin-bottom:14px;"><img src="${escapeHtml(img)}" alt="${escapeHtml(p.title)}" /></div>` : ''}
+              <div style="margin-bottom:14px;">${renderImage(img, p.title)}</div>
               <div class="card-meta">
                 <span>${escapeHtml(label)}</span>
                 <span>${escapeHtml(t('viewCase'))}</span>
@@ -388,14 +403,10 @@
     const cvUrl = (state.data && state.data.cvUrl) || 'https://offline.mp.engineer/cv-marlon-pecho.pdf';
     return `
       <section class="section-header">
-        <span class="mono-kicker">mp.engineer</span>
+        <span class="mono-kicker">Lima, Perú · UTC-5</span>
         <h1 class="h1">${escapeHtml(t('contactTitle'))}</h1>
         <p class="lead">${escapeHtml(t('contactLead'))}</p>
       </section>
-
-      <div class="card" style="margin-bottom:18px;border-color:rgba(16,185,129,0.35);">
-        <p style="font-size:13px;color:#34d399;font-weight:600;">● ${escapeHtml(t('offlineNote'))}</p>
-      </div>
 
       <div class="cards-grid">
         <div class="card">
@@ -485,17 +496,17 @@
     resize();
     window.addEventListener('resize', resize);
 
-    const dots = Array.from({ length: 32 }, () => ({
+    const dots = Array.from({ length: 28 }, () => ({
       x: Math.random() * canvas.width,
       y: Math.random() * canvas.height,
-      vx: (Math.random() - 0.5) * 0.35,
-      vy: (Math.random() - 0.5) * 0.35,
-      r: Math.random() * 1.6 + 0.6,
+      vx: (Math.random() - 0.5) * 0.3,
+      vy: (Math.random() - 0.5) * 0.3,
+      r: Math.random() * 1.5 + 0.6,
     }));
 
     function tick() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.fillStyle = state.dark ? 'rgba(6, 182, 212, 0.35)' : 'rgba(2, 132, 199, 0.25)';
+      ctx.fillStyle = state.dark ? 'rgba(6, 182, 212, 0.32)' : 'rgba(2, 132, 199, 0.22)';
       dots.forEach((d) => {
         d.x += d.vx;
         d.y += d.vy;
@@ -511,6 +522,23 @@
   }
 
   async function init() {
+    // Mantener presionado el logo 700ms para ir al panel Admin sin ocupar espacio visual
+    const brandBtn = document.getElementById('brand-btn');
+    if (brandBtn) {
+      let pressTimer = null;
+      const startPress = () => {
+        pressTimer = setTimeout(() => {
+          window.location.href = 'https://marlon-pecho.vercel.app/admin';
+        }, 700);
+      };
+      const cancelPress = () => { if (pressTimer) clearTimeout(pressTimer); };
+      brandBtn.addEventListener('touchstart', startPress, { passive: true });
+      brandBtn.addEventListener('touchend', cancelPress);
+      brandBtn.addEventListener('mousedown', startPress);
+      brandBtn.addEventListener('mouseup', cancelPress);
+      brandBtn.addEventListener('mouseleave', cancelPress);
+    }
+
     document.querySelectorAll('.navbar [data-nav]').forEach((el) => {
       el.addEventListener('click', () => {
         state.tab = el.getAttribute('data-nav');
@@ -531,10 +559,6 @@
       document.getElementById('btn-theme').textContent = state.dark ? '☀' : '☾';
     });
 
-    document.getElementById('btn-go-admin')?.addEventListener('click', () => {
-      window.location.href = 'https://marlon-pecho.vercel.app/admin';
-    });
-
     document.getElementById('modal-close')?.addEventListener('click', () => {
       document.getElementById('project-modal')?.classList.add('hidden');
     });
@@ -550,13 +574,6 @@
       state.data = await res.json();
       if (state.data && state.data.themeSettings && state.data.themeSettings.primary_color) {
         document.documentElement.style.setProperty('--primary', state.data.themeSettings.primary_color);
-      }
-      if (state.data && state.data.syncedAt) {
-        const d = new Date(state.data.syncedAt);
-        const pill = document.getElementById('sync-badge');
-        if (pill && !isNaN(d.getTime())) {
-          pill.textContent = `● Offline (${d.toLocaleDateString()})`;
-        }
       }
     } catch {
       state.data = { projects: [], skills: [], timeline: [] };

@@ -3,17 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Marlon Pecho · Portafolio Offline</title>
+  <title>Marlon Pecho · Software Engineer</title>
   <link rel="stylesheet" href="https://offline.mp.engineer/styles.css" />
 </head>
 <body>
   <canvas id="particles-bg" class="particles-canvas"></canvas>
   <div class="hero-glow"></div>
 
-  <!-- Floating Navbar -->
+  <!-- Floating Navbar (fiel al sitio original, sin etiquetas de offline) -->
   <header class="navbar-wrap">
     <nav class="navbar">
-      <button type="button" class="brand" data-nav="home">
+      <button type="button" class="brand" id="brand-btn" data-nav="home" title="Mantén presionado para ir a Admin">
         <span class="brand-badge">&lt;/&gt;</span>
         <span class="brand-text">
           <strong>Marlon Pecho</strong>
@@ -29,10 +29,8 @@
       </div>
 
       <div class="nav-actions">
-        <span class="offline-pill" id="sync-badge" title="Modo sin internet">● Offline</span>
         <button type="button" class="icon-btn" id="btn-lang" title="Cambiar idioma">ES</button>
         <button type="button" class="icon-btn" id="btn-theme" title="Cambiar tema">☀</button>
-        <button type="button" class="admin-btn" id="btn-go-admin" title="Ir al panel Admin">Admin</button>
       </div>
     </nav>
   </header>
