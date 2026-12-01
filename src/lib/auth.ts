@@ -2,6 +2,10 @@ import NextAuth from "next-auth"
 import Credentials from "next-auth/providers/credentials"
 
 export const { handlers, signIn, signOut, auth } = NextAuth({
+  // Necesario para que Auth.js confíe en el host del deploy (Vercel o dominio
+  // propio). Sin esto puede devolver "There was a problem with the server
+  // configuration" en producción.
+  trustHost: true,
   providers: [
     Credentials({
       credentials: {
