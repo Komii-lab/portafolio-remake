@@ -2,7 +2,9 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase-server';
 import { auth } from '@/lib/auth';
 
-export const dynamic = 'force-dynamic';
+const PUBLIC_CACHE_HEADERS = {
+  'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=3600',
+};
 
 const DEFAULT_THEME_SETTINGS = {
   id: 1,
@@ -27,14 +29,14 @@ export async function GET() {
 
     if (error) {
       if (error.code === 'PGRST116' || error.code === '42P01') {
-        return NextResponse.json(DEFAULT_THEME_SETTINGS);
+        return NextResponse.json(DEFAULT_THEME_SETTINGS, { headers: PUBLIC_CACHE_HEADERS });
       }
       return NextResponse.json({ error: error.message }, { status: 500 });
     }
 
-    return NextResponse.json(data || DEFAULT_THEME_SETTINGS);
+    return NextResponse.json(data || DEFAULT_THEME_SETTINGS, { headers: PUBLIC_CACHE_HEADERS });
   } catch {
-    return NextResponse.json(DEFAULT_THEME_SETTINGS);
+    return NextResponse.json(DEFAULT_THEME_SETTINGS, { headers: PUBLIC_CACHE_HEADERS });
   }
 }
 

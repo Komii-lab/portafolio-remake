@@ -2,6 +2,10 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase-server';
 import { auth } from '@/lib/auth';
 
+const PUBLIC_CACHE_HEADERS = {
+  'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=3600',
+};
+
 export async function GET() {
   const supabase = createClient();
 
@@ -14,12 +18,12 @@ export async function GET() {
 
   if (error) {
     if (error.code === 'PGRST116' || error.code === '42P01') {
-      return NextResponse.json({ url: '/cv-marlon-pecho.pdf' });
+      return NextResponse.json({ url: '/cv-marlon-pecho.pdf' }, { headers: PUBLIC_CACHE_HEADERS });
     }
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
 
-  return NextResponse.json(data || { url: '/cv-marlon-pecho.pdf' });
+  return NextResponse.json(data || { url: '/cv-marlon-pecho.pdf' }, { headers: PUBLIC_CACHE_HEADERS });
 }
 
 export async function POST(request: NextRequest) {

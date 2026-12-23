@@ -2,9 +2,14 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase-server';
 import { auth } from '@/lib/auth';
 
-export async function GET() {
+const SESSION_COOKIE_RE = /^(?:__Secure-)?(?:authjs|next-auth)\.session-token(?:\.\d+)?$/;
+
+export async function GET(request: NextRequest) {
   const supabase = createClient();
-  const session = await auth().catch(() => null);
+  const hasSessionCookie = request.cookies
+    .getAll()
+    .some((cookie) => SESSION_COOKIE_RE.test(cookie.name) && Boolean(cookie.value));
+  const session = hasSessionCookie ? await auth().catch(() => null) : null;
 
   let query = supabase
     .from('portfolio_testimonial')
@@ -22,7 +27,11 @@ export async function GET() {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
 
-  return NextResponse.json(data);
+  const headers = session?.user
+    ? { 'Cache-Control': 'private, no-store' }
+    : { 'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=3600' };
+
+  return NextResponse.json(data, { headers });
 }
 
 export async function POST(request: NextRequest) {
