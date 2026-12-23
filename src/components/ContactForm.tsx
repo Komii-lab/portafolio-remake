@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { trackEvent } from '@/lib/analytics';
-import { ArrowLeft, CheckCircle2, AlertCircle, Loader2, Send, Sparkles } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, AlertCircle, Loader2, Send } from 'lucide-react';
 import { FaWhatsapp } from 'react-icons/fa6';
 
 const WHATSAPP_NUMBER = '51907326121';
@@ -235,31 +235,31 @@ const ContactForm = () => {
       ) : (
         <>
           {/* Barra de progreso minimalista */}
-          <div className="mb-6">
-            <div className="flex items-center justify-between text-xs font-mono text-zinc-500 dark:text-zinc-400 mb-2">
-              <div className="flex items-center gap-2">
+          <div className="mb-7">
+            <div className="flex items-center justify-between text-sm font-mono text-zinc-500 dark:text-zinc-400 mb-3">
+              <div className="flex items-center gap-2.5">
                 {step > 1 ? (
                   <button
                     type="button"
                     onClick={handleBack}
-                    className="inline-flex items-center gap-1 text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white transition-colors"
+                    className="inline-flex items-center gap-1.5 text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white transition-colors"
                   >
-                    <ArrowLeft size={14} />
+                    <ArrowLeft size={16} />
                     <span>{isEs ? 'Volver' : 'Back'}</span>
                   </button>
                 ) : (
-                  <span className="inline-flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400">
-                    <Sparkles size={13} />
+                  <span className="inline-flex items-center gap-2 font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+                    <span className="w-2 h-2 rounded-full bg-emerald-500" />
                     <span>{isEs ? 'Contacto rápido' : 'Quick contact'}</span>
                   </span>
                 )}
               </div>
-              <span>
+              <span className="font-semibold text-zinc-600 dark:text-zinc-300">
                 {isEs ? `Paso ${step} de 3` : `Step ${step} of 3`}
               </span>
             </div>
 
-            <div className="h-1 w-full rounded-full bg-zinc-200 dark:bg-white/10 overflow-hidden">
+            <div className="h-1.5 w-full rounded-full bg-zinc-200 dark:bg-white/10 overflow-hidden">
               <motion.div
                 className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-cyan-500"
                 initial={false}
@@ -280,26 +280,26 @@ const ContactForm = () => {
                 exit="exit"
                 transition={{ duration: 0.22, ease: 'easeOut' }}
               >
-                <h3 className="font-heading text-xl sm:text-2xl font-bold text-zinc-900 dark:text-zinc-50 mb-1.5">
+                <h3 className="font-heading text-2xl sm:text-3xl font-bold text-zinc-900 dark:text-zinc-50 mb-2">
                   {isEs ? '¿En qué te puedo ayudar hoy?' : 'How can I help you today?'}
                 </h3>
-                <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 mb-5">
+                <p className="text-sm sm:text-base text-zinc-500 dark:text-zinc-400 mb-6">
                   {isEs ? 'Elige una opción para comenzar (1 clic).' : 'Choose an option to start (1 click).'}
                 </p>
 
-                <div className="grid grid-cols-1 gap-3">
+                <div className="grid grid-cols-1 gap-3.5">
                   {INTENT_OPTIONS.map((option) => (
                     <button
                       key={option.id}
                       type="button"
                       onClick={() => handleSelectIntent(option)}
-                      className="group flex items-center justify-between w-full text-left px-4 py-3.5 rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50/70 dark:bg-white/[0.03] hover:border-emerald-500/40 hover:bg-emerald-500/[0.06] dark:hover:bg-emerald-500/[0.08] transition-all duration-200"
+                      className="group flex items-center justify-between w-full text-left px-5 py-4 rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50/70 dark:bg-white/[0.03] hover:border-emerald-500/40 hover:bg-emerald-500/[0.06] dark:hover:bg-emerald-500/[0.08] transition-all duration-200"
                     >
-                      <span className="flex items-center gap-3 text-sm sm:text-base font-medium text-zinc-800 dark:text-zinc-100">
-                        <span className="text-lg">{option.emoji}</span>
+                      <span className="flex items-center gap-3.5 text-base sm:text-lg font-medium text-zinc-800 dark:text-zinc-100">
+                        <span className="text-xl sm:text-2xl">{option.emoji}</span>
                         <span>{isEs ? option.labelEs : option.labelEn}</span>
                       </span>
-                      <span className="text-xs font-mono text-zinc-400 group-hover:text-emerald-500 dark:group-hover:text-emerald-400 transition-colors">
+                      <span className="text-base font-mono text-zinc-400 group-hover:text-emerald-500 dark:group-hover:text-emerald-400 transition-colors">
                         →
                       </span>
                     </button>
@@ -318,7 +318,7 @@ const ContactForm = () => {
                 exit="exit"
                 transition={{ duration: 0.22, ease: 'easeOut' }}
               >
-                <h3 className="font-heading text-xl sm:text-2xl font-bold text-zinc-900 dark:text-zinc-50 mb-1.5">
+                <h3 className="font-heading text-2xl sm:text-3xl font-bold text-zinc-900 dark:text-zinc-50 mb-2">
                   {selectedIntent?.isJob
                     ? isEs
                       ? '¿Qué modalidad de trabajo es?'
@@ -327,7 +327,7 @@ const ContactForm = () => {
                       ? '¿Cuál es el estado actual del proyecto?'
                       : 'What is the current project stage?'}
                 </h3>
-                <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 mb-5">
+                <p className="text-sm sm:text-base text-zinc-500 dark:text-zinc-400 mb-6">
                   {selectedIntent && (
                     <span>
                       {selectedIntent.emoji} {getLabel(selectedIntent)}
@@ -335,19 +335,19 @@ const ContactForm = () => {
                   )}
                 </p>
 
-                <div className="grid grid-cols-1 gap-3">
+                <div className="grid grid-cols-1 gap-3.5">
                   {contextOptions.map((option) => (
                     <button
                       key={option.id}
                       type="button"
                       onClick={() => handleSelectContext(option)}
-                      className="group flex items-center justify-between w-full text-left px-4 py-3.5 rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50/70 dark:bg-white/[0.03] hover:border-cyan-500/40 hover:bg-cyan-500/[0.06] dark:hover:bg-cyan-500/[0.08] transition-all duration-200"
+                      className="group flex items-center justify-between w-full text-left px-5 py-4 rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50/70 dark:bg-white/[0.03] hover:border-cyan-500/40 hover:bg-cyan-500/[0.06] dark:hover:bg-cyan-500/[0.08] transition-all duration-200"
                     >
-                      <span className="flex items-center gap-3 text-sm sm:text-base font-medium text-zinc-800 dark:text-zinc-100">
-                        <span className="text-lg">{option.emoji}</span>
+                      <span className="flex items-center gap-3.5 text-base sm:text-lg font-medium text-zinc-800 dark:text-zinc-100">
+                        <span className="text-xl sm:text-2xl">{option.emoji}</span>
                         <span>{isEs ? option.labelEs : option.labelEn}</span>
                       </span>
-                      <span className="text-xs font-mono text-zinc-400 group-hover:text-cyan-500 dark:group-hover:text-cyan-400 transition-colors">
+                      <span className="text-base font-mono text-zinc-400 group-hover:text-cyan-500 dark:group-hover:text-cyan-400 transition-colors">
                         →
                       </span>
                     </button>
@@ -368,7 +368,7 @@ const ContactForm = () => {
                 className="space-y-4"
               >
                 <div>
-                  <h3 className="font-heading text-xl sm:text-2xl font-bold text-zinc-900 dark:text-zinc-50 mb-1.5">
+                  <h3 className="font-heading text-2xl sm:text-3xl font-bold text-zinc-900 dark:text-zinc-50 mb-2">
                     {isEs ? '¿Cómo te llamo y cómo prefieres continuar?' : 'What is your name and how should we continue?'}
                   </h3>
                   <div className="inline-flex flex-wrap items-center gap-1.5 text-xs text-zinc-600 dark:text-zinc-400 bg-zinc-100 dark:bg-white/[0.04] border border-zinc-200 dark:border-white/10 rounded-lg px-2.5 py-1 mt-1">
