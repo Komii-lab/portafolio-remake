@@ -1,289 +1,454 @@
 'use client';
 
 import { useState } from 'react';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { trackEvent } from '@/lib/analytics';
-import { Send, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, AlertCircle, Loader2, Send, Sparkles } from 'lucide-react';
+import { FaWhatsapp } from 'react-icons/fa6';
+
+const WHATSAPP_NUMBER = '51907326121';
+
+interface OptionItem {
+  id: string;
+  emoji: string;
+  labelEs: string;
+  labelEn: string;
+  isJob?: boolean;
+}
+
+const INTENT_OPTIONS: OptionItem[] = [
+  { id: 'web_app', emoji: '💻', labelEs: 'Desarrollo Web / App', labelEn: 'Web / App Development' },
+  { id: 'saas_mvp', emoji: '🚀', labelEs: 'Sistema SaaS / MVP', labelEn: 'SaaS System / MVP' },
+  { id: 'automation', emoji: '⚙️', labelEs: 'Automatización / APIs', labelEn: 'Automation / APIs' },
+  { id: 'job_other', emoji: '💼', labelEs: 'Propuesta Laboral / Otro', labelEn: 'Job Offer / Other', isJob: true },
+];
+
+const PROJECT_CONTEXT_OPTIONS: OptionItem[] = [
+  { id: 'idea', emoji: '💡', labelEs: 'Solo tengo una idea', labelEn: 'I just have an idea' },
+  { id: 'design_ready', emoji: '📐', labelEs: 'Ya tengo diseño / requisitos', labelEn: 'I have design / requirements' },
+  { id: 'improve_existing', emoji: '🔧', labelEs: 'Mejorar un sistema existente', labelEn: 'Improve an existing system' },
+];
+
+const JOB_CONTEXT_OPTIONS: OptionItem[] = [
+  { id: 'remote', emoji: '🌎', labelEs: '100% Remoto', labelEn: '100% Remote' },
+  { id: 'hybrid', emoji: '🏢', labelEs: 'Híbrido / Presencial', labelEn: 'Hybrid / On-site' },
+  { id: 'freelance', emoji: '⏱️', labelEs: 'Freelance / Por horas', labelEn: 'Freelance / Hourly' },
+];
 
 const ContactForm = () => {
-  const { t, language } = useLanguage();
-  const [formData, setFormData] = useState({
-    name: '',
-    phone: '',
-    email: '',
-    subject: '',
-    message: ''
-  });
+  const { language } = useLanguage();
+  const isEs = language === 'es';
+
+  const [step, setStep] = useState<1 | 2 | 3>(1);
+  const [direction, setDirection] = useState<1 | -1>(1);
+  const [selectedIntent, setSelectedIntent] = useState<OptionItem | null>(null);
+  const [selectedContext, setSelectedContext] = useState<OptionItem | null>(null);
+  const [name, setName] = useState('');
+  const [message, setMessage] = useState('');
+
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [status, setStatus] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
-  const [lastSubmittedName, setLastSubmittedName] = useState('');
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value
-    });
-    if (status) setStatus(null);
+  const contextOptions = selectedIntent?.isJob ? JOB_CONTEXT_OPTIONS : PROJECT_CONTEXT_OPTIONS;
+
+  const getLabel = (item: OptionItem | null) => {
+    if (!item) return '';
+    return isEs ? item.labelEs : item.labelEn;
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSelectIntent = (option: OptionItem) => {
+    setSelectedIntent(option);
+    setSelectedContext(null);
+    setDirection(1);
+    setStep(2);
+  };
+
+  const handleSelectContext = (option: OptionItem) => {
+    setSelectedContext(option);
+    setDirection(1);
+    setStep(3);
+  };
+
+  const handleBack = () => {
+    setDirection(-1);
+    setStatus(null);
+    setStep((prev) => (prev === 3 ? 2 : 1));
+  };
+
+  const handleReset = () => {
+    setDirection(-1);
+    setStep(1);
+    setSelectedIntent(null);
+    setSelectedContext(null);
+    setName('');
+    setMessage('');
+    setStatus(null);
+  };
+
+  const buildWhatsAppUrl = () => {
+    const cleanName = name.trim();
+    const cleanMsg = message.trim();
+    const intentLabel = getLabel(selectedIntent);
+    const contextLabel = getLabel(selectedContext);
+
+    const greeting = cleanName
+      ? `Hola Marlon, soy ${cleanName}. Vi tu portafolio`
+      : 'Hola Marlon, vi tu portafolio';
+
+    const parts = [
+      `${greeting} y me interesa conversar sobre: ${intentLabel}.`,
+      selectedIntent?.isJob
+        ? `Modalidad: ${contextLabel}.`
+        : `Estado actual: ${contextLabel}.`,
+    ];
+
+    if (cleanMsg) {
+      parts.push(`Detalle: ${cleanMsg}.`);
+    }
+
+    return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(parts.join(' '))}`;
+  };
+
+  const handleWhatsAppClick = () => {
+    trackEvent('whatsapp_click');
+    window.open(buildWhatsAppUrl(), '_blank', 'noopener,noreferrer');
+  };
+
+  const handleSaveToSupabase = async () => {
     setIsSubmitting(true);
     setStatus(null);
+
+    const intentLabel = getLabel(selectedIntent);
+    const contextLabel = getLabel(selectedContext);
+    const cleanName = name.trim() || (isEs ? 'Visitante' : 'Visitor');
+    const cleanMsg =
+      message.trim() ||
+      `${intentLabel} — ${contextLabel}`;
 
     try {
       const response = await fetch('/api/contact', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(formData),
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: cleanName,
+          subject: `${intentLabel} · ${contextLabel}`,
+          message: cleanMsg,
+        }),
       });
 
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.error || 'Error al enviar el mensaje');
+        throw new Error(data.error || 'Error al guardar el mensaje');
       }
 
-      setLastSubmittedName(formData.name.trim());
       setStatus({
         type: 'success',
-        message: t.contact?.submitSuccess || '¡Mensaje enviado con éxito! Te responderé en breve.'
+        message: isEs
+          ? '¡Recibido! Te responderé en menos de 24 horas.'
+          : 'Received! I will get back to you within 24 hours.',
       });
-      setFormData({ name: '', phone: '', email: '', subject: '', message: '' });
       trackEvent('contact_submit');
-      
     } catch (error) {
       console.error('Error al enviar mensaje:', error);
       setStatus({
         type: 'error',
-        message: error instanceof Error 
-          ? error.message 
-          : (t.contact?.submitError || 'No se pudo enviar el mensaje. Intenta de nuevo.')
+        message:
+          error instanceof Error
+            ? error.message
+            : isEs
+              ? 'No se pudo guardar el mensaje. Intenta de nuevo o usa WhatsApp.'
+              : 'Could not save your message. Please try again or use WhatsApp.',
       });
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  return (
-    <div className="p-6 sm:p-8 rounded-2xl bg-white dark:bg-zinc-900/50 border border-zinc-200 dark:border-white/[0.08] relative overflow-hidden">
-      
-      {status?.type !== 'success' && (
-        <>
-          <h3 className="font-heading text-xl sm:text-2xl font-bold text-zinc-900 dark:text-zinc-50 mb-2">
-            {language === 'es' ? 'Envíame un mensaje' : 'Send me a message'}
-          </h3>
-          <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 mb-6 font-normal">
-            {language === 'es'
-              ? 'Completa los campos y recibirás una respuesta técnica en menos de 24 horas.'
-              : 'Fill out the form below and you will receive a response within 24 hours.'}
-          </p>
-        </>
-      )}
+  const stepVariants = {
+    enter: (dir: number) => ({
+      opacity: 0,
+      x: dir > 0 ? 20 : -20,
+    }),
+    center: {
+      opacity: 1,
+      x: 0,
+    },
+    exit: (dir: number) => ({
+      opacity: 0,
+      x: dir > 0 ? -20 : 20,
+    }),
+  };
 
+  return (
+    <div className="p-6 sm:p-8 rounded-2xl bg-white dark:bg-white/[0.02] border border-zinc-200 dark:border-white/10 relative overflow-hidden">
       {status?.type === 'success' ? (
         <motion.div
           key="contact-success"
           role="status"
           aria-live="polite"
-          initial={{ opacity: 0, y: 18, scale: 0.98 }}
+          initial={{ opacity: 0, y: 16, scale: 0.98 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={{ duration: 0.5, ease: 'easeOut' }}
-          className="relative overflow-hidden py-8 sm:py-10 text-center"
+          transition={{ duration: 0.45, ease: 'easeOut' }}
+          className="relative overflow-hidden py-10 text-center"
         >
           <div className="pointer-events-none absolute inset-0" aria-hidden="true">
-            <div className="absolute left-1/2 top-0 h-48 w-48 -translate-x-1/2 rounded-full bg-primary/15 blur-3xl" />
-            <div className="absolute -bottom-12 -right-8 h-44 w-44 rounded-full bg-emerald-500/10 blur-3xl" />
+            <div className="absolute left-1/2 top-0 h-44 w-44 -translate-x-1/2 rounded-full bg-emerald-500/15 blur-3xl" />
           </div>
 
           <div className="relative">
             <motion.div
               initial={{ scale: 0.6, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
-              transition={{ delay: 0.08, type: 'spring', stiffness: 170, damping: 14 }}
-              className="relative mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full border border-emerald-500/30 bg-emerald-500/10 shadow-[0_0_50px_-12px_rgba(16,185,129,0.55)]"
+              transition={{ delay: 0.06, type: 'spring', stiffness: 180, damping: 14 }}
+              className="relative mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-full border border-emerald-500/30 bg-emerald-500/10 shadow-[0_0_45px_-12px_rgba(16,185,129,0.55)]"
             >
               <motion.span
                 aria-hidden="true"
                 className="absolute inset-0 rounded-full border border-emerald-500/30"
                 initial={{ scale: 0.85, opacity: 0.75 }}
                 animate={{ scale: 1.55, opacity: 0 }}
-                transition={{ duration: 1.4, ease: 'easeOut' }}
+                transition={{ duration: 1.3, ease: 'easeOut' }}
               />
               <CheckCircle2 size={36} className="text-emerald-500 dark:text-emerald-400" />
             </motion.div>
 
-            <motion.p
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.16, duration: 0.4 }}
-              className="mb-3 font-mono text-[11px] uppercase tracking-[0.3em] text-emerald-600 dark:text-emerald-400"
-            >
-              {language === 'es' ? 'Mensaje recibido' : 'Message received'}
-            </motion.p>
+            <h4 className="font-heading text-xl sm:text-2xl font-bold text-zinc-900 dark:text-zinc-50 mb-2">
+              {status.message}
+            </h4>
+            <p className="text-sm text-zinc-600 dark:text-zinc-400 max-w-sm mx-auto mb-6">
+              {isEs
+                ? 'Tu consulta quedó registrada con el contexto seleccionado.'
+                : 'Your inquiry has been saved with your selected context.'}
+            </p>
 
-            <motion.h4
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.22, duration: 0.45 }}
-              className="font-heading text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-50 sm:text-3xl"
-            >
-              {language === 'es' ? 'Mensaje enviado' : 'Message sent'}
-              {lastSubmittedName ? `, ${lastSubmittedName}` : ''}.
-            </motion.h4>
-
-            <motion.p
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.28, duration: 0.45 }}
-              className="mx-auto mt-3 max-w-sm text-sm leading-relaxed text-zinc-600 dark:text-zinc-400"
-            >
-              {language === 'es'
-                ? 'Tu mensaje llegó correctamente. Te responderé por WhatsApp en menos de 24 horas.'
-                : 'Your message was received. I will reply on WhatsApp within 24 hours.'}
-            </motion.p>
-
-            <motion.button
+            <button
               type="button"
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.34, duration: 0.45 }}
-              onClick={() => {
-                setStatus(null);
-                setLastSubmittedName('');
-              }}
-              className="mt-7 inline-flex min-h-[46px] w-full items-center justify-center rounded-lg border border-zinc-200 bg-white px-7 py-3 text-sm font-semibold text-zinc-800 shadow-sm transition-all duration-300 hover:border-zinc-300 hover:bg-zinc-50 active:scale-[0.99] dark:border-white/10 dark:bg-white/[0.04] dark:text-zinc-100 dark:hover:bg-white/[0.08] sm:w-auto"
+              onClick={handleReset}
+              className="inline-flex items-center gap-2 rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-100/80 dark:bg-white/[0.04] px-4 py-2 text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200/70 dark:hover:bg-white/[0.08] transition-colors"
             >
-              {language === 'es' ? 'Enviar otro mensaje' : 'Send another message'}
-            </motion.button>
+              {isEs ? 'Enviar otra consulta' : 'Send another inquiry'}
+            </button>
           </div>
         </motion.div>
       ) : (
-      <form onSubmit={handleSubmit} className="space-y-4">
-        {/* Nombre */}
-        <div>
-          <label htmlFor="name" className="block text-xs font-mono uppercase tracking-wider text-zinc-700 dark:text-zinc-300 font-medium mb-1.5">
-            {t.contact?.name || 'Nombre'} <span className="text-zinc-400">*</span>
-          </label>
-          <input
-            type="text"
-            id="name"
-            name="name"
-            value={formData.name}
-            onChange={handleChange}
-            placeholder={language === 'es' ? 'Tu nombre o empresa' : 'Your name or organization'}
-            className="w-full min-h-[44px] px-3.5 py-2.5 bg-zinc-50 dark:bg-white/[0.02] border border-zinc-200 dark:border-white/[0.08] text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-600 rounded-lg focus:border-zinc-400 dark:focus:border-white/30 focus:ring-1 focus:ring-white/20 outline-none transition-all text-sm"
-            required
-          />
-        </div>
+        <>
+          {/* Barra de progreso minimalista */}
+          <div className="mb-6">
+            <div className="flex items-center justify-between text-xs font-mono text-zinc-500 dark:text-zinc-400 mb-2">
+              <div className="flex items-center gap-2">
+                {step > 1 ? (
+                  <button
+                    type="button"
+                    onClick={handleBack}
+                    className="inline-flex items-center gap-1 text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white transition-colors"
+                  >
+                    <ArrowLeft size={14} />
+                    <span>{isEs ? 'Volver' : 'Back'}</span>
+                  </button>
+                ) : (
+                  <span className="inline-flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400">
+                    <Sparkles size={13} />
+                    <span>{isEs ? 'Contacto rápido' : 'Quick contact'}</span>
+                  </span>
+                )}
+              </div>
+              <span>
+                {isEs ? `Paso ${step} de 3` : `Step ${step} of 3`}
+              </span>
+            </div>
 
-        {/* WhatsApp / Celular */}
-        <div>
-          <label htmlFor="phone" className="block text-xs font-mono uppercase tracking-wider text-zinc-700 dark:text-zinc-300 font-medium mb-1.5">
-            {t.contact?.phone || 'WhatsApp / Celular'} <span className="text-zinc-400">*</span>
-          </label>
-          <input
-            type="tel"
-            id="phone"
-            name="phone"
-            value={formData.phone}
-            onChange={handleChange}
-            inputMode="tel"
-            autoComplete="tel"
-            placeholder={language === 'es' ? 'Ej: +51 999 999 999' : 'e.g., +1 555 123 4567'}
-            className="w-full min-h-[44px] px-3.5 py-2.5 bg-zinc-50 dark:bg-white/[0.02] border border-zinc-200 dark:border-white/[0.08] text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-600 rounded-lg focus:border-zinc-400 dark:focus:border-white/30 focus:ring-1 focus:ring-white/20 outline-none transition-all text-sm"
-            required
-          />
-          <p className="mt-1 text-[11px] text-zinc-500 dark:text-zinc-500">
-            {language === 'es'
-              ? 'Incluye el código de país para poder responderte por WhatsApp.'
-              : 'Include your country code so I can reply via WhatsApp.'}
-          </p>
-        </div>
-
-        {/* Email opcional */}
-        <div>
-          <label htmlFor="email" className="block text-xs font-mono uppercase tracking-wider text-zinc-700 dark:text-zinc-300 font-medium mb-1.5">
-            {t.contact?.email || 'Correo electrónico'}{' '}
-            <span className="text-zinc-400">
-              {language === 'es' ? '(opcional)' : '(optional)'}
-            </span>
-          </label>
-          <input
-            type="email"
-            id="email"
-            name="email"
-            value={formData.email}
-            onChange={handleChange}
-            autoComplete="email"
-            placeholder={language === 'es' ? 'tu@correo.com' : 'you@example.com'}
-            className="w-full min-h-[44px] px-3.5 py-2.5 bg-zinc-50 dark:bg-white/[0.02] border border-zinc-200 dark:border-white/[0.08] text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-600 rounded-lg focus:border-zinc-400 dark:focus:border-white/30 focus:ring-1 focus:ring-white/20 outline-none transition-all text-sm"
-          />
-        </div>
-
-        {/* Asunto */}
-        <div>
-          <label htmlFor="subject" className="block text-xs font-mono uppercase tracking-wider text-zinc-700 dark:text-zinc-300 font-medium mb-1.5">
-            {language === 'es' ? 'Asunto / Tipo de Proyecto' : 'Subject / Project Type'}
-          </label>
-          <input
-            type="text"
-            id="subject"
-            name="subject"
-            value={formData.subject}
-            onChange={handleChange}
-            placeholder={language === 'es' ? 'Ej: Desarrollo Full-Stack / Automatización' : 'e.g., Full-Stack Development / Automation'}
-            className="w-full min-h-[44px] px-3.5 py-2.5 bg-zinc-50 dark:bg-white/[0.02] border border-zinc-200 dark:border-white/[0.08] text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-600 rounded-lg focus:border-zinc-400 dark:focus:border-white/30 focus:ring-1 focus:ring-white/20 outline-none transition-all text-sm"
-          />
-        </div>
-
-        {/* Mensaje */}
-        <div>
-          <label htmlFor="message" className="block text-xs font-mono uppercase tracking-wider text-zinc-700 dark:text-zinc-300 font-medium mb-1.5">
-            {t.contact?.message || 'Mensaje'} <span className="text-zinc-400">*</span>
-          </label>
-          <textarea
-            id="message"
-            name="message"
-            rows={4}
-            value={formData.message}
-            onChange={handleChange}
-            placeholder={language === 'es' ? 'Cuéntame sobre los requerimientos operativos, stack o metas del proyecto...' : 'Tell me about the operational requirements, stack, or goals...'}
-            className="w-full px-3.5 py-2.5 bg-zinc-50 dark:bg-white/[0.02] border border-zinc-200 dark:border-white/[0.08] text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-600 rounded-lg focus:border-zinc-400 dark:focus:border-white/30 focus:ring-1 focus:ring-white/20 outline-none resize-none transition-all text-sm"
-            required
-          />
-        </div>
-
-        {/* Botón de Envío Dinámico */}
-        <button
-          type="submit"
-          disabled={isSubmitting}
-          className="btn-theme-primary w-full min-h-[46px] inline-flex items-center justify-center gap-2 font-semibold px-8 py-3 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer text-sm sm:text-base shadow-sm"
-        >
-          {isSubmitting ? (
-            <>
-              <Loader2 size={18} className="animate-spin" />
-              <span>{language === 'es' ? 'Enviando mensaje...' : 'Sending message...'}</span>
-            </>
-          ) : (
-            <>
-              <span>{t.contact?.send || 'Enviar Mensaje'}</span>
-              <Send size={15} />
-            </>
-          )}
-        </button>
-
-        {/* Feedback visual inline (solo errores; el éxito tiene su propia vista) */}
-        {status?.type === 'error' && (
-          <div className="flex items-center gap-2 p-3 rounded-lg text-xs font-medium border bg-red-500/10 border-red-500/20 text-red-700 dark:text-red-300">
-            <AlertCircle size={15} className="text-red-500 shrink-0" />
-            <span>{status.message}</span>
+            <div className="h-1 w-full rounded-full bg-zinc-200 dark:bg-white/10 overflow-hidden">
+              <motion.div
+                className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-cyan-500"
+                initial={false}
+                animate={{ width: `${(step / 3) * 100}%` }}
+                transition={{ duration: 0.3, ease: 'easeOut' }}
+              />
+            </div>
           </div>
-        )}
-      </form>
+
+          <AnimatePresence mode="wait" custom={direction}>
+            {step === 1 && (
+              <motion.div
+                key="step-1"
+                custom={direction}
+                variants={stepVariants}
+                initial="enter"
+                animate="center"
+                exit="exit"
+                transition={{ duration: 0.22, ease: 'easeOut' }}
+              >
+                <h3 className="font-heading text-xl sm:text-2xl font-bold text-zinc-900 dark:text-zinc-50 mb-1.5">
+                  {isEs ? '¿En qué te puedo ayudar hoy?' : 'How can I help you today?'}
+                </h3>
+                <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 mb-5">
+                  {isEs ? 'Elige una opción para comenzar (1 clic).' : 'Choose an option to start (1 click).'}
+                </p>
+
+                <div className="grid grid-cols-1 gap-3">
+                  {INTENT_OPTIONS.map((option) => (
+                    <button
+                      key={option.id}
+                      type="button"
+                      onClick={() => handleSelectIntent(option)}
+                      className="group flex items-center justify-between w-full text-left px-4 py-3.5 rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50/70 dark:bg-white/[0.03] hover:border-emerald-500/40 hover:bg-emerald-500/[0.06] dark:hover:bg-emerald-500/[0.08] transition-all duration-200"
+                    >
+                      <span className="flex items-center gap-3 text-sm sm:text-base font-medium text-zinc-800 dark:text-zinc-100">
+                        <span className="text-lg">{option.emoji}</span>
+                        <span>{isEs ? option.labelEs : option.labelEn}</span>
+                      </span>
+                      <span className="text-xs font-mono text-zinc-400 group-hover:text-emerald-500 dark:group-hover:text-emerald-400 transition-colors">
+                        →
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </motion.div>
+            )}
+
+            {step === 2 && (
+              <motion.div
+                key="step-2"
+                custom={direction}
+                variants={stepVariants}
+                initial="enter"
+                animate="center"
+                exit="exit"
+                transition={{ duration: 0.22, ease: 'easeOut' }}
+              >
+                <h3 className="font-heading text-xl sm:text-2xl font-bold text-zinc-900 dark:text-zinc-50 mb-1.5">
+                  {selectedIntent?.isJob
+                    ? isEs
+                      ? '¿Qué modalidad de trabajo es?'
+                      : 'What work modality is it?'
+                    : isEs
+                      ? '¿Cuál es el estado actual del proyecto?'
+                      : 'What is the current project stage?'}
+                </h3>
+                <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 mb-5">
+                  {selectedIntent && (
+                    <span>
+                      {selectedIntent.emoji} {getLabel(selectedIntent)}
+                    </span>
+                  )}
+                </p>
+
+                <div className="grid grid-cols-1 gap-3">
+                  {contextOptions.map((option) => (
+                    <button
+                      key={option.id}
+                      type="button"
+                      onClick={() => handleSelectContext(option)}
+                      className="group flex items-center justify-between w-full text-left px-4 py-3.5 rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50/70 dark:bg-white/[0.03] hover:border-cyan-500/40 hover:bg-cyan-500/[0.06] dark:hover:bg-cyan-500/[0.08] transition-all duration-200"
+                    >
+                      <span className="flex items-center gap-3 text-sm sm:text-base font-medium text-zinc-800 dark:text-zinc-100">
+                        <span className="text-lg">{option.emoji}</span>
+                        <span>{isEs ? option.labelEs : option.labelEn}</span>
+                      </span>
+                      <span className="text-xs font-mono text-zinc-400 group-hover:text-cyan-500 dark:group-hover:text-cyan-400 transition-colors">
+                        →
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </motion.div>
+            )}
+
+            {step === 3 && (
+              <motion.div
+                key="step-3"
+                custom={direction}
+                variants={stepVariants}
+                initial="enter"
+                animate="center"
+                exit="exit"
+                transition={{ duration: 0.22, ease: 'easeOut' }}
+                className="space-y-4"
+              >
+                <div>
+                  <h3 className="font-heading text-xl sm:text-2xl font-bold text-zinc-900 dark:text-zinc-50 mb-1.5">
+                    {isEs ? '¿Cómo te llamo y cómo prefieres continuar?' : 'What is your name and how should we continue?'}
+                  </h3>
+                  <div className="inline-flex flex-wrap items-center gap-1.5 text-xs text-zinc-600 dark:text-zinc-400 bg-zinc-100 dark:bg-white/[0.04] border border-zinc-200 dark:border-white/10 rounded-lg px-2.5 py-1 mt-1">
+                    <span>{selectedIntent?.emoji} {getLabel(selectedIntent)}</span>
+                    <span className="text-zinc-400">•</span>
+                    <span>{selectedContext?.emoji} {getLabel(selectedContext)}</span>
+                  </div>
+                </div>
+
+                <div>
+                  <label htmlFor="funnel-name" className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
+                    {isEs ? 'Nombre (opcional)' : 'Name (optional)'}
+                  </label>
+                  <input
+                    id="funnel-name"
+                    type="text"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder={isEs ? 'Ej. Carlos Mendoza' : 'e.g. Alex Rivera'}
+                    className="w-full rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50/70 dark:bg-white/[0.03] px-3.5 py-2.5 text-sm text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:border-emerald-500/60 transition-colors"
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="funnel-message" className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
+                    {isEs ? 'Mensaje breve (opcional)' : 'Short message (optional)'}
+                  </label>
+                  <textarea
+                    id="funnel-message"
+                    rows={2}
+                    value={message}
+                    onChange={(e) => setMessage(e.target.value)}
+                    placeholder={isEs ? 'Cuéntame en una frase qué necesitas...' : 'Tell me in one sentence what you need...'}
+                    className="w-full rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50/70 dark:bg-white/[0.03] px-3.5 py-2.5 text-sm text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:border-emerald-500/60 transition-colors resize-none"
+                  />
+                </div>
+
+                {status?.type === 'error' && (
+                  <div className="flex items-center gap-2 rounded-xl border border-red-500/30 bg-red-500/10 px-3.5 py-2.5 text-xs text-red-600 dark:text-red-400">
+                    <AlertCircle size={15} className="shrink-0" />
+                    <span>{status.message}</span>
+                  </div>
+                )}
+
+                <div className="flex flex-col gap-2.5 pt-1">
+                  <button
+                    type="button"
+                    onClick={handleWhatsAppClick}
+                    className="inline-flex items-center justify-center gap-2 w-full rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-zinc-950 font-semibold text-sm px-4 py-3 shadow-lg shadow-emerald-500/15 transition-all"
+                  >
+                    <FaWhatsapp size={17} />
+                    <span>{isEs ? 'Enviar por WhatsApp' : 'Send via WhatsApp'}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={handleSaveToSupabase}
+                    disabled={isSubmitting}
+                    className="inline-flex items-center justify-center gap-2 w-full rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-100/70 dark:bg-white/[0.04] hover:bg-zinc-200/70 dark:hover:bg-white/[0.08] backdrop-blur-sm text-zinc-800 dark:text-zinc-200 font-medium text-sm px-4 py-2.5 transition-all disabled:opacity-60"
+                  >
+                    {isSubmitting ? (
+                      <Loader2 size={15} className="animate-spin" />
+                    ) : (
+                      <Send size={14} />
+                    )}
+                    <span>
+                      {isSubmitting
+                        ? isEs
+                          ? 'Guardando...'
+                          : 'Saving...'
+                        : isEs
+                          ? 'Guardar y que me contacten'
+                          : 'Save and have me contacted'}
+                    </span>
+                  </button>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </>
       )}
     </div>
   );

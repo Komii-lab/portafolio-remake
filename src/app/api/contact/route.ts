@@ -14,15 +14,15 @@ export async function POST(request: NextRequest) {
     const message = typeof body.message === 'string' ? body.message.trim() : '';
     const phoneDigits = phone.replace(/\D/g, '');
 
-    // El WhatsApp/celular es obligatorio; el correo es opcional.
-    if (!name || !phone || !message) {
+    // Nombre y mensaje son requeridos; WhatsApp/celular y correo son opcionales.
+    if (!name || !message) {
       return NextResponse.json(
-        { error: 'Nombre, WhatsApp/celular y mensaje son requeridos' },
+        { error: 'Nombre y mensaje son requeridos' },
         { status: 400 }
       );
     }
 
-    if (phoneDigits.length < 7 || phoneDigits.length > 15) {
+    if (phone && (phoneDigits.length < 7 || phoneDigits.length > 15)) {
       return NextResponse.json(
         { error: 'Ingresa un número de WhatsApp válido, incluyendo el código de país' },
         { status: 400 }
@@ -51,7 +51,7 @@ export async function POST(request: NextRequest) {
       .insert([
         {
           name,
-          phone,
+          phone: phone || null,
           email: email || null,
           subject: subject || null,
           message,
