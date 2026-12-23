@@ -92,27 +92,17 @@ const ContactForm = () => {
     const intentLabel = getLabel(selectedIntent);
     const contextLabel = getLabel(selectedContext);
 
-    const greeting = cleanName
-      ? `Hola Marlon, soy ${cleanName}. Vi tu portafolio`
-      : 'Hola Marlon, vi tu portafolio';
-
-    const parts = [
-      `${greeting} y me interesa conversar sobre: ${intentLabel}.`,
-      selectedIntent?.isJob
-        ? `Modalidad: ${contextLabel}.`
-        : `Estado actual: ${contextLabel}.`,
+    const lines = [
+      cleanName ? `Hola Marlon, soy ${cleanName}. Vi tu portafolio.` : 'Hola Marlon, vi tu portafolio.',
+      `• Servicio: ${intentLabel}`,
+      selectedIntent?.isJob ? `• Modalidad: ${contextLabel}` : `• Estado actual: ${contextLabel}`,
     ];
 
     if (cleanMsg) {
-      parts.push(`Detalle: ${cleanMsg}.`);
+      lines.push(`• Detalle: ${cleanMsg}`);
     }
 
-    return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(parts.join(' '))}`;
-  };
-
-  const handleWhatsAppClick = () => {
-    trackEvent('whatsapp_click');
-    window.open(buildWhatsAppUrl(), '_blank', 'noopener,noreferrer');
+    return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join('\n'))}`;
   };
 
   const handleSaveToSupabase = async () => {
@@ -414,14 +404,16 @@ const ContactForm = () => {
                 )}
 
                 <div className="flex flex-col gap-2.5 pt-1">
-                  <button
-                    type="button"
-                    onClick={handleWhatsAppClick}
+                  <a
+                    href={buildWhatsAppUrl()}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => trackEvent('whatsapp_click')}
                     className="inline-flex items-center justify-center gap-2 w-full rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-zinc-950 font-semibold text-sm px-4 py-3 shadow-lg shadow-emerald-500/15 transition-all"
                   >
                     <FaWhatsapp size={17} />
                     <span>{isEs ? 'Enviar por WhatsApp' : 'Send via WhatsApp'}</span>
-                  </button>
+                  </a>
 
                   <button
                     type="button"
