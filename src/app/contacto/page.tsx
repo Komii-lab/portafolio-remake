@@ -50,9 +50,9 @@ export default function Contacto() {
       key: 'linkedin',
       icon: Linkedin,
       label: 'LinkedIn',
-      value: 'in/marlon-pecho-530443385',
-      copyValue: 'https://www.linkedin.com/in/marlon-pecho-530443385/',
-      actionUrl: 'https://www.linkedin.com/in/marlon-pecho-530443385/',
+      value: 'in/marlon-pecho',
+      copyValue: 'https://www.linkedin.com/in/marlon-pecho',
+      actionUrl: 'https://www.linkedin.com/in/marlon-pecho',
       indicator: language === 'es' ? 'Red profesional' : 'Professional network',
       accent: 'blue'
     },
