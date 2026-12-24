@@ -11,8 +11,8 @@ export default function FloatingWhatsApp() {
   const { language } = useLanguage();
   const [isHovered, setIsHovered] = useState(false);
 
-  // No mostrar en el panel de administración
-  if (pathname.startsWith('/admin')) {
+  // No mostrar en el panel de administración ni en /contacto
+  if (pathname.startsWith('/admin') || pathname.startsWith('/contacto')) {
     return null;
   }
 
