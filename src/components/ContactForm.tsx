@@ -1,8 +1,10 @@
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
+import Link from 'next/link';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { trackEvent } from '@/lib/analytics';
+import { supabase } from '@/lib/supabase';
 import {
   ArrowLeft,
   Check,
@@ -14,6 +16,9 @@ import {
   Mail,
   Linkedin,
   Github,
+  ChevronLeft,
+  ChevronRight,
+  ExternalLink,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -31,6 +36,123 @@ interface Step1Option {
 interface Step2Option {
   id: string;
   label: string;
+}
+
+interface PortfolioProject {
+  id: number;
+  title: string;
+  short_description?: string | null;
+  description?: string | null;
+  technologies?: string[] | null;
+  project_type?: string | null;
+  featured?: boolean | null;
+  images?: { image: string }[] | null;
+  content_structure?: {
+    official_logo?: string | null;
+    sections?: Array<{
+      desktopImage?: string;
+      mobileImage?: string;
+      images?: string[];
+    }>;
+  } | null;
+}
+
+function getProjectThumbnail(project: PortfolioProject): string | null {
+  if (project.images && project.images.length > 0 && project.images[0]?.image) {
+    return project.images[0].image;
+  }
+  const logo = project.content_structure?.official_logo;
+  if (logo) return logo;
+  const firstSection = project.content_structure?.sections?.[0];
+  if (firstSection?.desktopImage) return firstSection.desktopImage;
+  if (firstSection?.images?.[0]) return firstSection.images[0];
+  return null;
+}
+
+const RECOMMENDATION_RULES: Record<
+  string,
+  { heading: string; badge: string; keywords: string[] }
+> = {
+  saas_mvp: {
+    heading: 'Casos SaaS similares',
+    badge: 'SaaS / MVP',
+    keywords: ['ventify', 'komi', 'saas', 'mvp', 'suscrip', 'multi', 'plataforma', 'pos'],
+  },
+  automate: {
+    heading: 'Sistemas de automatización',
+    badge: 'Automatización',
+    keywords: [
+      'automatiz',
+      'inventario',
+      'factur',
+      'report',
+      'bot',
+      'asistente',
+      'vix',
+      'ventify',
+      'gestión',
+      'gestion',
+      'api',
+      'python',
+    ],
+  },
+  web_app: {
+    heading: 'Webs y apps desarrolladas',
+    badge: 'Web / App',
+    keywords: [
+      'web',
+      'app',
+      'tienda',
+      'reservas',
+      'restobar',
+      'café',
+      'cafe',
+      'inmobiliaria',
+      'decoraciones',
+      'komi',
+      'next',
+      'react',
+    ],
+  },
+  job_offer: {
+    heading: 'Proyectos principales',
+    badge: 'Producción',
+    keywords: ['ventify', 'komi', 'saas', 'arquitectura', 'fullstack', 'backend'],
+  },
+};
+
+function getRecommendedProjects(
+  projects: PortfolioProject[],
+  step1Id: string
+): PortfolioProject[] {
+  if (!projects.length) return [];
+  const rule = RECOMMENDATION_RULES[step1Id] || RECOMMENDATION_RULES.job_offer;
+
+  const scored = projects.map((project, originalIdx) => {
+    const haystack = [
+      project.title,
+      project.short_description,
+      project.description,
+      project.project_type,
+      ...(project.technologies || []),
+    ]
+      .filter(Boolean)
+      .join(' ')
+      .toLowerCase();
+
+    let score = project.featured ? 2 : 0;
+    rule.keywords.forEach((kw, kwIdx) => {
+      if (haystack.includes(kw)) {
+        // Prioridad mayor a las primeras palabras clave (ej. Ventify, Komi)
+        score += Math.max(3, 12 - kwIdx);
+      }
+    });
+
+    return { project, score, originalIdx };
+  });
+
+  scored.sort((a, b) => b.score - a.score || a.originalIdx - b.originalIdx);
+  return scored.slice(0, 2).map((item) => item.project);
 }
 
 const STEP1_OPTIONS: Step1Option[] = [
@@ -142,6 +264,212 @@ function ChatPreview({
   );
 }
 
+function ProjectShowcasePanel({
+  projects,
+  step,
+  selectedStep1Id,
+  prefersReducedMotion,
+}: {
+  projects: PortfolioProject[];
+  step: 1 | 2 | 3;
+  selectedStep1Id: string | null;
+  prefersReducedMotion: boolean | null;
+}) {
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
+
+  const carouselProjects = projects.slice(0, 6);
+  const recommended = selectedStep1Id
+    ? getRecommendedProjects(projects, selectedStep1Id)
+    : [];
+  const rule = selectedStep1Id
+    ? RECOMMENDATION_RULES[selectedStep1Id] || RECOMMENDATION_RULES.job_offer
+    : null;
+
+  useEffect(() => {
+    if (step !== 1 || carouselProjects.length <= 1 || isPaused || prefersReducedMotion) {
+      return;
+    }
+    const interval = setInterval(() => {
+      setActiveIndex((prev) => (prev + 1) % carouselProjects.length);
+    }, 4200);
+    return () => clearInterval(interval);
+  }, [step, carouselProjects.length, isPaused, prefersReducedMotion]);
+
+  if (!projects.length) return null;
+
+  const currentProject = carouselProjects[activeIndex % carouselProjects.length];
+  const currentThumb = currentProject ? getProjectThumbnail(currentProject) : null;
+
+  return (
+    <div className="mt-4">
+      <AnimatePresence mode="wait">
+        {step === 1 && currentProject ? (
+          <motion.div
+            key="project-carousel"
+            initial={{ opacity: 0, y: prefersReducedMotion ? 0 : 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: prefersReducedMotion ? 0 : -8 }}
+            transition={{ duration: 0.22 }}
+            onMouseEnter={() => setIsPaused(true)}
+            onMouseLeave={() => setIsPaused(false)}
+            className="rounded-2xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-[#0f1115] p-4"
+          >
+            <div className="flex items-center justify-between mb-3">
+              <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
+                Proyectos recientes
+              </span>
+              {carouselProjects.length > 1 && (
+                <div className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    aria-label="Proyecto anterior"
+                    onClick={() =>
+                      setActiveIndex(
+                        (prev) => (prev - 1 + carouselProjects.length) % carouselProjects.length
+                      )
+                    }
+                    className="h-7 w-7 rounded-lg border border-zinc-200 dark:border-white/10 flex items-center justify-center text-zinc-500 hover:text-zinc-900 dark:hover:text-white transition-colors"
+                  >
+                    <ChevronLeft size={14} />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Siguiente proyecto"
+                    onClick={() =>
+                      setActiveIndex((prev) => (prev + 1) % carouselProjects.length)
+                    }
+                    className="h-7 w-7 rounded-lg border border-zinc-200 dark:border-white/10 flex items-center justify-center text-zinc-500 hover:text-zinc-900 dark:hover:text-white transition-colors"
+                  >
+                    <ChevronRight size={14} />
+                  </button>
+                </div>
+              )}
+            </div>
+
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={currentProject.id}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.2 }}
+              >
+                <Link
+                  href={`/proyectos/${currentProject.id}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group flex items-center gap-3.5 rounded-xl p-2 -m-2 hover:bg-zinc-50 dark:hover:bg-white/[0.03] transition-colors"
+                >
+                  {currentThumb ? (
+                    <img
+                      src={currentThumb}
+                      alt={currentProject.title}
+                      className="h-14 w-20 rounded-lg object-cover border border-zinc-200 dark:border-white/10 shrink-0"
+                    />
+                  ) : (
+                    <div className="h-14 w-20 rounded-lg border border-zinc-200 dark:border-white/10 bg-zinc-100 dark:bg-white/[0.04] shrink-0" />
+                  )}
+
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-50 truncate group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
+                        {currentProject.title}
+                      </p>
+                      <ExternalLink
+                        size={13}
+                        className="shrink-0 text-zinc-400 group-hover:text-emerald-500 transition-colors"
+                      />
+                    </div>
+                    <p className="text-xs text-zinc-500 dark:text-zinc-400 line-clamp-2 mt-0.5">
+                      {currentProject.short_description || currentProject.description}
+                    </p>
+                  </div>
+                </Link>
+              </motion.div>
+            </AnimatePresence>
+
+            {carouselProjects.length > 1 && (
+              <div className="flex items-center justify-center gap-1.5 mt-3">
+                {carouselProjects.map((proj, idx) => (
+                  <button
+                    key={proj.id}
+                    type="button"
+                    aria-label={`Ver ${proj.title}`}
+                    onClick={() => setActiveIndex(idx)}
+                    className={`h-1.5 rounded-full transition-all duration-200 ${
+                      idx === activeIndex % carouselProjects.length
+                        ? 'w-4 bg-emerald-500'
+                        : 'w-1.5 bg-zinc-300 dark:bg-white/20'
+                    }`}
+                  />
+                ))}
+              </div>
+            )}
+          </motion.div>
+        ) : step >= 2 && recommended.length > 0 ? (
+          <motion.div
+            key={`recommended-${selectedStep1Id}`}
+            initial={{ opacity: 0, y: prefersReducedMotion ? 0 : 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: prefersReducedMotion ? 0 : -8 }}
+            transition={{ duration: 0.24 }}
+            className="rounded-2xl border border-zinc-200 dark:border-white/10 bg-white dark:bg-[#0f1115] p-4"
+          >
+            <div className="flex items-center justify-between mb-3">
+              <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
+                {rule?.heading || 'Proyectos relacionados'}
+              </span>
+              {rule && (
+                <span className="rounded-full bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-0.5 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
+                  {rule.badge}
+                </span>
+              )}
+            </div>
+
+            <div className="space-y-2.5">
+              {recommended.map((proj) => {
+                const thumb = getProjectThumbnail(proj);
+                return (
+                  <Link
+                    key={proj.id}
+                    href={`/proyectos/${proj.id}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group flex items-center gap-3 rounded-xl border border-zinc-200/80 dark:border-white/[0.08] bg-zinc-50/70 dark:bg-white/[0.02] p-2.5 hover:border-emerald-500/40 hover:bg-emerald-500/5 transition-colors"
+                  >
+                    {thumb ? (
+                      <img
+                        src={thumb}
+                        alt={proj.title}
+                        className="h-11 w-14 rounded-lg object-cover border border-zinc-200 dark:border-white/10 shrink-0"
+                      />
+                    ) : (
+                      <div className="h-11 w-14 rounded-lg border border-zinc-200 dark:border-white/10 bg-zinc-100 dark:bg-white/[0.04] shrink-0" />
+                    )}
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm font-medium text-zinc-900 dark:text-zinc-50 truncate group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
+                        {proj.title}
+                      </p>
+                      <p className="text-xs text-zinc-500 dark:text-zinc-400 truncate">
+                        {proj.short_description || proj.description}
+                      </p>
+                    </div>
+                    <ExternalLink
+                      size={13}
+                      className="shrink-0 text-zinc-400 group-hover:text-emerald-500 transition-colors"
+                    />
+                  </Link>
+                );
+              })}
+            </div>
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
+    </div>
+  );
+}
+
 export default function ContactForm() {
   const prefersReducedMotion = useReducedMotion();
 
@@ -155,6 +483,7 @@ export default function ContactForm() {
   const [phone, setPhone] = useState('+51 ');
   const [isOpeningWhatsApp, setIsOpeningWhatsApp] = useState(false);
   const [isConfirmed, setIsConfirmed] = useState(false);
+  const [projects, setProjects] = useState<PortfolioProject[]>([]);
 
   const cardRef = useRef<HTMLDivElement>(null);
   const [borderLight, setBorderLight] = useState({ x: 0, y: 0, active: false });
@@ -163,7 +492,22 @@ export default function ContactForm() {
   const advanceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
+    let ignore = false;
+    supabase
+      .from('portfolio_project')
+      .select(
+        'id, title, short_description, description, technologies, project_type, featured, images:portfolio_projectimage(image), content_structure'
+      )
+      .order('featured', { ascending: false })
+      .order('created_at', { ascending: false })
+      .then(({ data, error }) => {
+        if (!error && data && !ignore) {
+          setProjects(data as PortfolioProject[]);
+        }
+      });
+
     return () => {
+      ignore = true;
       if (advanceTimerRef.current) clearTimeout(advanceTimerRef.current);
     };
   }, []);
@@ -685,11 +1029,17 @@ export default function ContactForm() {
           </nav>
         </div>
 
-        {/* Columna derecha en escritorio: Vista previa en vivo del chat */}
+        {/* Columna derecha en escritorio: Vista previa en vivo del chat + Proyectos */}
         <div className="hidden lg:block lg:col-span-5 lg:pt-14">
           <ChatPreview
             lines={chatLines}
             hasSelection={Boolean(selectedStep1)}
+            prefersReducedMotion={prefersReducedMotion}
+          />
+          <ProjectShowcasePanel
+            projects={projects}
+            step={step}
+            selectedStep1Id={selectedStep1?.id || null}
             prefersReducedMotion={prefersReducedMotion}
           />
         </div>
