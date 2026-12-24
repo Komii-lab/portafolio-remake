@@ -294,7 +294,7 @@ const ContactForm = () => {
       ref={containerRef}
       onMouseMove={handleMouseMove}
       onMouseLeave={() => setSpotlight((prev) => ({ ...prev, active: false }))}
-      className="group/panel relative p-7 sm:p-10 rounded-3xl bg-white dark:bg-white/[0.02] border border-zinc-200 dark:border-white/10 overflow-hidden shadow-xl shadow-black/[0.03] dark:shadow-black/30"
+      className="group/panel relative w-full h-full flex flex-col justify-between p-6 sm:p-8 rounded-3xl bg-white dark:bg-white/[0.02] border border-zinc-200 dark:border-white/10 overflow-hidden shadow-xl shadow-black/[0.03] dark:shadow-black/30"
     >
       {/* Spotlight interactivo que sigue el cursor */}
       <div
@@ -314,7 +314,7 @@ const ContactForm = () => {
         className="pointer-events-none absolute -top-24 -right-24 h-64 w-64 rounded-full bg-gradient-to-br from-emerald-500/15 to-cyan-500/10 blur-3xl"
       />
 
-      <div className="relative z-10">
+      <div className="relative z-10 flex-1 flex flex-col justify-between">
         {status?.type === 'success' ? (
           <motion.div
             key="contact-success"
@@ -372,8 +372,8 @@ const ContactForm = () => {
         ) : (
           <>
             {/* Stepper profesional con indicador animado layoutId */}
-            <div className="mb-8">
-              <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div className="mb-5">
+              <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
                 <div className="flex items-center gap-3">
                   {step > 1 ? (
                     <motion.button
@@ -452,16 +452,16 @@ const ContactForm = () => {
                   exit="exit"
                   transition={{ duration: 0.24, ease: 'easeOut' }}
                 >
-                  <h3 className="font-heading text-2xl sm:text-3xl font-bold text-zinc-900 dark:text-zinc-50 mb-2">
+                  <h3 className="font-heading text-2xl sm:text-3xl font-bold text-zinc-900 dark:text-zinc-50 mb-1.5">
                     {isEs ? '¿En qué te puedo ayudar hoy?' : 'How can I help you today?'}
                   </h3>
-                  <p className="text-sm sm:text-base text-zinc-500 dark:text-zinc-400 mb-7">
+                  <p className="text-sm sm:text-base text-zinc-500 dark:text-zinc-400 mb-5">
                     {isEs
                       ? 'Selecciona una categoría para comenzar en un clic.'
                       : 'Select a category to start in one click.'}
                   </p>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                     {INTENT_OPTIONS.map((option, idx) => {
                       const Icon = option.icon;
                       return (
@@ -474,25 +474,25 @@ const ContactForm = () => {
                           whileHover={{ y: -3, scale: 1.012 }}
                           whileTap={{ scale: 0.985 }}
                           onClick={() => handleSelectIntent(option)}
-                          className="group relative flex flex-col justify-between text-left p-5 sm:p-6 rounded-2xl border border-zinc-200 dark:border-white/10 bg-zinc-50/70 dark:bg-white/[0.025] hover:border-emerald-500/50 hover:bg-emerald-500/[0.05] dark:hover:bg-emerald-500/[0.07] hover:shadow-lg hover:shadow-emerald-500/[0.06] transition-colors duration-200"
+                          className="group relative flex items-center justify-between gap-4 text-left p-4 sm:p-5 rounded-2xl border border-zinc-200 dark:border-white/10 bg-zinc-50/70 dark:bg-white/[0.025] hover:border-emerald-500/50 hover:bg-emerald-500/[0.05] dark:hover:bg-emerald-500/[0.07] hover:shadow-lg hover:shadow-emerald-500/[0.06] transition-colors duration-200"
                         >
-                          <div className="flex items-start justify-between gap-3 mb-4">
-                            <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-emerald-500/20 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 group-hover:scale-110 group-hover:bg-emerald-500/20 transition-transform duration-200">
-                              <Icon size={22} />
+                          <div className="flex items-center gap-4 min-w-0">
+                            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-emerald-500/20 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 group-hover:scale-110 group-hover:bg-emerald-500/20 transition-transform duration-200">
+                              <Icon size={21} />
                             </div>
-                            <ArrowRight
-                              size={18}
-                              className="text-zinc-400 group-hover:text-emerald-500 dark:group-hover:text-emerald-400 group-hover:translate-x-1 transition-all duration-200 mt-1"
-                            />
-                          </div>
-                          <div>
-                            <div className="text-base sm:text-lg font-semibold text-zinc-900 dark:text-zinc-50 mb-1">
-                              {isEs ? option.labelEs : option.labelEn}
+                            <div className="min-w-0">
+                              <div className="text-base font-semibold text-zinc-900 dark:text-zinc-50 mb-0.5">
+                                {isEs ? option.labelEs : option.labelEn}
+                              </div>
+                              <p className="text-xs text-zinc-500 dark:text-zinc-400 leading-snug">
+                                {isEs ? option.descEs : option.descEn}
+                              </p>
                             </div>
-                            <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed">
-                              {isEs ? option.descEs : option.descEn}
-                            </p>
                           </div>
+                          <ArrowRight
+                            size={17}
+                            className="shrink-0 text-zinc-400 group-hover:text-emerald-500 dark:group-hover:text-emerald-400 group-hover:translate-x-1 transition-all duration-200"
+                          />
                         </motion.button>
                       );
                     })}

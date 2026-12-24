@@ -80,8 +80,8 @@ export default function Contacto() {
     <div className="min-h-screen bg-slate-50 dark:bg-[#09090b] text-foreground relative selection:bg-white/20 overflow-x-hidden flex flex-col justify-between">
       <Navbar />
 
-      <main className="relative z-10 pt-28 sm:pt-36 pb-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full flex-1">
-        <div className="max-w-7xl mx-auto">
+      <main className="relative z-10 pt-28 sm:pt-32 pb-20 px-4 sm:px-8 lg:px-12 w-full flex-1">
+        <div className="w-full max-w-[1480px] mx-auto">
           
           {/* Header */}
           <motion.div 
@@ -106,12 +106,12 @@ export default function Contacto() {
             </p>
           </motion.div>
 
-          {/* DISTRIBUCIÓN ASIMÉTRICA: Canales compactos (4 cols) + Embudo protagonista (8 cols) */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+          {/* DISTRIBUCIÓN ASIMÉTRICA: Canales compactos (3 cols) + Embudo protagonista (9 cols) con misma altura */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
             
             {/* Columna Izquierda: Canales Directos */}
             <motion.div
-              className="lg:col-span-4 space-y-4"
+              className="lg:col-span-3 flex flex-col justify-between gap-4 h-full"
               initial={{ opacity: 0, x: -15 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.5, delay: 0.1 }}
@@ -127,7 +127,7 @@ export default function Contacto() {
                 </p>
               </div>
 
-              <div className="space-y-2.5">
+              <div className="flex-1 flex flex-col justify-between gap-2.5">
                 {contactChannels.map((channel) => {
                   const Icon = channel.icon;
                   const isCopied = copiedKey === channel.key;
@@ -185,9 +185,9 @@ export default function Contacto() {
               </div>
             </motion.div>
 
-            {/* Columna Derecha: Formulario de Contacto Protagonista (8 cols) */}
+            {/* Columna Derecha: Formulario de Contacto Protagonista (9 cols, misma altura) */}
             <motion.div
-              className="lg:col-span-8"
+              className="lg:col-span-9 flex"
               initial={{ opacity: 0, x: 15 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.5, delay: 0.2 }}
