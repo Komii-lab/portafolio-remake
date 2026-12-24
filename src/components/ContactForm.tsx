@@ -82,6 +82,9 @@ const RECOMMENDATION_RULES: Record<
     heading: 'Sistemas de automatización',
     badge: 'Automatización',
     keywords: [
+      'ventify',
+      'hilos',
+      'entrehilos',
       'automatiz',
       'inventario',
       'factur',
@@ -89,7 +92,6 @@ const RECOMMENDATION_RULES: Record<
       'bot',
       'asistente',
       'vix',
-      'ventify',
       'gestión',
       'gestion',
       'api',
@@ -100,6 +102,9 @@ const RECOMMENDATION_RULES: Record<
     heading: 'Webs y apps desarrolladas',
     badge: 'Web / App',
     keywords: [
+      'hilos',
+      'entrehilos',
+      'bravazo',
       'web',
       'app',
       'tienda',
@@ -117,7 +122,18 @@ const RECOMMENDATION_RULES: Record<
   job_offer: {
     heading: 'Proyectos principales',
     badge: 'Producción',
-    keywords: ['ventify', 'komi', 'saas', 'arquitectura', 'fullstack', 'backend'],
+    keywords: [
+      'ventify',
+      'hilos',
+      'entrehilos',
+      'komi',
+      'kotlin',
+      'android',
+      'saas',
+      'arquitectura',
+      'fullstack',
+      'backend',
+    ],
   },
 };
 
@@ -466,6 +482,18 @@ function ProjectShowcasePanel({
                       <p className="text-xs text-zinc-500 dark:text-zinc-400 line-clamp-2 mt-0.5">
                         {proj.short_description || proj.description}
                       </p>
+                      {proj.technologies && proj.technologies.length > 0 && (
+                        <div className="flex flex-wrap gap-1 mt-1.5">
+                          {proj.technologies.slice(0, 3).map((tech) => (
+                            <span
+                              key={tech}
+                              className="rounded bg-zinc-100 dark:bg-white/[0.06] px-1.5 py-0.5 text-[10px] text-zinc-600 dark:text-zinc-300"
+                            >
+                              {tech}
+                            </span>
+                          ))}
+                        </div>
+                      )}
                     </div>
                     <ExternalLink
                       size={13}
