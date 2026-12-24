@@ -106,12 +106,12 @@ export default function Contacto() {
             </p>
           </motion.div>
 
-          {/* DISTRIBUCIÓN ASIMÉTRICA: Canales compactos (3 cols) + Embudo protagonista (9 cols) con misma altura */}
+          {/* DISTRIBUCIÓN ASIMÉTRICA: Canales (5 cols) + Embudo (7 cols) con misma altura */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
             
             {/* Columna Izquierda: Canales Directos */}
             <motion.div
-              className="lg:col-span-3 flex flex-col justify-between gap-4 h-full"
+              className="lg:col-span-5 flex flex-col justify-between gap-4 h-full"
               initial={{ opacity: 0, x: -15 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.5, delay: 0.1 }}
@@ -185,9 +185,9 @@ export default function Contacto() {
               </div>
             </motion.div>
 
-            {/* Columna Derecha: Formulario de Contacto Protagonista (9 cols, misma altura) */}
+            {/* Columna Derecha: Formulario de Contacto (7 cols, misma altura) */}
             <motion.div
-              className="lg:col-span-9 flex"
+              className="lg:col-span-7 flex"
               initial={{ opacity: 0, x: 15 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.5, delay: 0.2 }}
