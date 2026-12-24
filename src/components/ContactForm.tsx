@@ -71,31 +71,31 @@ function getProjectThumbnail(project: PortfolioProject): string | null {
 
 const RECOMMENDATION_RULES: Record<
   string,
-  { heading: string; badge: string; priorityIds: number[]; keywords: string[] }
+  { heading: string; badge: string; priorityIds: number[]; maxItems?: number }
 > = {
   saas_mvp: {
     heading: 'Casos SaaS similares',
     badge: 'SaaS / MVP',
     priorityIds: [17, 6], // Komi-com, Ventify
-    keywords: ['komi', 'ventify', 'saas', 'mvp', 'plataforma'],
+    maxItems: 2,
   },
   automate: {
     heading: 'Sistemas de automatización',
     badge: 'Automatización',
-    priorityIds: [6, 19, 17], // Ventify, CW-inmobiliaria, Komi-com
-    keywords: ['ventify', 'inmobiliaria', 'komi', 'automatiz', 'inventario', 'gestión'],
+    priorityIds: [6, 19], // Ventify, CW-inmobiliaria
+    maxItems: 2,
   },
   web_app: {
     heading: 'Webs y apps desarrolladas',
     badge: 'Web / App',
     priorityIds: [25, 14, 15], // VOYA, EntreHilos Crochet, ¡Qué Bravazo!
-    keywords: ['voya', 'hilos', 'bravazo', 'e-commerce', 'web', 'app'],
+    maxItems: 2,
   },
   job_offer: {
-    heading: 'Proyectos principales',
-    badge: 'Producción',
-    priorityIds: [6, 25, 17], // Ventify, VOYA, Komi-com
-    keywords: ['ventify', 'voya', 'komi', 'saas', 'typescript', 'supabase'],
+    heading: 'Experiencia y productos',
+    badge: 'Trayectoria',
+    priorityIds: [6, 17, 12, 19, 11], // Ventify, Komi-com, Grupo Consigueventas, CW-inmobiliaria, PV Electrónica
+    maxItems: 3,
   },
 };
 
@@ -105,6 +105,7 @@ function getRecommendedProjects(
 ): PortfolioProject[] {
   if (!projects.length) return [];
   const rule = RECOMMENDATION_RULES[step1Id] || RECOMMENDATION_RULES.job_offer;
+  const limit = rule.maxItems || 2;
 
   const picked: PortfolioProject[] = [];
   for (const id of rule.priorityIds) {
@@ -112,13 +113,13 @@ function getRecommendedProjects(
     if (found && !picked.some((x) => x.id === found.id)) {
       picked.push(found);
     }
-    if (picked.length === 2) return picked;
+    if (picked.length === limit) return picked;
   }
 
   const remaining = projects.filter((p) => !picked.some((x) => x.id === p.id));
   for (const p of remaining) {
     picked.push(p);
-    if (picked.length === 2) break;
+    if (picked.length === limit) break;
   }
   return picked;
 }
