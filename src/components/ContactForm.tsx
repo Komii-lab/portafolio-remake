@@ -71,69 +71,31 @@ function getProjectThumbnail(project: PortfolioProject): string | null {
 
 const RECOMMENDATION_RULES: Record<
   string,
-  { heading: string; badge: string; keywords: string[] }
+  { heading: string; badge: string; priorityIds: number[]; keywords: string[] }
 > = {
   saas_mvp: {
     heading: 'Casos SaaS similares',
     badge: 'SaaS / MVP',
-    keywords: ['ventify', 'komi', 'saas', 'mvp', 'suscrip', 'multi', 'plataforma', 'pos'],
+    priorityIds: [17, 6], // Komi-com, Ventify
+    keywords: ['komi', 'ventify', 'saas', 'mvp', 'plataforma'],
   },
   automate: {
     heading: 'Sistemas de automatización',
     badge: 'Automatización',
-    keywords: [
-      'ventify',
-      'hilos',
-      'entrehilos',
-      'automatiz',
-      'inventario',
-      'factur',
-      'report',
-      'bot',
-      'asistente',
-      'vix',
-      'gestión',
-      'gestion',
-      'api',
-      'python',
-    ],
+    priorityIds: [6, 19, 17], // Ventify, CW-inmobiliaria, Komi-com
+    keywords: ['ventify', 'inmobiliaria', 'komi', 'automatiz', 'inventario', 'gestión'],
   },
   web_app: {
     heading: 'Webs y apps desarrolladas',
     badge: 'Web / App',
-    keywords: [
-      'hilos',
-      'entrehilos',
-      'bravazo',
-      'web',
-      'app',
-      'tienda',
-      'reservas',
-      'restobar',
-      'café',
-      'cafe',
-      'inmobiliaria',
-      'decoraciones',
-      'komi',
-      'next',
-      'react',
-    ],
+    priorityIds: [25, 14, 15], // VOYA, EntreHilos Crochet, ¡Qué Bravazo!
+    keywords: ['voya', 'hilos', 'bravazo', 'e-commerce', 'web', 'app'],
   },
   job_offer: {
     heading: 'Proyectos principales',
     badge: 'Producción',
-    keywords: [
-      'ventify',
-      'hilos',
-      'entrehilos',
-      'komi',
-      'kotlin',
-      'android',
-      'saas',
-      'arquitectura',
-      'fullstack',
-      'backend',
-    ],
+    priorityIds: [6, 25, 17], // Ventify, VOYA, Komi-com
+    keywords: ['ventify', 'voya', 'komi', 'saas', 'typescript', 'supabase'],
   },
 };
 
@@ -144,31 +106,21 @@ function getRecommendedProjects(
   if (!projects.length) return [];
   const rule = RECOMMENDATION_RULES[step1Id] || RECOMMENDATION_RULES.job_offer;
 
-  const scored = projects.map((project, originalIdx) => {
-    const haystack = [
-      project.title,
-      project.short_description,
-      project.description,
-      project.project_type,
-      ...(project.technologies || []),
-    ]
-      .filter(Boolean)
-      .join(' ')
-      .toLowerCase();
+  const picked: PortfolioProject[] = [];
+  for (const id of rule.priorityIds) {
+    const found = projects.find((p) => p.id === id);
+    if (found && !picked.some((x) => x.id === found.id)) {
+      picked.push(found);
+    }
+    if (picked.length === 2) return picked;
+  }
 
-    let score = project.featured ? 2 : 0;
-    rule.keywords.forEach((kw, kwIdx) => {
-      if (haystack.includes(kw)) {
-        // Prioridad mayor a las primeras palabras clave (ej. Ventify, Komi)
-        score += Math.max(3, 12 - kwIdx);
-      }
-    });
-
-    return { project, score, originalIdx };
-  });
-
-  scored.sort((a, b) => b.score - a.score || a.originalIdx - b.originalIdx);
-  return scored.slice(0, 2).map((item) => item.project);
+  const remaining = projects.filter((p) => !picked.some((x) => x.id === p.id));
+  for (const p of remaining) {
+    picked.push(p);
+    if (picked.length === 2) break;
+  }
+  return picked;
 }
 
 const STEP1_OPTIONS: Step1Option[] = [
