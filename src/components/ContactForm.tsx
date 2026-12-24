@@ -365,25 +365,37 @@ function ProjectShowcasePanel({
                     <img
                       src={currentThumb}
                       alt={currentProject.title}
-                      className="h-14 w-20 rounded-lg object-cover border border-zinc-200 dark:border-white/10 shrink-0"
+                      className="h-16 w-24 sm:h-20 sm:w-28 rounded-lg object-cover border border-zinc-200 dark:border-white/10 shrink-0"
                     />
                   ) : (
-                    <div className="h-14 w-20 rounded-lg border border-zinc-200 dark:border-white/10 bg-zinc-100 dark:bg-white/[0.04] shrink-0" />
+                    <div className="h-16 w-24 sm:h-20 sm:w-28 rounded-lg border border-zinc-200 dark:border-white/10 bg-zinc-100 dark:bg-white/[0.04] shrink-0" />
                   )}
 
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-2">
-                      <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-50 truncate group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
+                      <p className="text-sm sm:text-base font-semibold text-zinc-900 dark:text-zinc-50 truncate group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
                         {currentProject.title}
                       </p>
                       <ExternalLink
-                        size={13}
+                        size={14}
                         className="shrink-0 text-zinc-400 group-hover:text-emerald-500 transition-colors"
                       />
                     </div>
-                    <p className="text-xs text-zinc-500 dark:text-zinc-400 line-clamp-2 mt-0.5">
+                    <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 line-clamp-2 mt-1">
                       {currentProject.short_description || currentProject.description}
                     </p>
+                    {currentProject.technologies && currentProject.technologies.length > 0 && (
+                      <div className="flex flex-wrap gap-1.5 mt-2">
+                        {currentProject.technologies.slice(0, 3).map((tech) => (
+                          <span
+                            key={tech}
+                            className="rounded-md bg-zinc-100 dark:bg-white/[0.05] px-2 py-0.5 text-[11px] text-zinc-600 dark:text-zinc-300"
+                          >
+                            {tech}
+                          </span>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 </Link>
               </motion.div>
@@ -442,16 +454,16 @@ function ProjectShowcasePanel({
                       <img
                         src={thumb}
                         alt={proj.title}
-                        className="h-11 w-14 rounded-lg object-cover border border-zinc-200 dark:border-white/10 shrink-0"
+                        className="h-14 w-20 rounded-lg object-cover border border-zinc-200 dark:border-white/10 shrink-0"
                       />
                     ) : (
-                      <div className="h-11 w-14 rounded-lg border border-zinc-200 dark:border-white/10 bg-zinc-100 dark:bg-white/[0.04] shrink-0" />
+                      <div className="h-14 w-20 rounded-lg border border-zinc-200 dark:border-white/10 bg-zinc-100 dark:bg-white/[0.04] shrink-0" />
                     )}
                     <div className="min-w-0 flex-1">
-                      <p className="text-sm font-medium text-zinc-900 dark:text-zinc-50 truncate group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
+                      <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-50 truncate group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
                         {proj.title}
                       </p>
-                      <p className="text-xs text-zinc-500 dark:text-zinc-400 truncate">
+                      <p className="text-xs text-zinc-500 dark:text-zinc-400 line-clamp-2 mt-0.5">
                         {proj.short_description || proj.description}
                       </p>
                     </div>
@@ -641,10 +653,10 @@ export default function ContactForm() {
   };
 
   return (
-    <div className="w-full max-w-[1040px] mx-auto">
+    <div className="w-full max-w-[1280px] mx-auto">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
         {/* Columna izquierda: Título + Embudo + Enlaces */}
-        <div className="lg:col-span-7 w-full max-w-[560px] mx-auto lg:mx-0">
+        <div className="lg:col-span-6 w-full max-w-[560px] mx-auto lg:mx-0">
           <h1 className="font-heading text-3xl sm:text-4xl font-bold tracking-tight text-zinc-900 dark:text-zinc-50 mb-5">
             Cuéntame qué necesitas
           </h1>
@@ -1030,7 +1042,7 @@ export default function ContactForm() {
         </div>
 
         {/* Columna derecha en escritorio: Vista previa en vivo del chat + Proyectos */}
-        <div className="hidden lg:block lg:col-span-5 lg:pt-14">
+        <div className="hidden lg:block lg:col-span-6 lg:pt-14">
           <ChatPreview
             lines={chatLines}
             hasSelection={Boolean(selectedStep1)}
